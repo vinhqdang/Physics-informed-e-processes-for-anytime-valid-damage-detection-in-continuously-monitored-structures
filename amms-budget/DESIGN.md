@@ -1,0 +1,151 @@
+# Design: optimal allocation of lifetime false-alarm budgets for anytime-valid condition monitoring
+
+Target: American Journal of Mathematical and Management Sciences (Taylor & Francis), special issue
+"Mathematical Modeling and Optimization for Sustainable Operations in the Era of Industry 5.0"
+(deadline 30 June 2027).
+
+Working title: **Allocating lifetime false-alarm budgets in anytime-valid condition monitoring:
+a convex optimisation model for sustainable and human-centric maintenance operations**
+
+## 1. Relation to the earlier paper (to avoid duplicate publication)
+
+The earlier paper (PHASE, under review at AISBE) builds one monitor for one structure: a
+physics-derived damage cone, a betting e-process, and its calibration. It does not decide
+*how much* false-alarm budget each asset, each operator tier or each re-commissioning cycle
+should receive. This paper is a decision layer above any e-process monitor. It uses a generic
+bounded score (no physics cone, no structural model), its contributions are the optimisation
+model, its closed-form solution and the fleet-level evaluation, and its case study is an
+industrial data set (NASA C-MAPSS turbofan degradation) rather than bridges. The earlier
+paper is cited for the single-asset monitor and the delay bound, which is re-stated (with a
+short proof) so that this paper is self-contained.
+
+## 2. Setting
+
+A fleet of N assets (pumps, motors, compressors, conveyors, engines) is monitored at epochs
+t = 1, 2, .... Each asset i produces a bounded score X_{i,t} in [0, 1]. Under the healthy
+null, E[X_{i,t} | F_{t-1}] <= mu_i (design constant plus allowance). After an unknown fault
+time tau_i the conditional mean rises.
+
+Asset monitor: mixture betting e-process
+W_{i,t} = |Lambda|^{-1} sum_{lambda in Lambda} prod_{s<=t} (1 + lambda (X_{i,s} - mu_i)),
+alarm at T_i = inf{t : W_{i,t} >= 1/alpha_i}. Ville: P_null(T_i < inf) <= alpha_i.
+
+Optional advisory tier (human-centric): a lower evidence level w_i < 1/alpha_i triggers a
+cheap remote review by an operator, not a field inspection. Ville: P_null(ever reach w_i)
+<= 1/w_i.
+
+## 3. Results to state and prove
+
+**Lemma 1 (fleet budget).** Under the nulls, E[number of healthy assets that ever false-alarm]
+<= sum_i alpha_i and P(any) <= sum_i alpha_i, for arbitrary dependence between assets.
+(Linearity of expectation + Ville; union bound.)
+
+**Lemma 2 (delay bound).** If after tau_i the component with bet lambda has conditional log-growth
+at least gamma_i > 0, then E[(T_i - tau_i)^+ | F_tau] <= (log(1/alpha_i) + kappa_i)/gamma_i,
+kappa_i = log|Lambda| + B_i + deficit. (Optional stopping on bounded stopping times; cite
+PHASE paper, give proof in appendix.) Write D_i(alpha) = (log(1/alpha) + kappa_i)/gamma_i.
+
+**Cost model (per asset, planning horizon).**
+J_i(alpha_i) = cF_i * alpha_i + cD_i * pi_i * D_i(alpha_i)
+- pi_i: probability the fault occurs within the horizon (Weibull reliability model).
+- cF_i: cost of one false field inspection = money + rho * CO2_F (rho = carbon price).
+- cD_i: cost per epoch of undetected degradation = repair-cost escalation + extra energy
+  (kWh/epoch x grid factor x rho) + production risk.
+J_i is an upper bound on expected cost (both terms use the guaranteed bounds), so the
+programme is a robust (conservative) design.
+Write a_i = cD_i * pi_i / gamma_i (the "evidence weight").
+
+**Theorem 1 (box-constrained budget allocation).**
+P1: min sum_i J_i(alpha_i) s.t. sum_i alpha_i <= A, l_i <= alpha_i <= h_i (0 < l_i < h_i < 1).
+P1 is strictly convex. Its unique solution is
+alpha_i* = clip(a_i / (cF_i + nu*), l_i, h_i),
+where nu* = 0 if sum_i clip(a_i/cF_i, l_i, h_i) <= A, else nu* > 0 is the unique root of
+g(nu) = sum_i clip(a_i/(cF_i + nu), l_i, h_i) = A (g is continuous and non-increasing;
+strictly decreasing where some coordinate is interior). Computable by bisection or exactly by
+sorting breakpoints in O(N log N). Proof: KKT; d/d alpha of J_i = cF_i - a_i/alpha; strict
+convexity of -log.
+Feasibility requires sum l_i <= A.
+
+**Corollary 1 (no budget, or slack budget).** alpha_i* = a_i/cF_i: the alarm threshold
+log(1/alpha*) = log(gamma_i cF_i / (cD_i pi_i)) is a price of evidence.
+
+**Proposition 1 (value of optimal allocation = weighted KL divergence).** If cF_i = c for all
+i, the budget binds and no box constraint binds, then
+J(uniform alpha_i = A/N) - J(alpha*) = S * KL(p || u),
+S = sum a_i, p_i = a_i/S, u_i = 1/N. The gain is zero iff all a_i are equal and grows with
+heterogeneity. (Direct substitution: alpha_i* = A p_i.) General case: numerical.
+
+**Proposition 2 (human-centric advisory tier).** With u_i = 1/w_i, review cost cR_i per
+advisory and soft-mitigation value cE_i per epoch earlier, the advisory design
+min sum_i cR_i u_i + cE_i pi_i (log(1/u_i) + kappa_i)/gamma_i s.t. sum u_i <= H (operator
+capacity: expected false advisories over the horizon), alpha_i <= u_i <= 1
+is an instance of P1 and is solved by Theorem 1. Ville guarantees the false-advisory workload
+bound for any dependence.
+
+**Proposition 3 (budget over re-commissioning cycles).** An asset re-commissioned at the start
+of cycles k = 0..K-1 (after maintenance), lifetime budget alpha_tot = sum_k alpha_k, discount
+factor delta in (0,1], per-cycle cost delta^k (cF alpha_k + a log(1/alpha_k)):
+alpha_k* = delta^k a/(delta^k cF + nu*). If cF << nu*, alpha_k* is approximately geometric,
+proportional to delta^k; if delta = 1, alpha_k* = alpha_tot/K (equal shares). For K -> inf
+with delta < 1 the solution exists (the series converges); with delta = 1 no positive
+summable sequence has finite cost. Compare with the harmonic rule 6 alpha/(pi^2 k^2).
+
+**Proposition 4 (carbon-cost Pareto frontier).** With money and CO2 both of the form of J,
+every point of the (money, CO2) Pareto frontier of the allocation problem is obtained by the
+weighted sum with some carbon price rho >= 0 (convexity), so sweeping rho traces the frontier;
+an epsilon-constraint on total CO2 is equivalent to a particular rho.
+
+## 4. Estimating the inputs
+
+- gamma_i: max over the bet grid of E_post[log(1 + lambda (X - mu_i))], estimated by Monte
+  Carlo from post-fault scores (digital twin, or historical failures; in the case study, from
+  training engines).
+- pi_i: Weibull CDF over the horizon, class-specific shape/scale.
+- kappa_i: log|Lambda| + B (deficit ignored; stated).
+- Validate empirically that realised mean delay is approximately linear in log(1/alpha) with
+  slope close to 1/gamma (E1).
+
+## 5. Experiments
+
+Scores: healthy Z ~ N(0,1); post-fault Z ~ N(Delta_i, 1) (abrupt) or ramp; X = min(Z^+/c, 1),
+c = 3; mu_0 = E[min(Z^+/c,1)] exact by numerical integration. Bet grid: 12 values
+geometrically spaced in [0.05, 0.9/mu_0]. Daily epochs.
+
+- **E1 Delay model.** Delta in {0.5, 0.75, 1.0, 1.5}, alpha in {1e-1 ... 1e-4}, 2,000 runs
+  each. Fit mean delay vs log(1/alpha): report slope vs 1/gamma and the bound vs realised.
+- **E2 Fleet allocation.** N = 60 assets in 4 classes (pump, motor, compressor, conveyor) with
+  class-specific Weibull (pi over 5 years), shift Delta, costs (money, CO2). Fleet budget A =
+  1 expected false inspection over 5 years (and sweep A in {0.25, 0.5, 1, 2, 4}). Policies:
+  uniform (A/N), pi-proportional, cost-proportional, optimal (Theorem 1); plus current practice:
+  per-asset Shewhart chart and CUSUM each calibrated so that P(false alarm within 1 year) =
+  A/N (they then exceed it over 5 years). 1,000 fleet replications, horizon 5 years (1,825
+  epochs). Report: realised false alarms (fleet total, mean and 95% interval), detection rate,
+  mean delay, total cost, CO2, and gain predicted by Proposition 1 vs realised.
+- **E3 Robustness.** Inputs gamma_i, pi_i, cD_i misestimated by lognormal factors with sigma in
+  {0.25, 0.5, 1.0}; regret of the plug-in optimal allocation vs uniform.
+- **E4 Advisory tier.** Operator capacity H in {1, 2, 5, 10, 20} expected false advisories over
+  5 years; lead time of advisory over alarm; realised false-advisory counts vs Ville bound.
+- **E5 Re-commissioning schedule.** K = 10 cycles, delta in {1, 0.95, 0.9, 0.8}: optimal vs
+  equal vs harmonic vs Bonferroni; total discounted cost.
+- **E6 Case study, C-MAPSS FD001** (NASA, 100 run-to-failure engines). Health score from the
+  sensors that trend with degradation; per-engine baseline from the first 30 cycles; assumed
+  healthy region RUL > 150 (alarm there = false alarm, relative to that assumption; stated as
+  an assumption). Engines 1-50 estimate gamma (and Delta), engines 51-100 evaluate. Three
+  criticality classes with illustrative costs. Report delay-vs-log(1/alpha) on real data and
+  the allocation comparison. Data are downloaded by script, not redistributed.
+
+## 6. Paper outline (T&F article, ~8,000-10,000 words)
+
+1. Introduction: Industry 5.0 (human-centric, sustainable, resilient), alarm fatigue,
+   continuous monitoring makes per-test error control meaningless, gap: no rule for how to
+   spend a lifetime false-alarm budget across a fleet, operators and time.
+2. Background: SPC/CUSUM/ARL; anytime-valid inference (e-values, Ville); maintenance
+   optimisation and condition-based maintenance; resource allocation (water-filling).
+3. Model: monitoring, cost model with carbon, Lemmas 1-2.
+4. Optimisation: Theorem 1, Corollary 1, Propositions 1-4, algorithm.
+5. Numerical study: E1-E5.
+6. Case study: C-MAPSS (E6).
+7. Managerial implications: budget as a contract, operator capacity, re-commissioning
+   policy, carbon pricing.
+8. Limitations and conclusion.
+Appendix: proofs, implementation details, parameters.
