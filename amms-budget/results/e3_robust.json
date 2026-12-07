@@ -1,0 +1,86 @@
+{
+  "experiment": "E3 robustness: plug-in optimal allocation under lognormal misestimation",
+  "perturbed_inputs": [
+    "gamma",
+    "pi",
+    "cD (money and energy)"
+  ],
+  "n_fleets": 200,
+  "n_draws_per_fleet": 20,
+  "evaluation": "expected model cost under true parameters (analytic, no simulation)",
+  "sigmas": {
+    "0.25": {
+      "sigma": 0.25,
+      "n_fleets": 200,
+      "n_draws_per_fleet": 20,
+      "regret_vs_true_optimal_usd": {
+        "mean": 2325.4565823343783,
+        "sd": 801.5654820056235,
+        "p2_5": 1131.4720584596594,
+        "p97_5": 4238.128287936865
+      },
+      "regret_vs_true_optimal_relative": {
+        "mean": 0.011510343447935958,
+        "sd": 0.0037260065497196028,
+        "p2_5": 0.005835810310907123,
+        "p97_5": 0.02035480617608833
+      },
+      "gain_vs_uniform_usd": {
+        "mean": 18453.449477167553,
+        "sd": 4228.412069864865,
+        "p2_5": 10479.011167115017,
+        "p97_5": 27205.164293302165
+      },
+      "share_worse_than_uniform": 0.0
+    },
+    "0.5": {
+      "sigma": 0.5,
+      "n_fleets": 200,
+      "n_draws_per_fleet": 20,
+      "regret_vs_true_optimal_usd": {
+        "mean": 9015.635908153903,
+        "sd": 3198.8336891673775,
+        "p2_5": 4328.482683611769,
+        "p97_5": 16719.688699509494
+      },
+      "regret_vs_true_optimal_relative": {
+        "mean": 0.04460039425554675,
+        "sd": 0.014762023773786739,
+        "p2_5": 0.02217032430377601,
+        "p97_5": 0.07947620353433477
+      },
+      "gain_vs_uniform_usd": {
+        "mean": 11763.27015134803,
+        "sd": 4627.583559292158,
+        "p2_5": 2722.5078056610196,
+        "p97_5": 21242.094118667035
+      },
+      "share_worse_than_uniform": 0.00525
+    },
+    "1.0": {
+      "sigma": 1.0,
+      "n_fleets": 200,
+      "n_draws_per_fleet": 20,
+      "regret_vs_true_optimal_usd": {
+        "mean": 31204.56916368137,
+        "sd": 9382.601557747494,
+        "p2_5": 16375.215729614469,
+        "p97_5": 52724.05229057852
+      },
+      "regret_vs_true_optimal_relative": {
+        "mean": 0.1545890972253116,
+        "sd": 0.0431400462700209,
+        "p2_5": 0.08182199080225043,
+        "p97_5": 0.24886047537502057
+      },
+      "gain_vs_uniform_usd": {
+        "mean": -10425.663104179443,
+        "sd": 8998.479545007305,
+        "p2_5": -29704.39700548539,
+        "p97_5": 5741.86564269171
+      },
+      "share_worse_than_uniform": 0.8875
+    }
+  },
+  "runtime_s": 2.6
+}

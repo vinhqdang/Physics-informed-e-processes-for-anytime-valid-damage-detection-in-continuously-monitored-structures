@@ -1,0 +1,1031 @@
+{
+  "experiment": "E6 C-MAPSS FD001 case study",
+  "data": {
+    "file": "train_FD001.txt (not redistributed)",
+    "url": "https://raw.githubusercontent.com/hankroark/Turbofan-Engine-Degradation/master/CMAPSSData/train_FD001.txt",
+    "engines": 100,
+    "life_min": 128,
+    "life_max": 362,
+    "short_life_engines_le_180": 29
+  },
+  "health_index": {
+    "sensors": [
+      2,
+      3,
+      4,
+      7,
+      8,
+      11,
+      12,
+      13,
+      15,
+      17,
+      20,
+      21
+    ],
+    "sign_flipped": [
+      7,
+      12,
+      20,
+      21
+    ],
+    "baseline_cycles": 30,
+    "score_c": 3.0,
+    "healthy_rul_threshold": 150,
+    "monitoring_start_cycle": 31,
+    "allowance": "max(0, mean baseline excess + 2 se)"
+  },
+  "gamma_estimation": {
+    "engines": "1-50",
+    "rul_window": "RUL <= 100",
+    "gamma_class_mean_of_engine_gammas": 1.373603085664197,
+    "per_engine_gamma_min": 0.9742525927888693,
+    "per_engine_gamma_max": 1.9176199961499714,
+    "mean_lambda_star": 4.362796970669447,
+    "kappa_mean_over_engines": 3.9615160109441945,
+    "mean_mu": 0.21477340636507092,
+    "bet_grid": "per engine: geometric 0.05 .. 0.9/mu_e, 12 bets",
+    "engines_with_nonpositive_gamma": 0
+  },
+  "criticality_classes": {
+    "id_mod_3": {
+      "0": {
+        "cF": 5000,
+        "cD": 2000
+      },
+      "1": {
+        "cF": 3000,
+        "cD": 800
+      },
+      "2": {
+        "cF": 1500,
+        "cD": 300
+      }
+    }
+  },
+  "budget_A": 1.0,
+  "policies": {
+    "uniform": {
+      "alpha_sum": 1.0,
+      "false_alarms_total": 66,
+      "engines_with_false_alarm": 9,
+      "false_alarms_short_life_engines": 0,
+      "short_life_engines_count": 14,
+      "detected_in_window": 50,
+      "undetected_in_window": 0,
+      "mean_delay_cycles_detected": 32.1,
+      "median_delay_cycles_detected": 33.0,
+      "total_cost_usd": 1811000.0
+    },
+    "optimal": {
+      "alpha_sum": 0.9999999999996274,
+      "false_alarms_total": 66,
+      "engines_with_false_alarm": 10,
+      "false_alarms_short_life_engines": 0,
+      "short_life_engines_count": 14,
+      "detected_in_window": 50,
+      "undetected_in_window": 0,
+      "mean_delay_cycles_detected": 32.7,
+      "median_delay_cycles_detected": 33.5,
+      "total_cost_usd": 1812100.0
+    }
+  },
+  "delay_vs_log_inv_alpha": [
+    {
+      "alpha": 0.1,
+      "log_inv_alpha": 2.302585092994046,
+      "mean_delay_cycles": 26.42,
+      "median_delay_cycles": 24.0,
+      "censored_engines": 0,
+      "bound_D_cycles": 4.560342918063026,
+      "mean_over_bound": 5.793423975936817
+    },
+    {
+      "alpha": 0.01,
+      "log_inv_alpha": 4.605170185988092,
+      "mean_delay_cycles": 32.24,
+      "median_delay_cycles": 29.0,
+      "censored_engines": 0,
+      "bound_D_cycles": 6.236653285319259,
+      "mean_over_bound": 5.169439204820187
+    },
+    {
+      "alpha": 0.001,
+      "log_inv_alpha": 6.907755278982137,
+      "mean_delay_cycles": 35.82,
+      "median_delay_cycles": 34.0,
+      "censored_engines": 0,
+      "bound_D_cycles": 7.912963652575493,
+      "mean_over_bound": 4.52674896191914
+    }
+  ],
+  "model_predicted_gain_optimal_vs_uniform": 8011.164121520589,
+  "realised_cost_gain_uniform_minus_optimal_usd": -1100.0,
+  "per_engine": {
+    "uniform": [
+      {
+        "unit": 51,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 40,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 52,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 32,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 53,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 29,
+        "window_start_cycle": 45,
+        "life": 195
+      },
+      {
+        "unit": 54,
+        "alpha": 0.02,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 2,
+        "window_start_cycle": 107,
+        "life": 257
+      },
+      {
+        "unit": 55,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 98,
+        "window_start_cycle": 43,
+        "life": 193
+      },
+      {
+        "unit": 56,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 25,
+        "window_start_cycle": 125,
+        "life": 275
+      },
+      {
+        "unit": 57,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 36,
+        "window_start_cycle": 31,
+        "life": 137
+      },
+      {
+        "unit": 58,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 38,
+        "window_start_cycle": 31,
+        "life": 147
+      },
+      {
+        "unit": 59,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 2,
+        "window_start_cycle": 81,
+        "life": 231
+      },
+      {
+        "unit": 60,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 69,
+        "window_start_cycle": 31,
+        "life": 172
+      },
+      {
+        "unit": 61,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 39,
+        "window_start_cycle": 35,
+        "life": 185
+      },
+      {
+        "unit": 62,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 56,
+        "window_start_cycle": 31,
+        "life": 180
+      },
+      {
+        "unit": 63,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 78,
+        "window_start_cycle": 31,
+        "life": 174
+      },
+      {
+        "unit": 64,
+        "alpha": 0.02,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 4,
+        "window_start_cycle": 133,
+        "life": 283
+      },
+      {
+        "unit": 65,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 41,
+        "window_start_cycle": 31,
+        "life": 153
+      },
+      {
+        "unit": 66,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 36,
+        "window_start_cycle": 52,
+        "life": 202
+      },
+      {
+        "unit": 67,
+        "alpha": 0.02,
+        "FA": 9,
+        "detected": true,
+        "delay_cycles": 5,
+        "window_start_cycle": 163,
+        "life": 313
+      },
+      {
+        "unit": 68,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 27,
+        "window_start_cycle": 49,
+        "life": 199
+      },
+      {
+        "unit": 69,
+        "alpha": 0.02,
+        "FA": 15,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 212,
+        "life": 362
+      },
+      {
+        "unit": 70,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 43,
+        "window_start_cycle": 31,
+        "life": 137
+      },
+      {
+        "unit": 71,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 56,
+        "window_start_cycle": 58,
+        "life": 208
+      },
+      {
+        "unit": 72,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 33,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 73,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 22,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 74,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 48,
+        "window_start_cycle": 31,
+        "life": 166
+      },
+      {
+        "unit": 75,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 79,
+        "life": 229
+      },
+      {
+        "unit": 76,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 37,
+        "window_start_cycle": 60,
+        "life": 210
+      },
+      {
+        "unit": 77,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 45,
+        "window_start_cycle": 31,
+        "life": 154
+      },
+      {
+        "unit": 78,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 3,
+        "window_start_cycle": 81,
+        "life": 231
+      },
+      {
+        "unit": 79,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 38,
+        "window_start_cycle": 49,
+        "life": 199
+      },
+      {
+        "unit": 80,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 89,
+        "window_start_cycle": 35,
+        "life": 185
+      },
+      {
+        "unit": 81,
+        "alpha": 0.02,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 10,
+        "window_start_cycle": 90,
+        "life": 240
+      },
+      {
+        "unit": 82,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 54,
+        "window_start_cycle": 64,
+        "life": 214
+      },
+      {
+        "unit": 83,
+        "alpha": 0.02,
+        "FA": 9,
+        "detected": true,
+        "delay_cycles": 2,
+        "window_start_cycle": 143,
+        "life": 293
+      },
+      {
+        "unit": 84,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 4,
+        "window_start_cycle": 117,
+        "life": 267
+      },
+      {
+        "unit": 85,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 49,
+        "window_start_cycle": 38,
+        "life": 188
+      },
+      {
+        "unit": 86,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 14,
+        "window_start_cycle": 128,
+        "life": 278
+      },
+      {
+        "unit": 87,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 43,
+        "window_start_cycle": 31,
+        "life": 178
+      },
+      {
+        "unit": 88,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 14,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 89,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 10,
+        "window_start_cycle": 67,
+        "life": 217
+      },
+      {
+        "unit": 90,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 44,
+        "window_start_cycle": 31,
+        "life": 154
+      },
+      {
+        "unit": 91,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 26,
+        "window_start_cycle": 31,
+        "life": 135
+      },
+      {
+        "unit": 92,
+        "alpha": 0.02,
+        "FA": 13,
+        "detected": true,
+        "delay_cycles": 5,
+        "window_start_cycle": 191,
+        "life": 341
+      },
+      {
+        "unit": 93,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 33,
+        "window_start_cycle": 31,
+        "life": 155
+      },
+      {
+        "unit": 94,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 48,
+        "window_start_cycle": 108,
+        "life": 258
+      },
+      {
+        "unit": 95,
+        "alpha": 0.02,
+        "FA": 3,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 133,
+        "life": 283
+      },
+      {
+        "unit": 96,
+        "alpha": 0.02,
+        "FA": 14,
+        "detected": true,
+        "delay_cycles": 3,
+        "window_start_cycle": 186,
+        "life": 336
+      },
+      {
+        "unit": 97,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 86,
+        "window_start_cycle": 52,
+        "life": 202
+      },
+      {
+        "unit": 98,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 33,
+        "window_start_cycle": 31,
+        "life": 156
+      },
+      {
+        "unit": 99,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 19,
+        "window_start_cycle": 35,
+        "life": 185
+      },
+      {
+        "unit": 100,
+        "alpha": 0.02,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 34,
+        "window_start_cycle": 50,
+        "life": 200
+      }
+    ],
+    "optimal": [
+      {
+        "unit": 51,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 36,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 52,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 33,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 53,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 33,
+        "window_start_cycle": 45,
+        "life": 195
+      },
+      {
+        "unit": 54,
+        "alpha": 0.03730822507234219,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 107,
+        "life": 257
+      },
+      {
+        "unit": 55,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 98,
+        "window_start_cycle": 43,
+        "life": 193
+      },
+      {
+        "unit": 56,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 29,
+        "window_start_cycle": 125,
+        "life": 275
+      },
+      {
+        "unit": 57,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 35,
+        "window_start_cycle": 31,
+        "life": 137
+      },
+      {
+        "unit": 58,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 39,
+        "window_start_cycle": 31,
+        "life": 147
+      },
+      {
+        "unit": 59,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 6,
+        "window_start_cycle": 81,
+        "life": 231
+      },
+      {
+        "unit": 60,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 68,
+        "window_start_cycle": 31,
+        "life": 172
+      },
+      {
+        "unit": 61,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 39,
+        "window_start_cycle": 35,
+        "life": 185
+      },
+      {
+        "unit": 62,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 58,
+        "window_start_cycle": 31,
+        "life": 180
+      },
+      {
+        "unit": 63,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 76,
+        "window_start_cycle": 31,
+        "life": 174
+      },
+      {
+        "unit": 64,
+        "alpha": 0.015729368129828922,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 9,
+        "window_start_cycle": 133,
+        "life": 283
+      },
+      {
+        "unit": 65,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 43,
+        "window_start_cycle": 31,
+        "life": 153
+      },
+      {
+        "unit": 66,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 35,
+        "window_start_cycle": 52,
+        "life": 202
+      },
+      {
+        "unit": 67,
+        "alpha": 0.015729368129828922,
+        "FA": 8,
+        "detected": true,
+        "delay_cycles": 2,
+        "window_start_cycle": 163,
+        "life": 313
+      },
+      {
+        "unit": 68,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 30,
+        "window_start_cycle": 49,
+        "life": 199
+      },
+      {
+        "unit": 69,
+        "alpha": 0.03730822507234219,
+        "FA": 17,
+        "detected": true,
+        "delay_cycles": 5,
+        "window_start_cycle": 212,
+        "life": 362
+      },
+      {
+        "unit": 70,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 43,
+        "window_start_cycle": 31,
+        "life": 137
+      },
+      {
+        "unit": 71,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 59,
+        "window_start_cycle": 58,
+        "life": 208
+      },
+      {
+        "unit": 72,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 30,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 73,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 23,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 74,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 49,
+        "window_start_cycle": 31,
+        "life": 166
+      },
+      {
+        "unit": 75,
+        "alpha": 0.03730822507234219,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 5,
+        "window_start_cycle": 79,
+        "life": 229
+      },
+      {
+        "unit": 76,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 39,
+        "window_start_cycle": 60,
+        "life": 210
+      },
+      {
+        "unit": 77,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 46,
+        "window_start_cycle": 31,
+        "life": 154
+      },
+      {
+        "unit": 78,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 81,
+        "life": 231
+      },
+      {
+        "unit": 79,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 38,
+        "window_start_cycle": 49,
+        "life": 199
+      },
+      {
+        "unit": 80,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 91,
+        "window_start_cycle": 35,
+        "life": 185
+      },
+      {
+        "unit": 81,
+        "alpha": 0.03730822507234219,
+        "FA": 1,
+        "detected": true,
+        "delay_cycles": 8,
+        "window_start_cycle": 90,
+        "life": 240
+      },
+      {
+        "unit": 82,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 54,
+        "window_start_cycle": 64,
+        "life": 214
+      },
+      {
+        "unit": 83,
+        "alpha": 0.00614755722266991,
+        "FA": 8,
+        "detected": true,
+        "delay_cycles": 5,
+        "window_start_cycle": 143,
+        "life": 293
+      },
+      {
+        "unit": 84,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 2,
+        "window_start_cycle": 117,
+        "life": 267
+      },
+      {
+        "unit": 85,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 50,
+        "window_start_cycle": 38,
+        "life": 188
+      },
+      {
+        "unit": 86,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 16,
+        "window_start_cycle": 128,
+        "life": 278
+      },
+      {
+        "unit": 87,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 41,
+        "window_start_cycle": 31,
+        "life": 178
+      },
+      {
+        "unit": 88,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 14,
+        "window_start_cycle": 63,
+        "life": 213
+      },
+      {
+        "unit": 89,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 14,
+        "window_start_cycle": 67,
+        "life": 217
+      },
+      {
+        "unit": 90,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 43,
+        "window_start_cycle": 31,
+        "life": 154
+      },
+      {
+        "unit": 91,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 26,
+        "window_start_cycle": 31,
+        "life": 135
+      },
+      {
+        "unit": 92,
+        "alpha": 0.00614755722266991,
+        "FA": 10,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 191,
+        "life": 341
+      },
+      {
+        "unit": 93,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 32,
+        "window_start_cycle": 31,
+        "life": 155
+      },
+      {
+        "unit": 94,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 49,
+        "window_start_cycle": 108,
+        "life": 258
+      },
+      {
+        "unit": 95,
+        "alpha": 0.00614755722266991,
+        "FA": 3,
+        "detected": true,
+        "delay_cycles": 6,
+        "window_start_cycle": 133,
+        "life": 283
+      },
+      {
+        "unit": 96,
+        "alpha": 0.03730822507234219,
+        "FA": 16,
+        "detected": true,
+        "delay_cycles": 1,
+        "window_start_cycle": 186,
+        "life": 336
+      },
+      {
+        "unit": 97,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 86,
+        "window_start_cycle": 52,
+        "life": 202
+      },
+      {
+        "unit": 98,
+        "alpha": 0.00614755722266991,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 34,
+        "window_start_cycle": 31,
+        "life": 156
+      },
+      {
+        "unit": 99,
+        "alpha": 0.03730822507234219,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 19,
+        "window_start_cycle": 35,
+        "life": 185
+      },
+      {
+        "unit": 100,
+        "alpha": 0.015729368129828922,
+        "FA": 0,
+        "detected": true,
+        "delay_cycles": 35,
+        "window_start_cycle": 50,
+        "life": 200
+      }
+    ]
+  },
+  "runtime_s": 0.2
+}

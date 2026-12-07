@@ -1,0 +1,263 @@
+{
+  "experiment": "E1 delay model: realised delay vs (log(1/alpha) + kappa)/gamma",
+  "score": {
+    "c": 3.0,
+    "mu0": 0.1328533753614617,
+    "X": "min(max(Z,0)/3,1)"
+  },
+  "bet_grid": [
+    0.05,
+    0.0781230314791344,
+    0.12206416094979641,
+    0.19072044576710143,
+    0.2979931877675561,
+    0.4656026237706478,
+    0.7274857686720376,
+    1.1366678721317571,
+    1.7759987991173996,
+    2.7749282018070702,
+    4.335716065242229,
+    6.774385652990142
+  ],
+  "change": "abrupt at epoch 0, no pre-change epochs",
+  "delay_definition": "first alarm index + 1 (post-change epochs observed, inclusive)",
+  "n_runs": 2000,
+  "t_cap": 20000,
+  "seed": 20240,
+  "by_delta": {
+    "0.5": {
+      "delta": 0.5,
+      "gamma": 0.1096410768516543,
+      "inv_gamma": 9.120669266619954,
+      "lambda_star": 2.7749282018070702,
+      "kappa": 3.7105243903197334,
+      "fitted_slope_mean_delay_vs_log_inv_alpha": 10.207201493448032,
+      "fitted_intercept": 11.068500000000002,
+      "slope_over_inv_gamma": 1.1191285633834562,
+      "per_alpha": [
+        {
+          "alpha": 0.1,
+          "log_inv_alpha": 2.302585092994046,
+          "mean_delay": 33.8445,
+          "mean_delay_se": 0.5624084916951071,
+          "median_delay": 28.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 54.843582861280986,
+          "mean_over_bound": 0.6171095729760185
+        },
+        {
+          "alpha": 0.01,
+          "log_inv_alpha": 4.605170185988092,
+          "mean_delay": 58.715,
+          "mean_delay_se": 0.7423388181689544,
+          "median_delay": 54.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 75.84469995272903,
+          "mean_over_bound": 0.7741476996625304
+        },
+        {
+          "alpha": 0.001,
+          "log_inv_alpha": 6.907755278982137,
+          "mean_delay": 82.477,
+          "mean_delay_se": 0.8766378856125518,
+          "median_delay": 77.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 96.84581704417707,
+          "mean_over_bound": 0.8516320324126895
+        },
+        {
+          "alpha": 0.0001,
+          "log_inv_alpha": 9.210340371976184,
+          "mean_delay": 104.267,
+          "mean_delay_se": 0.9867987339729846,
+          "median_delay": 99.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 117.84693413562512,
+          "mean_over_bound": 0.8847663349476996
+        }
+      ],
+      "runtime_s": 1.0
+    },
+    "0.75": {
+      "delta": 0.75,
+      "gamma": 0.2518422518347574,
+      "inv_gamma": 3.970739590813917,
+      "lambda_star": 4.335716065242229,
+      "kappa": 4.045091616772765,
+      "fitted_slope_mean_delay_vs_log_inv_alpha": 4.321664389419259,
+      "fitted_intercept": 5.575749999999988,
+      "slope_over_inv_gamma": 1.088377691505428,
+      "per_alpha": [
+        {
+          "alpha": 0.1,
+          "log_inv_alpha": 2.302585092994046,
+          "mean_delay": 15.3055,
+          "mean_delay_se": 0.23256532026313495,
+          "median_delay": 13.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 25.204971221158495,
+          "mean_over_bound": 0.6072413202024086
+        },
+        {
+          "alpha": 0.01,
+          "log_inv_alpha": 4.605170185988092,
+          "mean_delay": 25.683,
+          "mean_delay_se": 0.31312422277659185,
+          "median_delay": 23.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 34.3479370111279,
+          "mean_over_bound": 0.7477304966431996
+        },
+        {
+          "alpha": 0.001,
+          "log_inv_alpha": 6.907755278982137,
+          "mean_delay": 35.682,
+          "mean_delay_se": 0.3809356822312639,
+          "median_delay": 33.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 43.4909028010973,
+          "mean_over_bound": 0.8204474430707777
+        },
+        {
+          "alpha": 0.0001,
+          "log_inv_alpha": 9.210340371976184,
+          "mean_delay": 45.1425,
+          "mean_delay_se": 0.4383950181867781,
+          "median_delay": 42.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 52.63386859106671,
+          "mean_over_bound": 0.8576701885762928
+        }
+      ],
+      "runtime_s": 0.9
+    },
+    "1.0": {
+      "delta": 1.0,
+      "gamma": 0.4373503953859696,
+      "inv_gamma": 2.2864961608585768,
+      "lambda_star": 4.335716065242229,
+      "kappa": 4.045091616772765,
+      "fitted_slope_mean_delay_vs_log_inv_alpha": 2.3796080399683928,
+      "fitted_intercept": 3.927749999999997,
+      "slope_over_inv_gamma": 1.0407225171438088,
+      "per_alpha": [
+        {
+          "alpha": 0.1,
+          "log_inv_alpha": 2.302585092994046,
+          "mean_delay": 9.303,
+          "mean_delay_se": 0.12041322673438451,
+          "median_delay": 8.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 14.513938427253214,
+          "mean_over_bound": 0.6409700610643012
+        },
+        {
+          "alpha": 0.01,
+          "log_inv_alpha": 4.605170185988092,
+          "mean_delay": 15.0415,
+          "mean_delay_se": 0.15844854636733957,
+          "median_delay": 14.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 19.778790402434286,
+          "mean_over_bound": 0.7604863439044663
+        },
+        {
+          "alpha": 0.001,
+          "log_inv_alpha": 6.907755278982137,
+          "mean_delay": 20.367,
+          "mean_delay_se": 0.1904817501719634,
+          "median_delay": 19.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 25.043642377615363,
+          "mean_over_bound": 0.8132602954833973
+        },
+        {
+          "alpha": 0.0001,
+          "log_inv_alpha": 9.210340371976184,
+          "mean_delay": 25.792,
+          "mean_delay_se": 0.21993533999084466,
+          "median_delay": 24.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 30.30849435279644,
+          "mean_over_bound": 0.8509825562357662
+        }
+      ],
+      "runtime_s": 1.0
+    },
+    "1.5": {
+      "delta": 1.5,
+      "gamma": 0.9042843387945392,
+      "inv_gamma": 1.105846863756432,
+      "lambda_star": 6.774385652990142,
+      "kappa": 4.412708929782761,
+      "fitted_slope_mean_delay_vs_log_inv_alpha": 1.1803906870889433,
+      "fitted_intercept": 2.419249999999998,
+      "slope_over_inv_gamma": 1.0674088119934568,
+      "per_alpha": [
+        {
+          "alpha": 0.1,
+          "log_inv_alpha": 2.302585092994046,
+          "mean_delay": 5.058,
+          "mean_delay_se": 0.04772794756208615,
+          "median_delay": 4.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 7.426086834290047,
+          "mean_over_bound": 0.6811124233889406
+        },
+        {
+          "alpha": 0.01,
+          "log_inv_alpha": 4.605170185988092,
+          "mean_delay": 7.9485,
+          "mean_delay_se": 0.06439330030027798,
+          "median_delay": 7.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 9.972393337909825,
+          "mean_over_bound": 0.7970503900787748
+        },
+        {
+          "alpha": 0.001,
+          "log_inv_alpha": 6.907755278982137,
+          "mean_delay": 10.624,
+          "mean_delay_se": 0.07505750338511935,
+          "median_delay": 10.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 12.518699841529601,
+          "mean_over_bound": 0.8486504297160227
+        },
+        {
+          "alpha": 0.0001,
+          "log_inv_alpha": 9.210340371976184,
+          "mean_delay": 13.226,
+          "mean_delay_se": 0.08653442149255708,
+          "median_delay": 12.0,
+          "censored_runs": 0,
+          "censored_fraction": 0.0,
+          "bound_D": 15.065006345149381,
+          "mean_over_bound": 0.8779286046738705
+        }
+      ],
+      "runtime_s": 0.9
+    }
+  },
+  "summary": {
+    "correlation_slope_vs_inv_gamma": 0.9998859956429416,
+    "mean_ratio_slope_over_inv_gamma": 1.0789093960065375,
+    "all_means_below_bound": true
+  },
+  "runtime_s": 3.8
+}

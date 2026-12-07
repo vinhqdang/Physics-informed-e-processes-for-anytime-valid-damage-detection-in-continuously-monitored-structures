@@ -149,3 +149,46 @@ geometrically spaced in [0.05, 0.9/mu_0]. Daily epochs.
    policy, carbon pricing.
 8. Limitations and conclusion.
 Appendix: proofs, implementation details, parameters.
+
+## 7. Revision v2 (after the first implementation run)
+
+Findings of the first run and the design changes they require.
+
+**7.1 Deficit.** A single e-process running from commissioning loses wealth during the healthy
+period, so realised delays (about 100 days) far exceed the bound (19-49 days). Change the asset
+monitor to the start-time mixture: a new component every R = 90 epochs with weights
+pi_k = 1/((k+1)(k+2)); W^R = sum_k pi_k W^{(k)} keeps Ville's bound. Lemma 2 becomes
+E[(T - tau)^+] <= (log(1/alpha) + kappa_i)/gamma_i with
+kappa_i = log|Lambda| + B_i + E[log(1/pi_{k*})] + d_i, where k* is the last start before the fault
+and d_i = eta_i * R/2 is the expected deficit of that component (eta_i = -E_null log(1+lambda(X-mu)) >= 0).
+Key point for the paper: kappa_i does not enter the optimal allocation (it is additive and
+independent of alpha), so Theorem 1 and Proposition 1 are unchanged; kappa only shifts the
+predicted cost level.
+
+**7.2 Detector-agnostic allocation.** For a CUSUM with threshold h over a known horizon H,
+P(false alarm within H) is approximately H e^{-h} and the delay approximately h/KL, so with
+alpha = H e^{-h}: delay is approximately (log(1/alpha) + log H)/KL, the same form as Lemma 2
+(gamma = KL, kappa = log H). Theorem 1 therefore allocates thresholds for horizon-calibrated
+CUSUM too (an approximation, not a guarantee). Comparators in E2:
+(a) current practice: Shewhart and CUSUM calibrated per asset for one year at A/N (they exceed
+the 5-year budget), (b) horizon-calibrated oracle CUSUM: uniform A/N over the full 5 years
+(Monte Carlo calibration), (c) CUSUM with Theorem-1 allocation (thresholds by Monte Carlo for
+each allocated alpha), (d) e-process uniform, (e) e-process optimal. The e-process keeps its
+guarantee beyond any horizon; CUSUM needs the horizon and the healthy distribution. Report
+both honestly.
+
+**7.3 Carbon.** With carbon priced at 0.1 USD/kg the carbon terms are negligible. Present the
+sustainability trade-off as a bi-objective problem: money objective M(alpha) and emissions
+objective E(alpha), both of the J-form. Frontier by the normalised weighted sum
+c(w) = (1-w) M/M0 + w E/E0, w in [0,1] (M0, E0 = values at the uniform allocation); by
+Proposition 4 this traces the whole frontier. Use emission parameters that make the trade-off
+visible but defensible: mobilisation emissions 150-600 kg (vehicle and lift equipment),
+degradation energy penalty 20-300 kWh/day (degraded compressors and pumps are energy-heavy),
+grid 0.5 kg/kWh. Report the frontier and the implied carbon price at each w.
+
+**7.4 C-MAPSS.** Use FD001 and FD003 (two fault modes; 100 + 100 engines) to give real
+heterogeneity in gamma. Score scale c = 6 to avoid saturation. Start-time mixture monitor.
+"Early alarm" = alarm with RUL > 150 relative to that assumed healthy region, with sensitivity
+at RUL > 125 and RUL > 200. Half the engines of each subset estimate gamma per fault mode; the
+other half evaluate. Report delay versus log(1/alpha) (slope vs 1/gamma) and the allocation
+comparison; state plainly if the gain is small.

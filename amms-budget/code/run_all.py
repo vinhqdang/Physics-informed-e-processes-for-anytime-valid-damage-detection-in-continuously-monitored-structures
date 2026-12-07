@@ -1,0 +1,65 @@
+"""Run the tests and every experiment in order. Records return codes and runtimes.
+
+Usage (from the amms-budget directory or any directory):
+    python code/run_all.py
+
+Writes results/run_all_log.json with the status and wall-clock time of each step.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+DATA_FILE = os.path.join(ROOT, "data", "train_FD001.txt")
+
+STEPS = [
+    ("tests: allocation (Theorem 1, Prop 1, Prop 3)", [sys.executable, "tests/test_alloc.py"]),
+    ("tests: e-process", [sys.executable, "tests/test_eproc.py"]),
+    ("E1 delay model", [sys.executable, "code/exp_delay.py"]),
+    ("E2/E3 fleet allocation and robustness", [sys.executable, "code/exp_fleet.py"]),
+    ("E4 advisory tier", [sys.executable, "code/exp_advisory.py"]),
+    ("E5 re-commissioning schedule", [sys.executable, "code/exp_restart.py"]),
+    ("E6 C-MAPSS case study (download if needed)", None),
+]
+
+
+def run(cmd, label):
+    t0 = time.time()
+    print(f"\n=== {label} ===", flush=True)
+    proc = subprocess.run(cmd, cwd=ROOT)
+    return {"step": label, "command": " ".join(["python3"] + cmd[1:]),
+            "returncode": proc.returncode, "runtime_s": round(time.time() - t0, 1)}
+
+
+def main():
+    t_all = time.time()
+    log = []
+    for label, cmd in STEPS:
+        if cmd is None:
+            if not os.path.exists(DATA_FILE):
+                log.append(run([sys.executable, "code/cmapss_case.py", "--download"],
+                               "E6 download of train_FD001.txt"))
+                if log[-1]["returncode"] != 0:
+                    log.append({"step": label, "returncode": -1,
+                                "note": "skipped: data download failed"})
+                    continue
+            cmd = [sys.executable, "code/cmapss_case.py"]
+        log.append(run(cmd, label))
+    total = round(time.time() - t_all, 1)
+    out = {"steps": log, "total_runtime_s": total,
+           "all_ok": all(s.get("returncode") == 0 for s in log)}
+    path = os.path.join(ROOT, "results", "run_all_log.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=2)
+        fh.write("\n")
+    for s in log:
+        print(f"{s['returncode']:>3}  {s.get('runtime_s', '-'):>8}s  {s['step']}")
+    print(f"total {total}s, all ok: {out['all_ok']}")
+    return 0 if out["all_ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

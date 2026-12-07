@@ -218,3 +218,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# AMMS budget case study: downloaded NASA C-MAPSS data (not redistributed)
+amms-budget/data/

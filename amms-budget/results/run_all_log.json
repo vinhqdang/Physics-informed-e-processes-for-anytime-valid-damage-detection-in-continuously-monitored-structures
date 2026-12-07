@@ -1,0 +1,48 @@
+{
+  "steps": [
+    {
+      "step": "tests: allocation (Theorem 1, Prop 1, Prop 3)",
+      "command": "python3 tests/test_alloc.py",
+      "returncode": 0,
+      "runtime_s": 0.5
+    },
+    {
+      "step": "tests: e-process",
+      "command": "python3 tests/test_eproc.py",
+      "returncode": 0,
+      "runtime_s": 1.4
+    },
+    {
+      "step": "E1 delay model",
+      "command": "python3 code/exp_delay.py",
+      "returncode": 0,
+      "runtime_s": 5.3
+    },
+    {
+      "step": "E2/E3 fleet allocation and robustness",
+      "command": "python3 code/exp_fleet.py",
+      "returncode": 0,
+      "runtime_s": 172.1
+    },
+    {
+      "step": "E4 advisory tier",
+      "command": "python3 code/exp_advisory.py",
+      "returncode": 0,
+      "runtime_s": 21.1
+    },
+    {
+      "step": "E5 re-commissioning schedule",
+      "command": "python3 code/exp_restart.py",
+      "returncode": 0,
+      "runtime_s": 65.2
+    },
+    {
+      "step": "E6 C-MAPSS case study (download if needed)",
+      "command": "python3 code/cmapss_case.py",
+      "returncode": 0,
+      "runtime_s": 1.7
+    }
+  ],
+  "total_runtime_s": 267.2,
+  "all_ok": true
+}
