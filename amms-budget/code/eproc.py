@@ -177,3 +177,156 @@ def kappa(lams, mu, lam_star=None):
 def delay_bound(alpha, gamma, kap):
     """Lemma 2 bound D(alpha) = (log(1/alpha) + kappa) / gamma."""
     return (np.log(1.0 / np.asarray(alpha, dtype=float)) + kap) / gamma
+
+
+# ---------------------------------------------------------------------------
+# Start-time mixture monitor (DESIGN.md section 7.1)
+#
+# A new component starts every R epochs (at 0, R, 2R, ...). Component k is the equal-weight bet
+# mixture started at epoch kR; the monitor is W^R_t = sum_k pi_k W^(k)_t with
+# pi_k = 1 / ((k+1)(k+2)) (these sum to 1, so W^R is an e-process and Ville applies).
+# Closed form: with C_l(t) the cumulative log-wealth of bet l from the origin and
+#   W^(k)_t = mean_l exp(C_l(t) - C_l(kR-1)),
+#   log W^R_t = logsumexp_l [ C_l(t) + logG_l(t) ] - log|Lambda|,
+#   logG_l(t) = logsumexp_{k <= floor(t/R)} [ log pi_k - C_l(kR-1) ].
+# ---------------------------------------------------------------------------
+
+
+def start_logW_rows(X, mu, lams, R=None, max_elems=4_000_000):
+    """Log wealth along each row of X (rows, T) for the start-time mixture (R given) or the
+    single-start mixture (R=None, one component started at the origin).
+
+    Returns float array (rows, T): entry [r, t] is the log wealth after observing X[r, 0..t].
+    """
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2:
+        raise ValueError("X must be 2-D")
+    Rr, T = X.shape
+    mu_r = _row_broadcast(mu, Rr)
+    lams = _check_bets(lams, float(mu_r.max()))
+    L = lams.size
+    out = np.empty((Rr, T))
+    rc = max(1, max_elems // (T * L))
+    log_L = np.log(L)
+    if R is None:
+        starts = None
+    else:
+        K = -(-T // R)
+        k = np.arange(K, dtype=float)
+        logpi = -np.log((k + 1.0) * (k + 2.0))
+        starts = np.arange(K) * R
+        kidx = np.arange(T) // R
+    for r0 in range(0, Rr, rc):
+        xb = X[r0:r0 + rc]
+        mb = mu_r[r0:r0 + rc]
+        r = xb.shape[0]
+        inc = np.log1p(lams[None, None, :] * (xb[:, :, None] - mb[:, None, None]))
+        Cp = np.zeros((r, T + 1, L))
+        np.cumsum(inc, axis=1, out=Cp[:, 1:, :])
+        if R is None:
+            A = Cp[:, 1:, :]
+        else:
+            M = logpi[None, :, None] - Cp[:, starts, :]          # (r, K, L)
+            logG = np.logaddexp.accumulate(M, axis=1)
+            A = Cp[:, 1:, :] + logG[:, kidx, :]
+        m = A.max(axis=2)
+        out[r0:r0 + r] = m + np.log(np.exp(A - m[:, :, None]).sum(axis=2)) - log_L
+    return out
+
+
+def first_hits(logW, levels):
+    """First index where logW >= level, per row; -1 if never.
+
+    logW: (rows, T). levels: scalar, (rows,) or (K, rows). Returns (rows,) or (K, rows) ints.
+    """
+    logW = np.asarray(logW)
+    lv = np.asarray(levels, dtype=float)
+    if lv.ndim == 0:
+        lv = np.full(logW.shape[0], float(lv))
+    if lv.ndim == 1:
+        hit = logW >= lv[:, None]
+        return np.where(hit.any(1), hit.argmax(1), -1)
+    out = np.empty((lv.shape[0], logW.shape[0]), dtype=np.int64)
+    for k in range(lv.shape[0]):
+        hit = logW >= lv[k][:, None]
+        out[k] = np.where(hit.any(1), hit.argmax(1), -1)
+    return out
+
+
+def start_first_alarm_times(X, mu, alphas, lams, R):
+    """First-crossing times of the start-time monitor, no restarts. Returns (len(alphas), rows)."""
+    alphas = np.asarray(alphas, dtype=float)
+    lw = start_logW_rows(X, mu, lams, R)
+    return first_hits(lw, np.broadcast_to(-np.log(alphas)[:, None], (alphas.size, lw.shape[0])))
+
+
+def restart_alarm_matrix_R(X, mu, alpha, lams, R=None, logW0=None, stop_at=None):
+    """Alarm matrix (rows, T) for a monitor that restarts after each alarm.
+    stop_at (optional, per row): the chain stops after the first alarm at or after this epoch.
+
+    R=None gives the single-start monitor, R an integer the start-time monitor. After an alarm at
+    epoch t the monitor (all its components) restarts with origin t+1. Passes recompute only the
+    rows that alarmed, on the series shifted to the new origin.
+    """
+    X = np.asarray(X, dtype=float)
+    Rr, T = X.shape
+    mu_r = _row_broadcast(mu, Rr)
+    thr = -np.log(np.broadcast_to(np.asarray(alpha, dtype=float), (Rr,)))
+    lw = start_logW_rows(X, mu_r, lams, R) if logW0 is None else logW0
+    alarm = np.zeros((Rr, T), dtype=bool)
+    tn = first_hits(lw, thr)
+    rows = np.flatnonzero(tn >= 0)
+    tnew = tn[rows]
+    tgrid = np.arange(T)
+    stop = None if stop_at is None else np.broadcast_to(np.asarray(stop_at), (Rr,))
+    while rows.size:
+        alarm[rows, tnew] = True
+        if stop is not None:
+            # a chain ends at the first alarm at or after its stop epoch (detection); later
+            # alarms are not used by the detection metrics
+            go = tnew < stop[rows]
+            rows, tnew = rows[go], tnew[go]
+            if rows.size == 0:
+                break
+        origin = tnew + 1
+        keep = origin < T
+        rows, origin = rows[keep], origin[keep]
+        if rows.size == 0:
+            break
+        idx = origin[:, None] + tgrid[None, :]
+        valid = idx < T
+        Xs = np.where(valid, X[rows[:, None], np.minimum(idx, T - 1)], mu_r[rows][:, None])
+        lws = start_logW_rows(Xs, mu_r[rows], lams, R)
+        hit = (lws >= thr[rows][:, None]) & valid
+        any_hit = hit.any(1)
+        tau = hit.argmax(1)
+        rows = rows[any_hit]
+        tnew = origin[any_hit] + tau[any_hit]
+    return alarm
+
+
+def eta_null(lam, mu, c=C_SCORE, n=400000, seed=0):
+    """eta = -E_null[log(1 + lam (X - mu))] >= 0 under the healthy null Z ~ N(0,1)."""
+    rng = np.random.default_rng(seed)
+    xs = score(rng.standard_normal(n), c)
+    return float(-np.mean(np.log1p(lam * (xs - mu))))
+
+
+def kappa_restart(lams, mu, lam_star, R, eta=0.0, fault_horizon=None, k_star=None):
+    """kappa = log|Lambda| + B + E[log(1/pi_{k*})] + eta R / 2   (DESIGN.md 7.1).
+
+    B = log(1 + lam_star (1 - mu)). Faults uniform on [0, fault_horizon) give k* = floor(tau / R);
+    pass k_star to use a deterministic start instead (then E[log 1/pi] = log pi^{-1}).
+    """
+    lams = np.asarray(lams, dtype=float)
+    B = float(np.log1p(lam_star * (1.0 - mu)))
+    d = eta * R / 2.0
+    if k_star is not None:
+        e_logpi = float(np.log((k_star + 1.0) * (k_star + 2.0)))
+    else:
+        H = int(fault_horizon)
+        K = -(-H // R)
+        probs = np.array([(min((k + 1) * R, H) - k * R) / H for k in range(K)])
+        logs = np.log((np.arange(K) + 1.0) * (np.arange(K) + 2.0))
+        e_logpi = float(np.sum(probs * logs))
+    return float(np.log(lams.size) + B + e_logpi + d)

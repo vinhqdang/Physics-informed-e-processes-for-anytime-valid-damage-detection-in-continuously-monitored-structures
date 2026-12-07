@@ -1,18 +1,24 @@
-"""E6: NASA C-MAPSS FD001 case study (run-to-failure turbofan engines).
+"""E6: NASA C-MAPSS case study, FD001 and FD003 (run-to-failure turbofan engines), DESIGN 7.4.
 
 Usage:
-    python code/cmapss_case.py --download     # fetch train_FD001.txt into amms-budget/data/
-    python code/cmapss_case.py                # run the case study (needs the downloaded file)
+    python code/cmapss_case.py --download     # fetch train_FD001.txt and train_FD003.txt into data/
+    python code/cmapss_case.py                # run the case study (needs the downloaded files)
 
-The data file is not redistributed; amms-budget/data/ is git-ignored.
+The data files are not redistributed; amms-budget/data/ is git-ignored.
 
 Health index: sensors that trend with degradation (s2, s3, s4, s7, s8, s11, s12, s13, s15, s17,
-s20, s21; sign flipped for s7, s12, s20, s21). Per engine, sensors are standardised with the
-robust baseline (median and 1.4826 MAD of the first 30 cycles); the health index h is their mean,
-standardised again by its own robust baseline; score X = min(max(z, 0)/3, 1).
-Healthy mean mu = mu0(3) + allowance, allowance = max(0, baseline excess + 2 se).
-Monitoring starts at cycle 31. Assumed healthy region: RUL > 150; the window is RUL <= 150.
-Engines 1-50 estimate gamma; engines 51-100 are evaluated.
+s20, s21; sign flipped for s7, s12, s20, s21). Per engine, sensors are standardised with the robust
+baseline (median and 1.4826 MAD of the first 30 cycles); h is their mean, re-standardised by its own
+robust baseline. Score X = min(max(z, 0)/6, 1) (c = 6, to avoid saturation).
+Healthy mean mu_e = mu0(6) + max(0, baseline excess + 2 se). Monitoring starts at cycle 31 with the
+start-time mixture monitor (R = 90 cycles, restart after each alarm). Bets per engine:
+geometric(0.05, 0.9/mu_e), 12 values.
+
+Subsets: each fault-mode subset (FD001, FD003) has 100 engines. Engines 1-50 of each subset estimate
+gamma (RUL <= 100 windows); engines 51-100 are evaluated. Criticality classes by engine id mod 3 with
+cF = (5000, 3000, 1500), cD = (2000, 800, 300) per cycle, pi = 1. Budget A = 1 per subset.
+
+Early alarm: alarm with RUL > H_r. Primary H_r = 150; sensitivity H_r = 125 and 200.
 
 Outputs: results/e6_cmapss.json, figures/fig_e6_cmapss.pdf.
 """
@@ -28,46 +34,54 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import DATA, save_json, save_fig, setup_style  # noqa: E402
 from alloc import solve_allocation  # noqa: E402
-from eproc import (mu0, bet_grid, score, kappa, restart_alarm_matrix, alarm_times,  # noqa: E402
-                   log_mixture_path, delay_bound)
+from eproc import (mu0, bet_grid, score, kappa, kappa_restart, eta_null,  # noqa: E402
+                   restart_alarm_matrix_R, start_logW_rows, first_hits, delay_bound)
 
 import matplotlib.pyplot as plt  # noqa: E402
 
-URL = ("https://raw.githubusercontent.com/hankroark/Turbofan-Engine-Degradation/"
-       "master/CMAPSSData/train_FD001.txt")
-DATA_FILE = os.path.join(DATA, "train_FD001.txt")
+BASE_URL = ("https://raw.githubusercontent.com/hankroark/Turbofan-Engine-Degradation/"
+            "master/CMAPSSData/")
+SUBSETS = ["FD001", "FD003"]
 SENSORS = [2, 3, 4, 7, 8, 11, 12, 13, 15, 17, 20, 21]
 FLIP = {7, 12, 20, 21}
 BASE = 30
-HEALTHY_RUL = 150
+C_SCORE = 6.0
+R_START = 90
+HEALTHY_RULS = [150, 125, 200]           # primary 150
 GAMMA_RUL = 100
-ALPHA_UNI_N = 50
 CRIT_CF = np.array([5000.0, 3000.0, 1500.0])
 CRIT_CD = np.array([2000.0, 800.0, 300.0])
 ALPHAS_DELAY = [1e-1, 1e-2, 1e-3]
 SEED = 606
 
 
+def data_path(name):
+    return os.path.join(DATA, f"train_{name}.txt")
+
+
 def download():
     os.makedirs(DATA, exist_ok=True)
-    tmp = DATA_FILE + ".part"
-    with urllib.request.urlopen(URL, timeout=120) as resp, open(tmp, "wb") as fh:
-        fh.write(resp.read())
-    os.replace(tmp, DATA_FILE)
-    print(f"downloaded to {DATA_FILE} ({os.path.getsize(DATA_FILE)} bytes)")
+    for name in SUBSETS:
+        url = BASE_URL + f"train_{name}.txt"
+        tmp = data_path(name) + ".part"
+        with urllib.request.urlopen(url, timeout=120) as resp, open(tmp, "wb") as fh:
+            fh.write(resp.read())
+        os.replace(tmp, data_path(name))
+        print(f"downloaded {data_path(name)} ({os.path.getsize(data_path(name))} bytes)")
 
 
-def load():
-    if not os.path.exists(DATA_FILE):
-        raise SystemExit("data file missing: run with --download first")
-    data = np.loadtxt(DATA_FILE)
+def load(name):
+    path = data_path(name)
+    if not os.path.exists(path):
+        raise SystemExit(f"data file missing: {path}; run with --download first")
+    data = np.loadtxt(path)
     if data.shape[1] != 26:
-        raise SystemExit(f"unexpected column count {data.shape[1]}")
+        raise SystemExit(f"unexpected column count {data.shape[1]} in {path}")
     return data
 
 
 def engine_series(rows):
-    """Score sequence X and cycles for one engine (all cycles)."""
+    """Score X, standardised health index z and cycles for one engine (all cycles)."""
     cols = [4 + s for s in SENSORS]
     S = rows[:, cols].astype(float).copy()
     for j, s in enumerate(SENSORS):
@@ -83,8 +97,7 @@ def engine_series(rows):
     hs = 1.4826 * np.median(np.abs(hb - hm))
     hs = hs if hs > 1e-9 else np.std(hb) + 1e-9
     z = (h - hm) / hs
-    X = score(z, 3.0)
-    return X, z, rows[:, 1].astype(int)
+    return score(z, C_SCORE), z, rows[:, 1].astype(int)
 
 
 def allowance_mu(X, m0):
@@ -94,17 +107,7 @@ def allowance_mu(X, m0):
     return m0 + max(0.0, excess + 2.0 * se)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--download", action="store_true")
-    args = ap.parse_args()
-    if args.download:
-        download()
-        return
-
-    t0 = time.time()
-    data = load()
-    m0 = mu0(3.0)
+def build_engines(data, m0):
     units = data[:, 0].astype(int)
     engines = {}
     for u in np.unique(units):
@@ -112,183 +115,229 @@ def main():
         rows = rows[np.argsort(rows[:, 1])]
         X, z, cyc = engine_series(rows)
         mu_e = allowance_mu(X, m0)
-        # bet grid scaled to the engine's healthy mean (geometric 0.05 .. 0.9 / mu_e)
-        lams_e = bet_grid(mu_e, 12)
         last = int(cyc[-1])
+        lams_e = bet_grid(mu_e, 12)
         engines[int(u)] = {"X": X, "z": z, "cyc": cyc, "last": last, "mu": mu_e, "lams": lams_e,
                            "life": last, "rul": last - cyc}
-    n_eng = len(engines)
-    assert n_eng == 100, n_eng
+    return engines
 
-    # --- gamma from engines 1-50 (RUL <= 100 monitoring cycles)
-    gammas, lam_stars, kaps, mus = [], [], [], []
-    for u in range(1, 51):
+
+def estimate_gamma(engines, ids):
+    """Class gamma and kappa from the estimation engines (RUL <= 100 windows of the monitored part)."""
+    gammas, kaps, lam_s, etas, hms = [], [], [], [], []
+    for u in ids:
         e = engines[u]
         sel = (np.arange(e["X"].size) >= BASE) & (e["rul"] <= GAMMA_RUL)
         xw = e["X"][sel]
         prof = np.array([np.mean(np.log1p(lam * (xw - e["mu"]))) for lam in e["lams"]])
         j = int(np.argmax(prof))
-        gammas.append(prof[j])
-        lam_stars.append(float(e["lams"][j]))
-        kaps.append(kappa(e["lams"], e["mu"], lam_star=e["lams"][j]))
-        mus.append(e["mu"])
-    gamma_class = float(np.mean(gammas))
-    kap = float(np.mean(kaps))
-    lam_star = float(np.mean(lam_stars))
-    mu_bar = float(np.mean(mus))
-    print(f"gamma (engines 1-50) = {gamma_class:.4f}, mean lam* = {lam_star:.3f}, "
-          f"kappa = {kap:.3f}, mean mu = {mu_bar:.4f}", flush=True)
+        lam_star = float(e["lams"][j])
+        Hm = e["last"] - BASE
+        eta = eta_null(lam_star, e["mu"], c=C_SCORE, n=200000, seed=SEED + u)
+        gammas.append(float(prof[j]))
+        lam_s.append(lam_star)
+        etas.append(eta)
+        hms.append(Hm)
+        kaps.append(kappa_restart(e["lams"], e["mu"], lam_star, R_START, eta=eta, fault_horizon=Hm))
+    return {"gamma": float(np.mean(gammas)), "kappa": float(np.mean(kaps)),
+            "lam_star_mean": float(np.mean(lam_s)), "eta_mean": float(np.mean(etas)),
+            "monitor_horizon_mean": float(np.mean(hms)),
+            "per_engine_gamma_min": float(np.min(gammas)), "per_engine_gamma_max": float(np.max(gammas)),
+            "engines_nonpositive_gamma": int(np.sum(np.array(gammas) <= 0))}
 
-    # --- evaluation engines 51-100
+
+def evaluate_subset(name, engines, est):
+    """Evaluate the start-time monitor on engines 51-100 (uniform and optimal allocation)."""
     eval_ids = list(range(51, 101))
-    cls_idx = np.array([u % 3 for u in eval_ids])          # 0 -> (5000, 2000) ... 2 -> (1500, 300)
+    cls_idx = np.array([u % 3 for u in eval_ids])
     cF = CRIT_CF[cls_idx]
     cD = CRIT_CD[cls_idx]
-    pi = np.ones(len(eval_ids))
-    a = cD * pi / gamma_class
+    gam, kap = est["gamma"], est["kappa"]
+    a = cD / gam
     opt, _ = solve_allocation(a, cF, 1.0, np.full(len(eval_ids), 1e-8), np.full(len(eval_ids), 0.5))
     uni = np.full(len(eval_ids), 1.0 / len(eval_ids))
     policies = {"uniform": uni, "optimal": opt}
 
-    results = {}
-    per_engine = {}
-    for name, alloc in policies.items():
-        tot = {"FA": 0, "detected": 0, "undetected": 0, "delays": [], "cost": 0.0, "money": 0.0,
-               "fa_engines": 0, "fa_short_life": 0, "fa_short_engines": 0}
-        rec = []
+    # full alarm chains (no stop) so that every healthy-window definition uses the same alarms
+    alarms = {}
+    for pol, alloc in policies.items():
+        alarms[pol] = []
         for k, u in enumerate(eval_ids):
             e = engines[u]
-            alarms = restart_alarm_matrix(e["X"][None, BASE:], e["mu"], alloc[k], e["lams"])[0]
-            cyc = e["cyc"][BASE:]
-            ws = max(e["last"] - HEALTHY_RUL, BASE + 1)
-            pre = cyc < ws
-            FA = int(np.sum(alarms & pre))
-            post = alarms & ~pre
-            if post.any():
-                c_a = int(cyc[np.argmax(post)])
-                delay = c_a - ws + 1
-                det = True
-            else:
-                delay = e["last"] - ws + 1
-                det = False
-            cost = float(cF[k] * FA + cD[k] * delay)
-            tot["FA"] += FA
-            tot["fa_engines"] += int(FA > 0)
-            if e["life"] <= 180:
-                tot["fa_short_life"] += FA
-                tot["fa_short_engines"] += int(e["life"] <= 180)
-            tot["detected"] += int(det)
-            tot["undetected"] += int(not det)
-            if det:
-                tot["delays"].append(delay)
-            tot["cost"] += cost
-            tot["money"] += cost
-            rec.append({"unit": u, "alpha": float(alloc[k]), "FA": FA, "detected": det,
-                        "delay_cycles": int(delay), "window_start_cycle": int(ws),
-                        "life": e["life"]})
-        delays = np.array(tot["delays"], dtype=float)
-        results[name] = {
-            "alpha_sum": float(alloc.sum()),
-            "false_alarms_total": tot["FA"],
-            "engines_with_false_alarm": tot["fa_engines"],
-            "false_alarms_short_life_engines": tot["fa_short_life"],
-            "short_life_engines_count": tot["fa_short_engines"],
-            "detected_in_window": tot["detected"],
-            "undetected_in_window": tot["undetected"],
-            "mean_delay_cycles_detected": float(delays.mean()) if delays.size else None,
-            "median_delay_cycles_detected": float(np.median(delays)) if delays.size else None,
-            "total_cost_usd": tot["cost"],
-        }
-        per_engine[name] = rec
-        print(f"{name}: FA {tot['FA']}, detected {tot['detected']}/50, "
-              f"mean delay {results[name]['mean_delay_cycles_detected']}, cost {tot['cost']:.0f}",
-              flush=True)
+            Xm = e["X"][None, BASE:]
+            al = restart_alarm_matrix_R(Xm, e["mu"], alloc[k], e["lams"], R=R_START)[0]
+            alarms[pol].append(al)
 
-    # --- realised delay (fresh monitor started at the window) versus log(1/alpha)
+    sens = {}
+    for hr in HEALTHY_RULS:
+        sens[hr] = {}
+        for pol, alloc in policies.items():
+            FA_tot, det, delays, cost, fa_eng = 0, 0, [], 0.0, 0
+            per_eng = []
+            for k, u in enumerate(eval_ids):
+                e = engines[u]
+                al = alarms[pol][k]
+                cyc = e["cyc"][BASE:]
+                ws = max(e["last"] - hr, BASE + 1)
+                pre = cyc < ws
+                FA = int(np.sum(al & pre))
+                post = al & ~pre
+                if post.any():
+                    c_a = int(cyc[np.argmax(post)])
+                    delay = c_a - ws + 1
+                    detected = True
+                    delays.append(delay)
+                else:
+                    delay = e["last"] - ws + 1
+                    detected = False
+                FA_tot += FA
+                fa_eng += int(FA > 0)
+                det += int(detected)
+                cost += float(cF[k] * FA + cD[k] * delay)
+                per_eng.append({"unit": u, "alpha": float(alloc[k]), "FA": FA,
+                                "detected": detected, "delay_cycles": int(delay),
+                                "window_start_cycle": int(ws), "life": e["life"]})
+            d = np.array(delays, dtype=float)
+            sens[hr][pol] = {
+                "false_alarms_total": FA_tot, "engines_with_false_alarm": fa_eng,
+                "detected_in_window": det, "undetected_in_window": len(eval_ids) - det,
+                "mean_delay_cycles_detected": float(d.mean()) if d.size else None,
+                "median_delay_cycles_detected": float(np.median(d)) if d.size else None,
+                "total_cost_usd": cost,
+                "per_engine": per_eng if hr == HEALTHY_RULS[0] else None,
+            }
+    model_pred = float(np.sum(cF * uni + cD * (np.log(1 / uni) + kap) / gam)
+                       - np.sum(cF * opt + cD * (np.log(1 / opt) + kap) / gam))
+    real = sens[HEALTHY_RULS[0]]["uniform"]["total_cost_usd"] - sens[HEALTHY_RULS[0]]["optimal"]["total_cost_usd"]
+
+    # realised delay (fresh monitor started at the window, R = 90) versus log(1/alpha)
     delay_rows = []
-    per_alpha_delays = {a_: [] for a_ in ALPHAS_DELAY}
+    per_alpha = {a_: [] for a_ in ALPHAS_DELAY}
     cens = {a_: 0 for a_ in ALPHAS_DELAY}
     for k, u in enumerate(eval_ids):
         e = engines[u]
-        ws = max(e["last"] - HEALTHY_RUL, BASE + 1)
+        ws = max(e["last"] - HEALTHY_RULS[0], BASE + 1)
         xw = e["X"][ws - 1:e["last"]]
-        first = alarm_times(xw[None, :], e["mu"], ALPHAS_DELAY, e["lams"])[:, 0]
+        lw = start_logW_rows(xw[None, :], e["mu"], e["lams"], R_START)
+        levels = np.array([-np.log(a_) for a_ in ALPHAS_DELAY])[:, None]
+        first = first_hits(np.repeat(lw, len(ALPHAS_DELAY), axis=0), levels[:, 0])
         for j, a_ in enumerate(ALPHAS_DELAY):
             if first[j] >= 0:
-                per_alpha_delays[a_].append(first[j] + 1)
+                per_alpha[a_].append(first[j] + 1)
             else:
                 cens[a_] += 1
-                per_alpha_delays[a_].append(xw.size)
+                per_alpha[a_].append(xw.size)
+    # bound: window start is a fresh monitor (start at k* = 0)
+    n_bets = 12
+    mu_bar = float(np.mean([engines[u]["mu"] for u in range(1, 51)]))
+    kap_fresh = float(np.log(n_bets) + np.log1p(est["lam_star_mean"] * (1 - mu_bar)) + np.log(2.0))
     for a_ in ALPHAS_DELAY:
-        d = np.array(per_alpha_delays[a_], dtype=float)
-        bound = float(delay_bound(a_, gamma_class, kap))
+        d = np.array(per_alpha[a_], dtype=float)
+        bound = float(delay_bound(a_, gam, kap_fresh))
         delay_rows.append({"alpha": a_, "log_inv_alpha": float(np.log(1 / a_)),
-                           "mean_delay_cycles": float(d.mean()),
-                           "median_delay_cycles": float(np.median(d)),
+                           "mean_delay_cycles": float(d.mean()), "median_delay_cycles": float(np.median(d)),
                            "censored_engines": cens[a_], "bound_D_cycles": bound,
                            "mean_over_bound": float(d.mean() / bound)})
-    print("delay vs log(1/alpha):", [(r["alpha"], round(r["mean_delay_cycles"], 2)) for r in delay_rows],
-          flush=True)
+    x = np.array([r["log_inv_alpha"] for r in delay_rows])
+    y = np.array([r["mean_delay_cycles"] for r in delay_rows])
+    slope = float(np.polyfit(x, y, 1)[0])
+    return {
+        "subset": name,
+        "engines_evaluated": len(eval_ids),
+        "gamma": gam, "inv_gamma": 1.0 / gam, "kappa_restart_estimation_mean": kap,
+        "kappa_fresh_window_k0": kap_fresh,
+        "allocation": {"uniform_alpha": 1.0 / len(eval_ids),
+                       "optimal_alpha_min": float(opt.min()), "optimal_alpha_max": float(opt.max()),
+                       "optimal_alpha_sum": float(opt.sum())},
+        "healthy_window_sensitivity": {str(hr): sens[hr] for hr in HEALTHY_RULS},
+        "model_predicted_gain_optimal_vs_uniform_usd": model_pred,
+        "realised_cost_gain_uniform_minus_optimal_usd": float(real),
+        "delay_vs_log_inv_alpha": delay_rows,
+        "fitted_slope_delay_vs_log_inv_alpha": slope,
+        "slope_over_inv_gamma": float(slope * gam),
+    }, engines, alarms
 
-    life_all = np.array([engines[u]["life"] for u in range(1, 101)])
+
+def figure(engines_by_subset, lams_mon):
+    setup_style()
+    fig, axes = plt.subplots(4, 3, figsize=(7.0, 6.0), sharex="col")
+    for si, name in enumerate(SUBSETS):
+        engines = engines_by_subset[name]
+        for j, u in enumerate([51, 52, 53]):
+            e = engines[u]
+            cyc = e["cyc"]
+            ws = max(e["last"] - HEALTHY_RULS[0], BASE + 1)
+            ax = axes[2 * si, j]
+            ax.plot(cyc, e["z"], lw=0.7, color="0.2")
+            ax.axvline(ws, color="C3", lw=0.8, ls="--")
+            ax.set_title(f"{name}, engine {u} (life {e['last']})")
+            if j == 0:
+                ax.set_ylabel("health index $z_t$")
+            ax = axes[2 * si + 1, j]
+            lw = start_logW_rows(e["X"][BASE:][None, :], e["mu"], e["lams"], R_START)[0]
+            ax.plot(cyc[BASE:], lw, lw=0.8, color="C0")
+            ax.axhline(np.log(100), color="C1", lw=0.8, ls="-.")
+            ax.axvline(ws, color="C3", lw=0.8, ls="--")
+            ax.set_xlabel("cycle")
+            if j == 0:
+                ax.set_ylabel(r"$\log W^R_t$")
+    save_fig(fig, "fig_e6_cmapss.pdf")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--download", action="store_true")
+    args = ap.parse_args()
+    if args.download:
+        download()
+        return
+    t0 = time.time()
+    m0 = mu0(C_SCORE)
+    subsets_out = {}
+    engines_by_subset = {}
+    for name in SUBSETS:
+        data = load(name)
+        engines = build_engines(data, m0)
+        assert len(engines) == 100, len(engines)
+        est = estimate_gamma(engines, range(1, 51))
+        print(f"{name}: gamma={est['gamma']:.4f} kappa={est['kappa']:.3f} "
+              f"lam*={est['lam_star_mean']:.3f} eta={est['eta_mean']:.3f}", flush=True)
+        res, engines, alarms = evaluate_subset(name, engines, est)
+        life = np.array([engines[u]["life"] for u in range(1, 101)])
+        res["data"] = {"file": f"train_{name}.txt (not redistributed)", "url": BASE_URL + f"train_{name}.txt",
+                       "engines": 100, "life_min": int(life.min()), "life_max": int(life.max()),
+                       "engines_life_le_180": int(np.sum(life <= 180))}
+        res["estimation"] = est
+        for pol in ("uniform", "optimal"):
+            for hr in HEALTHY_RULS:
+                v = res["healthy_window_sensitivity"][str(hr)][pol]
+                print(f"  {pol} H_r={hr}: FA {v['false_alarms_total']} (engines {v['engines_with_false_alarm']}), "
+                      f"detected {v['detected_in_window']}/50, mean delay {v['mean_delay_cycles_detected']}, "
+                      f"cost {v['total_cost_usd']:.0f}", flush=True)
+        print(f"  slope vs log(1/alpha) = {res['fitted_slope_delay_vs_log_inv_alpha']:.2f}, "
+              f"1/gamma = {1 / est['gamma']:.2f}", flush=True)
+        subsets_out[name] = res
+        engines_by_subset[name] = engines
+    figure(engines_by_subset, None)
     out = {
-        "experiment": "E6 C-MAPSS FD001 case study",
-        "data": {"file": "train_FD001.txt (not redistributed)", "url": URL,
-                 "engines": n_eng, "life_min": int(life_all.min()), "life_max": int(life_all.max()),
-                 "short_life_engines_le_180": int(np.sum(life_all <= 180))},
-        "health_index": {"sensors": SENSORS, "sign_flipped": sorted(FLIP),
-                         "baseline_cycles": BASE, "score_c": 3.0,
-                         "healthy_rul_threshold": HEALTHY_RUL,
-                         "monitoring_start_cycle": BASE + 1,
-                         "allowance": "max(0, mean baseline excess + 2 se)"},
-        "gamma_estimation": {"engines": "1-50", "rul_window": f"RUL <= {GAMMA_RUL}",
-                             "gamma_class_mean_of_engine_gammas": gamma_class,
-                             "per_engine_gamma_min": float(np.min(gammas)),
-                             "per_engine_gamma_max": float(np.max(gammas)),
-                             "mean_lambda_star": lam_star,
-                             "kappa_mean_over_engines": kap, "mean_mu": mu_bar,
-                             "bet_grid": "per engine: geometric 0.05 .. 0.9/mu_e, 12 bets",
-                             "engines_with_nonpositive_gamma": int(np.sum(np.array(gammas) <= 0))},
+        "experiment": "E6 C-MAPSS FD001 and FD003 case study (start-time monitor, c = 6)",
+        "score": {"c": C_SCORE, "mu0": m0, "X": "min(max(z,0)/6,1)"},
+        "start_time_R_cycles": R_START,
+        "health_index": {"sensors": SENSORS, "sign_flipped": sorted(FLIP), "baseline_cycles": BASE,
+                         "monitoring_start_cycle": BASE + 1},
+        "primary_healthy_rul": HEALTHY_RULS[0], "sensitivity_healthy_rul": HEALTHY_RULS[1:],
+        "split": "engines 1-50 estimate gamma per subset, 51-100 evaluate",
         "criticality_classes": {"id_mod_3": {"0": {"cF": 5000, "cD": 2000},
                                              "1": {"cF": 3000, "cD": 800},
                                              "2": {"cF": 1500, "cD": 300}}},
-        "budget_A": 1.0,
-        "policies": results,
-        "delay_vs_log_inv_alpha": delay_rows,
-        "model_predicted_gain_optimal_vs_uniform": float(
-            np.sum(cF * uni + cD * (np.log(1 / uni) + kap) / gamma_class)
-            - np.sum(cF * opt + cD * (np.log(1 / opt) + kap) / gamma_class)),
-        "realised_cost_gain_uniform_minus_optimal_usd": results["uniform"]["total_cost_usd"]
-        - results["optimal"]["total_cost_usd"],
-        "per_engine": per_engine,
+        "budget_A_per_subset": 1.0,
+        "bound_note": ("delay bound uses kappa_restart with the monitored horizon for the "
+                       "estimation engines; the window delay uses a fresh monitor at the window "
+                       "start (k* = 0, deficit 0)"),
+        "subsets": subsets_out,
         "runtime_s": round(time.time() - t0, 1),
     }
     save_json(out, "e6_cmapss.json")
-
-    # --- figure: HI trajectories and log-evidence for three evaluation engines
-    setup_style()
-    fig, axes = plt.subplots(2, 3, figsize=(7.0, 4.2), sharex="col")
-    for j, u in enumerate([51, 52, 53]):
-        e = engines[u]
-        cyc = e["cyc"]
-        ws = max(e["last"] - HEALTHY_RUL, BASE + 1)
-        ax = axes[0, j]
-        ax.plot(cyc, e["z"], lw=0.8, color="0.2")
-        ax.axvline(ws, color="C3", lw=0.8, ls="--")
-        ax.axvline(BASE + 0.5, color="0.6", lw=0.6, ls=":")
-        ax.set_title(f"engine {u} (life {e['last']})")
-        if j == 0:
-            ax.set_ylabel("standardised health index $z_t$")
-        ax = axes[1, j]
-        lp = log_mixture_path(e["X"][BASE:], e["mu"], e["lams"])
-        ax.plot(cyc[BASE:], lp, lw=0.8, color="C0")
-        ax.axhline(np.log(1 / 0.01), color="C1", lw=0.8, ls="-.", label=r"$\alpha=0.01$")
-        ax.axvline(ws, color="C3", lw=0.8, ls="--")
-        ax.set_xlabel("cycle")
-        if j == 0:
-            ax.set_ylabel(r"$\log W_t$ (mixture)")
-            ax.legend(frameon=False, fontsize=8, loc="upper left")
-    save_fig(fig, "fig_e6_cmapss.pdf")
     print(f"E6 done in {time.time() - t0:.1f}s", flush=True)
 
 

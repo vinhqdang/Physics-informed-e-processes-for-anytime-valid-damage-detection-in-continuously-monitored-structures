@@ -13,16 +13,16 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA_FILE = os.path.join(ROOT, "data", "train_FD001.txt")
+DATA_FILES = [os.path.join(ROOT, "data", f"train_{n}.txt") for n in ("FD001", "FD003")]
 
 STEPS = [
     ("tests: allocation (Theorem 1, Prop 1, Prop 3)", [sys.executable, "tests/test_alloc.py"]),
-    ("tests: e-process", [sys.executable, "tests/test_eproc.py"]),
-    ("E1 delay model", [sys.executable, "code/exp_delay.py"]),
-    ("E2/E3 fleet allocation and robustness", [sys.executable, "code/exp_fleet.py"]),
+    ("tests: e-process (incl. start-time monitor)", [sys.executable, "tests/test_eproc.py"]),
+    ("E1 delay model and deficit effect", [sys.executable, "code/exp_delay.py"]),
+    ("E2/E3 fleet allocation, comparators, frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
     ("E4 advisory tier", [sys.executable, "code/exp_advisory.py"]),
     ("E5 re-commissioning schedule", [sys.executable, "code/exp_restart.py"]),
-    ("E6 C-MAPSS case study (download if needed)", None),
+    ("E6 C-MAPSS FD001 and FD003 case study (download if needed)", None),
 ]
 
 
@@ -39,9 +39,9 @@ def main():
     log = []
     for label, cmd in STEPS:
         if cmd is None:
-            if not os.path.exists(DATA_FILE):
+            if not all(os.path.exists(f) for f in DATA_FILES):
                 log.append(run([sys.executable, "code/cmapss_case.py", "--download"],
-                               "E6 download of train_FD001.txt"))
+                               "E6 download of train_FD001.txt and train_FD003.txt"))
                 if log[-1]["returncode"] != 0:
                     log.append({"step": label, "returncode": -1,
                                 "note": "skipped: data download failed"})

@@ -8,7 +8,8 @@ from scipy import stats
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "code"))
 
 from eproc import (mu0, bet_grid, score, alarm_times, restart_alarm_matrix,  # noqa: E402
-                   crossing_times_levels, log_mixture_path, growth_rate, kappa)
+                   crossing_times_levels, log_mixture_path, growth_rate, kappa,
+                   start_logW_rows, restart_alarm_matrix_R, kappa_restart)
 
 
 def test_mu0_closed_form():
@@ -68,6 +69,71 @@ def test_growth_rate_positive_under_shift():
     g, lam_star = growth_rate(1.0, m, lams, n=100000, seed=1)
     assert g > 0 and lam_star in lams
     assert kappa(lams, m, lam_star) >= np.log(12)
+
+
+def _brute_start_logW(x, mu, lams, R):
+    """Direct evaluation of W^R_t = sum_k pi_k mean_l prod_{s=kR..t}(1 + lam (X_s - mu))."""
+    T = len(x)
+    out = np.zeros(T)
+    for t in range(T):
+        W = 0.0
+        for k in range(t // R + 1):
+            pik = 1.0 / ((k + 1) * (k + 2))
+            s0 = k * R
+            Wk = np.mean(np.prod(1.0 + lams[:, None] * (x[None, s0:t + 1] - mu), axis=1))
+            W += pik * Wk
+        out[t] = np.log(W)
+    return out
+
+
+def test_start_time_closed_form_matches_bruteforce():
+    rng = np.random.default_rng(21)
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    X = score(rng.normal(0.8, 1.0, (3, 260)))
+    lw = start_logW_rows(X, m, lams, 90)
+    for r in range(X.shape[0]):
+        assert np.max(np.abs(lw[r] - _brute_start_logW(X[r], m, lams, 90))) < 1e-9
+
+
+def test_start_time_restart_matches_sequential_simulation():
+    rng = np.random.default_rng(22)
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    X = score(rng.normal(0.3, 1.0, (4, 500)))
+    alpha = 0.02
+    fast = restart_alarm_matrix_R(X, m, alpha, lams, R=90)
+    for r in range(X.shape[0]):
+        origin, slow = 0, np.zeros(X.shape[1], dtype=bool)
+        for t in range(X.shape[1]):
+            seg = X[r, origin:t + 1]
+            if seg.size and _brute_start_logW(seg, m, lams, 90)[-1] >= -np.log(alpha):
+                slow[t] = True
+                origin = t + 1
+        assert np.array_equal(fast[r], slow), r
+
+
+def test_start_time_valid_under_null():
+    # Ville for the start-time mixture: P(ever alarm | healthy) <= alpha; checked by Monte Carlo
+    rng = np.random.default_rng(31)
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    alpha = 0.05
+    n, T = 5000, 1000
+    X = score(rng.standard_normal((n, T)))
+    lw = start_logW_rows(X, m, lams, 90)
+    rate = np.mean(np.any(lw >= -np.log(alpha), axis=1))
+    se = np.sqrt(alpha * (1 - alpha) / n)
+    assert rate <= alpha + 3 * se, (rate, alpha)
+
+
+def test_kappa_restart_components():
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    k0 = kappa_restart(lams, m, lams[5], 90, eta=0.0, k_star=0)
+    assert abs(k0 - (np.log(12) + np.log1p(lams[5] * (1 - m)) + np.log(2.0))) < 1e-12
+    kh = kappa_restart(lams, m, lams[5], 90, eta=0.2, fault_horizon=1825)
+    assert kh > k0
 
 
 if __name__ == "__main__":

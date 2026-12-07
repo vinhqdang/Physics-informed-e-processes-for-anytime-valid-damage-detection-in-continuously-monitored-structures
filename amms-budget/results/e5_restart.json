@@ -3,11 +3,11 @@
   "representative_asset": {
     "class": "motor",
     "pi": 0.25,
-    "cF_usd": 1510.0,
-    "cD_usd_per_epoch": 151.25,
+    "cF_usd": 1515.0,
+    "cD_usd_per_epoch": 151.5,
     "gamma": 0.43586939461257995,
     "kappa": 4.045091616772765,
-    "a": 86.75190427997228
+    "a": 86.89529585729454
   },
   "K": 10,
   "alpha_tot": 0.05,
@@ -32,115 +32,115 @@
       "schedules": {
         "optimal": {
           "alpha_per_cycle": [
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288,
-            0.004999999999996288
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379,
+            0.004999999999997379
           ],
-          "sum_alpha": 0.04999999999996287,
-          "discounted_objective": 4671.891210277488,
-          "discounted_model_cost_with_constant": 8181.08521769738,
-          "discounted_bound_D_cost": 8181.08521769738,
-          "optimal_nu": 15840.380856007338,
+          "sum_alpha": 0.049999999999973795,
+          "discounted_objective": 4679.73855112075,
+          "discounted_model_cost_with_constant": 8194.732879214063,
+          "discounted_bound_D_cost": 8194.732879214063,
+          "optimal_nu": 15864.05917146802,
           "simulated_cycles": [
             {
               "cycle": 0,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 1,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 2,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 3,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 4,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 5,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 6,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 7,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 8,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             },
             {
               "cycle": 9,
-              "alpha_k": 0.004999999999996288,
-              "bound_D": 21.436258426968426,
+              "alpha_k": 0.004999999999997379,
+              "bound_D": 21.436258426967925,
               "p_fa_within_cycle": 0.001,
               "mean_delay_delta1": 16.88,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7874508537723024
+              "mean_delay_over_bound": 0.7874508537723208
             }
           ],
-          "simulated_discounted_cost": 6397.849999999999
+          "simulated_discounted_cost": 6408.45
         },
         "equal": {
           "alpha_per_cycle": [
@@ -156,9 +156,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 4671.891210276901,
-          "discounted_model_cost_with_constant": 8181.085217696793,
-          "discounted_bound_D_cost": 8181.085217696792,
+          "discounted_objective": 4679.738551120333,
+          "discounted_model_cost_with_constant": 8194.732879213645,
+          "discounted_bound_D_cost": 8194.732879213647,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -252,7 +252,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 6397.849999999999
+          "simulated_discounted_cost": 6408.45
         },
         "harmonic": {
           "alpha_per_cycle": [
@@ -268,9 +268,9 @@
             0.0003226289913932071
           ],
           "sum_alpha": 0.05,
-          "discounted_objective": 5675.092391894712,
-          "discounted_model_cost_with_constant": 9184.286399314604,
-          "discounted_bound_D_cost": 9184.286399314604,
+          "discounted_objective": 5684.597916509413,
+          "discounted_model_cost_with_constant": 9199.592244602725,
+          "discounted_bound_D_cost": 9199.592244602729,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -364,7 +364,7 @@
               "mean_delay_over_bound": 0.8373031427745469
             }
           ],
-          "simulated_discounted_cost": 7389.783218750002
+          "simulated_discounted_cost": 7402.043812500001
         },
         "bonferroni": {
           "alpha_per_cycle": [
@@ -380,9 +380,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 4671.891210276901,
-          "discounted_model_cost_with_constant": 8181.085217696793,
-          "discounted_bound_D_cost": 8181.085217696792,
+          "discounted_objective": 4679.738551120333,
+          "discounted_model_cost_with_constant": 8194.732879213645,
+          "discounted_bound_D_cost": 8194.732879213647,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -476,7 +476,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 6397.849999999999
+          "simulated_discounted_cost": 6408.45
         }
       }
     },
@@ -485,115 +485,115 @@
       "schedules": {
         "optimal": {
           "alpha_per_cycle": [
-            0.006109966980755547,
-            0.005835498846791869,
-            0.005572022100616731,
-            0.005319215569379029,
-            0.0050767566312094935,
-            0.004844322424014889,
-            0.004621590947004944,
-            0.004408242058454388,
-            0.004203958373729522,
-            0.004008426068020495
+            0.006109769933435215,
+            0.005835361291342751,
+            0.0055719371740898995,
+            0.005319177014352759,
+            0.005076758753477631,
+            0.004844360052123345,
+            0.004621659393701076,
+            0.004408337084087327,
+            0.004204076151616291,
+            0.004008563151772686
           ],
-          "sum_alpha": 0.0499999999999769,
-          "discounted_objective": 3743.060654394075,
-          "discounted_model_cost_with_constant": 6559.280510841364,
-          "discounted_bound_D_cost": 6559.280510841364,
-          "optimal_nu": 12688.424402818084,
+          "sum_alpha": 0.049999999999998976,
+          "discounted_objective": 3749.349994261076,
+          "discounted_model_cost_with_constant": 6570.2247595619965,
+          "discounted_bound_D_cost": 6570.2247595619965,
+          "optimal_nu": 12707.351545803249,
           "simulated_cycles": [
             {
               "cycle": 0,
-              "alpha_k": 0.006109966980755547,
-              "bound_D": 20.97629620185721,
+              "alpha_k": 0.006109769933435215,
+              "bound_D": 20.976370193436622,
               "p_fa_within_cycle": 0.0014,
               "mean_delay_delta1": 16.3655,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7801901652471434
+              "mean_delay_over_bound": 0.7801874132217911
             },
             {
               "cycle": 1,
-              "alpha_k": 0.005835498846791869,
-              "bound_D": 21.08174433690524,
+              "alpha_k": 0.005835361291342751,
+              "bound_D": 21.081798418383613,
               "p_fa_within_cycle": 0.0023,
               "mean_delay_delta1": 16.5085,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7830708757387113
+              "mean_delay_over_bound": 0.7830688669143315
             },
             {
               "cycle": 2,
-              "alpha_k": 0.005572022100616731,
-              "bound_D": 21.187743364461756,
+              "alpha_k": 0.0055719371740898995,
+              "bound_D": 21.187778332999134,
               "p_fa_within_cycle": 0.0021,
               "mean_delay_delta1": 16.4615,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7769350287492582
+              "mean_delay_over_bound": 0.7769337464873257
             },
             {
               "cycle": 3,
-              "alpha_k": 0.005319215569379029,
-              "bound_D": 21.294271099001453,
+              "alpha_k": 0.005319177014352759,
+              "bound_D": 21.294287728479222,
               "p_fa_within_cycle": 0.0014,
               "mean_delay_delta1": 16.9115,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7941807409784046
+              "mean_delay_over_bound": 0.794180120774003
             },
             {
               "cycle": 4,
-              "alpha_k": 0.0050767566312094935,
-              "bound_D": 21.401306014570046,
+              "alpha_k": 0.005076758753477631,
+              "bound_D": 21.401305055484286,
               "p_fa_within_cycle": 0.0015,
               "mean_delay_delta1": 16.7935,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7846951017179492
+              "mean_delay_over_bound": 0.784695136883557
             },
             {
               "cycle": 5,
-              "alpha_k": 0.004844322424014889,
-              "bound_D": 21.508827246495816,
+              "alpha_k": 0.004844360052123345,
+              "bound_D": 21.5088094259384,
               "p_fa_within_cycle": 0.0017,
               "mean_delay_delta1": 16.871,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7843756336249619
+              "mean_delay_over_bound": 0.7843762834987293
             },
             {
               "cycle": 6,
-              "alpha_k": 0.004621590947004944,
-              "bound_D": 21.616814590735466,
+              "alpha_k": 0.004621659393701076,
+              "bound_D": 21.616780612455155,
               "p_fa_within_cycle": 0.0013,
               "mean_delay_delta1": 16.583,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7671343032708964
+              "mean_delay_over_bound": 0.7671355090889531
             },
             {
               "cycle": 7,
-              "alpha_k": 0.004408242058454388,
-              "bound_D": 21.72524850107062,
+              "alpha_k": 0.004408337084087327,
+              "bound_D": 21.725199045606598,
               "p_fa_within_cycle": 0.0016,
               "mean_delay_delta1": 17.043,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7844789438960903
+              "mean_delay_over_bound": 0.7844807296919353
             },
             {
               "cycle": 8,
-              "alpha_k": 0.004203958373729522,
-              "bound_D": 21.83411008436343,
+              "alpha_k": 0.004204076151616291,
+              "bound_D": 21.834045809244074,
               "p_fa_within_cycle": 0.0011,
               "mean_delay_delta1": 16.969,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7771784576717146
+              "mean_delay_over_bound": 0.7771807455316267
             },
             {
               "cycle": 9,
-              "alpha_k": 0.004008426068020495,
-              "bound_D": 21.94338109407114,
+              "alpha_k": 0.004008563151772686,
+              "bound_D": 21.943302634071095,
               "p_fa_within_cycle": 0.0012,
               "mean_delay_delta1": 17.3085,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7887799936481332
+              "mean_delay_over_bound": 0.7887828139928811
             }
           ],
-          "simulated_discounted_cost": 5101.122390161382
+          "simulated_discounted_cost": 5109.585992171636
         },
         "equal": {
           "alpha_per_cycle": [
@@ -609,9 +609,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 3749.3147331620467,
-          "discounted_model_cost_with_constant": 6565.534589609336,
-          "discounted_bound_D_cost": 6565.534589609335,
+          "discounted_objective": 3755.612429173397,
+          "discounted_model_cost_with_constant": 6576.487194474317,
+          "discounted_bound_D_cost": 6576.487194474319,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -705,7 +705,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 5134.441746587473
+          "simulated_discounted_cost": 5142.948523475619
         },
         "harmonic": {
           "alpha_per_cycle": [
@@ -721,9 +721,9 @@
             0.0003226289913932071
           ],
           "sum_alpha": 0.05,
-          "discounted_objective": 4428.384572814453,
-          "discounted_model_cost_with_constant": 7244.604429261743,
-          "discounted_bound_D_cost": 7244.604429261743,
+          "discounted_objective": 4435.824258925394,
+          "discounted_model_cost_with_constant": 7256.699024226315,
+          "discounted_bound_D_cost": 7256.699024226316,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -817,7 +817,7 @@
               "mean_delay_over_bound": 0.8373031427745469
             }
           ],
-          "simulated_discounted_cost": 5790.813947758898
+          "simulated_discounted_cost": 5800.429690479535
         },
         "bonferroni": {
           "alpha_per_cycle": [
@@ -833,9 +833,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 3749.3147331620467,
-          "discounted_model_cost_with_constant": 6565.534589609336,
-          "discounted_bound_D_cost": 6565.534589609335,
+          "discounted_objective": 3755.612429173397,
+          "discounted_model_cost_with_constant": 6576.487194474317,
+          "discounted_bound_D_cost": 6576.487194474319,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -929,7 +929,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 5134.441746587473
+          "simulated_discounted_cost": 5142.948523475619
         }
       }
     },
@@ -938,115 +938,115 @@
       "schedules": {
         "optimal": {
           "alpha_per_cycle": [
-            0.007385254044950095,
-            0.006733283260612334,
-            0.006131819395190265,
-            0.005578173406813734,
-            0.005069578352316016,
-            0.004603239905452918,
-            0.004176378647797693,
-            0.0037862646061881887,
-            0.0034302446800738213,
-            0.0031057637005868235
+            0.0073847817288344,
+            0.006732992186143072,
+            0.006131671561887551,
+            0.00557813710042485,
+            0.005069627325800797,
+            0.004603352621548999,
+            0.004176537590542705,
+            0.0037864556643541062,
+            0.003430456602118906,
+            0.003105987618324056
           ],
-          "sum_alpha": 0.04999999999998189,
-          "discounted_objective": 3021.9568901774146,
-          "discounted_model_cost_with_constant": 5307.570605081872,
-          "discounted_bound_D_cost": 5307.570605081871,
-          "optimal_nu": 10236.637793630362,
+          "sum_alpha": 0.04999999999997944,
+          "discounted_objective": 3027.0400880252955,
+          "discounted_model_cost_with_constant": 5316.431676838685,
+          "discounted_bound_D_cost": 5316.431676838684,
+          "optimal_nu": 10251.806257523596,
           "simulated_cycles": [
             {
               "cycle": 0,
-              "alpha_k": 0.007385254044950095,
-              "bound_D": 20.541386229222912,
+              "alpha_k": 0.0073847817288344,
+              "bound_D": 20.541532961223048,
               "p_fa_within_cycle": 0.0022,
-              "mean_delay_delta1": 15.867,
+              "mean_delay_delta1": 15.8675,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7724405657407404
+              "mean_delay_over_bound": 0.7724593889829752
             },
             {
               "cycle": 1,
-              "alpha_k": 0.006733283260612334,
-              "bound_D": 20.75342781207779,
+              "alpha_k": 0.006732992186143072,
+              "bound_D": 20.75352699347936,
               "p_fa_within_cycle": 0.0023,
               "mean_delay_delta1": 16.111,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7763054925617612
+              "mean_delay_over_bound": 0.7763017825867375
             },
             {
               "cycle": 2,
-              "alpha_k": 0.006131819395190265,
-              "bound_D": 20.968105356747294,
+              "alpha_k": 0.006131671561887551,
+              "bound_D": 20.968160670329453,
               "p_fa_within_cycle": 0.0029,
               "mean_delay_delta1": 15.966,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7614421869957996
+              "mean_delay_over_bound": 0.7614401783267688
             },
             {
               "cycle": 3,
-              "alpha_k": 0.005578173406813734,
-              "bound_D": 21.18521197756487,
+              "alpha_k": 0.00557813710042485,
+              "bound_D": 21.185226910187236,
               "p_fa_within_cycle": 0.002,
               "mean_delay_delta1": 16.8575,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7957201475185657
+              "mean_delay_over_bound": 0.7957195866471375
             },
             {
               "cycle": 4,
-              "alpha_k": 0.005069578352316016,
-              "bound_D": 21.404552285958154,
+              "alpha_k": 0.005069627325800797,
+              "bound_D": 21.404530122848488,
               "p_fa_within_cycle": 0.0015,
               "mean_delay_delta1": 16.31,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7619874399662033
+              "mean_delay_over_bound": 0.7619882289585848
             },
             {
               "cycle": 5,
-              "alpha_k": 0.004603239905452918,
-              "bound_D": 21.625942608996098,
+              "alpha_k": 0.004603352621548999,
+              "bound_D": 21.625886431725263,
               "p_fa_within_cycle": 0.0011,
               "mean_delay_delta1": 17.0585,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7887979871408655
+              "mean_delay_over_bound": 0.7888000361906604
             },
             {
               "cycle": 6,
-              "alpha_k": 0.004176378647797693,
-              "bound_D": 21.849211012818483,
+              "alpha_k": 0.004176537590542705,
+              "bound_D": 21.849123700362753,
               "p_fa_within_cycle": 0.0008,
               "mean_delay_delta1": 17.4455,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7984498840605769
+              "mean_delay_over_bound": 0.7984530747890066
             },
             {
               "cycle": 7,
-              "alpha_k": 0.0037862646061881887,
-              "bound_D": 22.074197164640402,
+              "alpha_k": 0.0037864556643541062,
+              "bound_D": 22.074081396965706,
               "p_fa_within_cycle": 0.0009,
               "mean_delay_delta1": 17.571,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7959972391723557
+              "mean_delay_over_bound": 0.796001413785459
             },
             {
               "cycle": 8,
-              "alpha_k": 0.0034302446800738213,
-              "bound_D": 22.300752064646712,
+              "alpha_k": 0.003430456602118906,
+              "bound_D": 22.300610328296102,
               "p_fa_within_cycle": 0.0012,
               "mean_delay_delta1": 17.377,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.779211389357029
+              "mean_delay_over_bound": 0.7792163418034893
             },
             {
               "cycle": 9,
-              "alpha_k": 0.0031057637005868235,
-              "bound_D": 22.52873767615479,
+              "alpha_k": 0.003105987618324056,
+              "bound_D": 22.528572271374603,
               "p_fa_within_cycle": 0.0006,
               "mean_delay_delta1": 18.2135,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.8084563042019798
+              "mean_delay_over_bound": 0.8084622398882575
             }
           ],
-          "simulated_discounted_cost": 4122.550446196889
+          "simulated_discounted_cost": 4129.411851728227
         },
         "equal": {
           "alpha_per_cycle": [
@@ -1062,9 +1062,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 3042.90347076065,
-          "discounted_model_cost_with_constant": 5328.517185665107,
-          "discounted_bound_D_cost": 5328.517185665106,
+          "discounted_objective": 3048.0146130398616,
+          "discounted_model_cost_with_constant": 5337.406201853251,
+          "discounted_bound_D_cost": 5337.40620185325,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -1158,7 +1158,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 4167.057642006216
+          "simulated_discounted_cost": 4173.961650541156
         },
         "harmonic": {
           "alpha_per_cycle": [
@@ -1174,9 +1174,9 @@
             0.0003226289913932071
           ],
           "sum_alpha": 0.05,
-          "discounted_objective": 3485.569507840414,
-          "discounted_model_cost_with_constant": 5771.18322274487,
-          "discounted_bound_D_cost": 5771.183222744871,
+          "discounted_objective": 3491.4463681687466,
+          "discounted_model_cost_with_constant": 5780.837956982135,
+          "discounted_bound_D_cost": 5780.837956982137,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -1270,7 +1270,7 @@
               "mean_delay_over_bound": 0.8373031427745469
             }
           ],
-          "simulated_discounted_cost": 4578.859843307079
+          "simulated_discounted_cost": 4586.470731040348
         },
         "bonferroni": {
           "alpha_per_cycle": [
@@ -1286,9 +1286,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 3042.90347076065,
-          "discounted_model_cost_with_constant": 5328.517185665107,
-          "discounted_bound_D_cost": 5328.517185665106,
+          "discounted_objective": 3048.0146130398616,
+          "discounted_model_cost_with_constant": 5337.406201853251,
+          "discounted_bound_D_cost": 5337.40620185325,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -1382,7 +1382,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 4167.057642006216
+          "simulated_discounted_cost": 4173.961650541156
         }
       }
     },
@@ -1391,115 +1391,115 @@
       "schedules": {
         "optimal": {
           "alpha_per_cycle": [
-            0.010391483245216862,
-            0.008625201036741173,
-            0.007113758377313027,
-            0.005835519585550603,
-            0.004765219004063504,
-            0.003876480748181468,
-            0.003143606856958078,
-            0.0025427116447740653,
-            0.0020523359086343606,
-            0.001653683592558012
+            0.01039018845664108,
+            0.008624621860807032,
+            0.007113630461321303,
+            0.005835657326285483,
+            0.004765497421209263,
+            0.003876819337797837,
+            0.0031439564009060187,
+            0.0025430440934817687,
+            0.0020526369937443746,
+            0.0016539476477981305
           ],
-          "sum_alpha": 0.04999999999999115,
-          "discounted_objective": 2026.5939861797833,
-          "discounted_model_cost_with_constant": 3592.7925711748844,
-          "discounted_bound_D_cost": 3592.792571174885,
-          "optimal_nu": 6838.365890875459,
+          "sum_alpha": 0.049999999999992294,
+          "discounted_objective": 2030.0187953467737,
+          "discounted_model_cost_with_constant": 3598.8061383336017,
+          "discounted_bound_D_cost": 3598.8061383336026,
+          "optimal_nu": 6848.206906199455,
           "simulated_cycles": [
             {
               "cycle": 0,
-              "alpha_k": 0.010391483245216862,
-              "bound_D": 19.75789181410281,
+              "alpha_k": 0.01039018845664108,
+              "bound_D": 19.75817769951813,
               "p_fa_within_cycle": 0.004,
-              "mean_delay_delta1": 15.1575,
+              "mean_delay_delta1": 15.1595,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7671618076773183
+              "mean_delay_over_bound": 0.7672519313544648
             },
             {
               "cycle": 1,
-              "alpha_k": 0.008625201036741173,
-              "bound_D": 20.185309483180486,
+              "alpha_k": 0.008624621860807032,
+              "bound_D": 20.185463546583954,
               "p_fa_within_cycle": 0.0029,
-              "mean_delay_delta1": 15.6575,
+              "mean_delay_delta1": 15.658,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7756878839557398
+              "mean_delay_over_bound": 0.7757067339010825
             },
             {
               "cycle": 2,
-              "alpha_k": 0.007113758377313027,
-              "bound_D": 20.6273170319499,
+              "alpha_k": 0.007113630461321303,
+              "bound_D": 20.627358286633587,
               "p_fa_within_cycle": 0.0026,
               "mean_delay_delta1": 15.9945,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7754037994968481
+              "mean_delay_over_bound": 0.7754022486904854
             },
             {
               "cycle": 3,
-              "alpha_k": 0.005835519585550603,
-              "bound_D": 21.081736183338602,
+              "alpha_k": 0.005835657326285483,
+              "bound_D": 21.081682030482863,
               "p_fa_within_cycle": 0.0017,
               "mean_delay_delta1": 16.3105,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7736791627669916
+              "mean_delay_over_bound": 0.7736811501291019
             },
             {
               "cycle": 4,
-              "alpha_k": 0.004765219004063504,
-              "bound_D": 21.546599772332705,
+              "alpha_k": 0.004765497421209263,
+              "bound_D": 21.546465729360357,
               "p_fa_within_cycle": 0.0015,
               "mean_delay_delta1": 16.864,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7826756972417764
+              "mean_delay_over_bound": 0.7826805663547975
             },
             {
               "cycle": 5,
-              "alpha_k": 0.003876480748181468,
-              "bound_D": 22.020172317696712,
+              "alpha_k": 0.003876819337797837,
+              "bound_D": 22.019971934794363,
               "p_fa_within_cycle": 0.0017,
-              "mean_delay_delta1": 17.602,
+              "mean_delay_delta1": 17.6015,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7993579589681046
+              "mean_delay_over_bound": 0.7993425265082826
             },
             {
               "cycle": 6,
-              "alpha_k": 0.003143606856958078,
-              "bound_D": 22.500951421975603,
+              "alpha_k": 0.0031439564009060187,
+              "bound_D": 22.500696332206626,
               "p_fa_within_cycle": 0.0009,
-              "mean_delay_delta1": 17.907,
+              "mean_delay_delta1": 17.904,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.7958330145324917
+              "mean_delay_over_bound": 0.7957087076622117
             },
             {
               "cycle": 7,
-              "alpha_k": 0.0025427116447740653,
-              "bound_D": 22.987656236800852,
+              "alpha_k": 0.0025430440934817687,
+              "bound_D": 22.987356291009682,
               "p_fa_within_cycle": 0.0007,
               "mean_delay_delta1": 18.6335,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.8105872041956892
+              "mean_delay_over_bound": 0.8105977809761243
             },
             {
               "cycle": 8,
-              "alpha_k": 0.0020523359086343606,
-              "bound_D": 23.47920824488006,
+              "alpha_k": 0.0020526369937443746,
+              "bound_D": 23.478871692547564,
               "p_fa_within_cycle": 0.0009,
               "mean_delay_delta1": 18.8575,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.8031574064731131
+              "mean_delay_over_bound": 0.8031689191429743
             },
             {
               "cycle": 9,
-              "alpha_k": 0.001653683592558012,
-              "bound_D": 23.974708352886452,
+              "alpha_k": 0.0016539476477981305,
+              "bound_D": 23.974342040734125,
               "p_fa_within_cycle": 0.0008,
-              "mean_delay_delta1": 19.614,
+              "mean_delay_delta1": 19.6135,
               "censored_fraction": 0.0,
-              "mean_delay_over_bound": 0.8181121418162552
+              "mean_delay_over_bound": 0.818103786401114
             }
           ],
-          "simulated_discounted_cost": 2789.446937959025
+          "simulated_discounted_cost": 2794.136672221344
         },
         "equal": {
           "alpha_per_cycle": [
@@ -1515,9 +1515,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 2085.1253556558363,
-          "discounted_model_cost_with_constant": 3651.3239406509374,
-          "discounted_bound_D_cost": 3651.323940650937,
+          "discounted_objective": 2088.6277251740134,
+          "discounted_model_cost_with_constant": 3657.4150681608417,
+          "discounted_bound_D_cost": 3657.415068160842,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -1611,7 +1611,7 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 2855.4430435660797
+          "simulated_discounted_cost": 2860.173960399359
         },
         "harmonic": {
           "alpha_per_cycle": [
@@ -1627,9 +1627,9 @@
             0.0003226289913932071
           ],
           "sum_alpha": 0.05,
-          "discounted_objective": 2234.191222072026,
-          "discounted_model_cost_with_constant": 3800.389807067127,
-          "discounted_bound_D_cost": 3800.3898070671266,
+          "discounted_objective": 2237.992410982857,
+          "discounted_model_cost_with_constant": 3806.7797539696853,
+          "discounted_bound_D_cost": 3806.7797539696858,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -1723,7 +1723,7 @@
               "mean_delay_over_bound": 0.8373031427745469
             }
           ],
-          "simulated_discounted_cost": 2963.9563829917447
+          "simulated_discounted_cost": 2968.8954176778243
         },
         "bonferroni": {
           "alpha_per_cycle": [
@@ -1739,9 +1739,9 @@
             0.005
           ],
           "sum_alpha": 0.049999999999999996,
-          "discounted_objective": 2085.1253556558363,
-          "discounted_model_cost_with_constant": 3651.3239406509374,
-          "discounted_bound_D_cost": 3651.323940650937,
+          "discounted_objective": 2088.6277251740134,
+          "discounted_model_cost_with_constant": 3657.4150681608417,
+          "discounted_bound_D_cost": 3657.415068160842,
           "optimal_nu": null,
           "simulated_cycles": [
             {
@@ -1835,10 +1835,10 @@
               "mean_delay_over_bound": 0.7874508537723649
             }
           ],
-          "simulated_discounted_cost": 2855.4430435660797
+          "simulated_discounted_cost": 2860.173960399359
         }
       }
     }
   },
-  "runtime_s": 63.9
+  "runtime_s": 65.2
 }

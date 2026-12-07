@@ -65,7 +65,7 @@ def main():
     pi = float(F.PI5[c])
     cF, cD = (float(v[c]) for v in F.class_costs())
     gamma = float(ct["gamma"][c])
-    kap = float(ct["kappa"][c])
+    kap = float(ct["kappa_single"][c])  # fresh monitor each cycle: no start-time deficit
     a = cD * pi / gamma
     const_per_cycle = cD * pi * kap / gamma
     print(f"motor: pi={pi} cF={cF} cD={cD:.2f} gamma={gamma:.4f} a={a:.2f} kappa={kap:.3f}",

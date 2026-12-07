@@ -7,7 +7,7 @@ cE_i = 0.5 cD_i per epoch of earlier detection. Advisory design (Theorem 1):
     s.t. sum_i u_i <= H, alpha_i <= u_i <= 1,
 with alpha_i the field-alarm budgets of the optimal E2 allocation at fleet budget A = 1.
 
-Each run: first advisory crossing and first alarm crossing of the same mixture process (no restart),
+Each run: first advisory crossing and first alarm crossing of the start-time mixture (R = 90; no restart),
 so the Ville bound applies to each asset. Realised false advisories = advisories before the fault
 (or any advisory on a healthy asset). Lead time = alarm epoch - advisory epoch for detected assets
 whose advisory came at or after the fault.
@@ -24,9 +24,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import save_json, save_fig, setup_style  # noqa: E402
 from alloc import solve_allocation  # noqa: E402
-from eproc import score, crossing_times_levels  # noqa: E402
+from eproc import score, start_logW_rows, first_hits  # noqa: E402
 import fleet as F  # noqa: E402
-from fleet import make_fleet, fleet_Z, class_table, model_cost, N_ASSETS, H, CLS  # noqa: E402
+from fleet import make_fleet, fleet_Z, class_table, model_cost, N_ASSETS, H, CLS, R_START  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -85,7 +85,7 @@ def main():
             u_flat = np.concatenate([x[0] for x in us[H_cap]])
             levels.append(-np.log(u_flat))
         levels = np.stack(levels)                                           # (1+|H|, rows)
-        first = crossing_times_levels(X, mu_row, levels, lams)
+        first = first_hits(start_logW_rows(X, mu_row, lams, R_START), levels)
         t_alarm = first[0]
         for j, H_cap in enumerate(H_LIST):
             t_adv = first[j + 1]

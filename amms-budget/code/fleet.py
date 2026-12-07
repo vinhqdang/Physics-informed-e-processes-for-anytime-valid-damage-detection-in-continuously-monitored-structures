@@ -7,7 +7,8 @@ Costs: cF_i = money + rho * CO2_F (per false inspection); cD_i = money/day + rho
 import numpy as np
 from scipy import stats
 
-from eproc import mu0, bet_grid, growth_rate, kappa, score, restart_alarm_matrix, C_SCORE
+from eproc import (mu0, bet_grid, growth_rate, kappa, score, C_SCORE, eta_null,  # noqa: E402
+                   kappa_restart, restart_alarm_matrix_R)
 
 N_PER_CLASS = 15
 N_CLASSES = 4
@@ -25,9 +26,12 @@ PI5 = np.array([0.10, 0.25, 0.40, 0.60])          # fault probability within 5 y
 SHAPE = np.array([2.2, 1.8, 2.5, 1.3])            # Weibull shape (illustrative)
 DELTA = np.array([0.6, 1.0, 0.8, 1.4])            # post-fault mean shift of Z
 CF_MONEY = np.array([2000.0, 1500.0, 4000.0, 800.0])
-CO2_F = np.array([150.0, 100.0, 300.0, 60.0])
+CO2_F = np.array([300.0, 150.0, 600.0, 150.0])   # mobilisation CO2 (kg), section 7.3
 CD_MONEY = np.array([300.0, 150.0, 900.0, 80.0])  # USD per day of undetected degradation
-ENERGY = np.array([40.0, 25.0, 120.0, 10.0])      # kWh per day of undetected degradation
+ENERGY = np.array([60.0, 30.0, 300.0, 20.0])      # kWh per day of undetected degradation (7.3)
+R_START = 90                                      # start-time mixture spacing (7.1)
+ALPHA_GRID = np.array([0.5, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02, 0.01, 0.005, 0.003, 0.002,
+                       0.001, 0.0005, 0.0002, 0.0001])
 
 
 def class_scales():
@@ -42,19 +46,52 @@ def class_costs(rho=RHO):
 
 
 def class_table():
-    """Class-level mu0, bet grid, gamma (growth rate under the post-fault shift), lam*, kappa."""
+    """Class-level mu0, bet grid, gamma (growth under the post-fault shift), lam*, kappas, KL."""
     m0 = mu0(C_SCORE)
     lams = bet_grid(m0, 12)
     gam = np.zeros(N_CLASSES)
     lam_star = np.zeros(N_CLASSES)
+    kap_single = np.zeros(N_CLASSES)
     kap = np.zeros(N_CLASSES)
-    kap_max = np.zeros(N_CLASSES)
+    eta = np.zeros(N_CLASSES)
     for c in range(N_CLASSES):
         g, ls = growth_rate(DELTA[c], m0, lams, c=C_SCORE, n=200000, seed=101 + c)
         gam[c], lam_star[c] = g, ls
-        kap[c] = kappa(lams, m0, lam_star=ls)
-        kap_max[c] = kappa(lams, m0)
-    return dict(mu0=m0, lams=lams, gamma=gam, lam_star=lam_star, kappa=kap, kappa_max=kap_max)
+        kap_single[c] = kappa(lams, m0, lam_star=ls)
+        eta[c] = eta_null(ls, m0, c=C_SCORE, n=400000, seed=201 + c)
+        kap[c] = kappa_restart(lams, m0, ls, R_START, eta=eta[c], fault_horizon=H)
+    kl = DELTA ** 2 / 2.0                              # per-epoch KL for a unit-variance mean shift
+    return dict(mu0=m0, lams=lams, gamma=gam, lam_star=lam_star, kappa=kap,
+                kappa_single=kap_single, eta=eta, kl=kl, kappa_cusum=np.full(N_CLASSES, np.log(H)))
+
+
+def cusum_horizon_table(k, n=600000, seed=0):
+    """Monte Carlo table for CUSUM (reference k, no reset) over the 5-year horizon.
+
+    Returns (x, h): x = log(1/alpha) increasing, h = threshold with P(max_t S_t > h) = alpha.
+    Below the smallest simulated alpha the table is extrapolated linearly in x.
+    """
+    rng = np.random.default_rng(seed)
+    S = np.zeros(n)
+    M = np.zeros(n)
+    for _ in range(H):
+        S = np.maximum(0.0, S + rng.standard_normal(n) - k)
+        np.maximum(M, S, out=M)
+    h = np.array([np.quantile(M, 1.0 - a, method="higher") for a in ALPHA_GRID])
+    x = np.log(1.0 / ALPHA_GRID)
+    order = np.argsort(x)
+    return x[order], h[order]
+
+
+def cusum_h_for_alpha(table, alpha):
+    """Threshold for each alpha (array) from a horizon table; linear extrapolation beyond the grid."""
+    x, h = table
+    q = np.log(1.0 / np.asarray(alpha, dtype=float))
+    out = np.interp(q, x, h)
+    slope = (h[-1] - h[-3]) / (x[-1] - x[-3])
+    beyond = q > x[-1]
+    out = np.where(beyond, h[-1] + slope * (q - x[-1]), out)
+    return out
 
 
 def make_fleet(seed, rho=RHO):
@@ -156,12 +193,12 @@ def model_cost(alpha, cF, cD, pi, gamma, kap):
     return cF * alpha + cD * pi * (np.log(1.0 / alpha) + kap) / gamma
 
 
-def run_eprocess_alarms(X, mu, alpha, lams):
-    """Restarting e-process alarms for rows of scores X (R, H) with per-row alpha."""
-    return restart_alarm_matrix(X, mu, alpha, lams)
+def run_eprocess_alarms(X, mu, alpha, lams, R=R_START, logW0=None, stop_at=None):
+    """Restarting e-process alarms (R = start-time spacing, or None for the single-start monitor)."""
+    return restart_alarm_matrix_R(X, mu, alpha, lams, R=R, logW0=logW0, stop_at=stop_at)
 
 
 __all__ = ["make_fleet", "fleet_Z", "class_table", "class_costs", "detection_metrics",
            "shewhart_threshold", "cusum_alarm_matrix", "cusum_calibrate", "model_cost",
-           "run_eprocess_alarms", "score", "N_ASSETS", "H", "EPY", "CLS", "DELTA", "CLASS_NAMES",
+           "cusum_horizon_table", "cusum_h_for_alpha", "score", "N_ASSETS", "H", "EPY", "CLS", "DELTA", "CLASS_NAMES",
            "CF_MONEY", "CO2_F", "CD_MONEY", "ENERGY", "GRID", "RHO", "PI5"]
