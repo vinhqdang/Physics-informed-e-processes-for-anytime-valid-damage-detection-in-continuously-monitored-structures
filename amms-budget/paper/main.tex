@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage{booktabs}
+\usepackage{setspace}
+\usepackage[round,authoryear]{natbib}
+\usepackage{caption}
+\usepackage{url}
+\usepackage[hidelinks,pdftitle={Allocating lifetime false-alarm budgets in anytime-valid condition monitoring}]{hyperref}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\bibliographystyle{apalike}
+\captionsetup{font=small,labelfont=bf}
+\onehalfspacing
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\KL}{\mathrm{KL}}
+\DeclareMathOperator{\clip}{clip}
+
+\title{\textbf{Allocating lifetime false-alarm budgets in anytime-valid condition monitoring: a convex model for sustainable and human-centric maintenance operations}}
+\author{Quang-Vinh Dang\\[2pt]
+\small British University Vietnam, Hung Yen, Vietnam\\
+\small \texttt{vinh.dq4@buv.edu.vn}\quad ORCID 0000-0002-3877-8024}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Continuous condition monitoring makes a decision at every epoch for years, so error control designed for one test no longer bounds how often a fleet of healthy assets triggers inspections. Anytime-valid monitors based on e-processes bound the probability that a monitor ever raises a false alarm, for any horizon, and recent work shows that such guarantees survive when a fleet-level budget is split unevenly across assets. How the budget should be split has not been studied. This paper treats the split as a maintenance decision. Combining the logarithmic delay bound of e-detectors with the costs of false inspections and of late detection, including emissions, gives a separable convex programme whose solution is available in closed form; its value relative to the uniform split equals a weighted Kullback--Leibler divergence, which tells a manager in advance whether optimising pays. The same structure allocates an advisory tier under an operator-capacity constraint and spreads the budget over years and re-commissioning cycles; an adaptive version re-solves the problem each year from the unspent reserve and keeps the fleet guarantee. In simulated fleets of 60 assets the optimal split lowered expected cost by 2.4\% at moderate heterogeneity and by up to 10.7\% at high heterogeneity, in line with the divergence law; the adaptive schedule lowered cost by 4.4\%; a shrinkage rule was the most robust when inputs were misestimated; and a heuristic spending rule from the recent literature captured about three quarters of the attainable gain. On NASA turbofan run-to-failure data the method behaved as predicted on delay but the gains were small and not uniformly the best. The guarantees are conditional on a valid healthy-state score, which the turbofan data only approximate.
+\end{abstract}
+
+\noindent\textbf{Keywords:} anytime-valid inference; e-process; condition-based maintenance; false alarms; resource allocation; convex optimisation; Industry 5.0; alarm management; sustainable operations
+
+\section{Introduction}\label{sec:intro}
+
+Industry~5.0 asks operations to be human-centric, resilient and sustainable at the same time \citep{breque2021industry50,xu2021industry50,leng2022industry50,ivanov2023industry50}. Condition monitoring is where these aims meet in maintenance. Sensors on pumps, motors, compressors and conveyors report every few hours, a statistical rule decides whether an asset has started to degrade, and each alarm sends a person to inspect it. A missed or late detection wastes energy and material and raises repair cost; a false alarm wastes an inspection trip, its emissions and, if repeated, the trust of the operators who receive it. Alarm-management practice already treats operator attention as a scarce resource, with alarm-rate targets per operator \citep{isa182,eemua191,wang2016alarm}.
+
+The statistical difficulty is that a monitoring rule is applied at every epoch for the life of the asset. A threshold chosen for one test, or calibrated for one year, does not bound how often a healthy asset will trigger an inspection over ten years. Anytime-valid inference addresses this directly. An e-process is a non-negative process whose expectation under the null is at most one, and Ville's inequality bounds by $\alpha$ the probability that it ever exceeds $1/\alpha$, whatever the horizon and however often it is inspected \citep{ville1939,ramdas2023game,grunwald2024safe}. E-detectors turn this into change detection with delays of order $\log(1/\alpha)$ divided by the information rate of the change \citep{shin2023edetectors,saha2026nonpartitioned}. For many streams, \citet{dandapanthula2025multistream} control fleet-level errors by e-Bonferroni and e-BH combinations, and \citet{spertus2026spending} show that a fleet-level budget can be spent unevenly across streams and time, by any predictable ``spending process'', without losing validity, and that an accurate spending model shortens detection.
+
+What these results leave open is the decision that a maintenance manager actually faces: \emph{how} to divide a lifetime false-alarm budget among assets that differ in failure risk, in the cost and emissions of late detection, in the cost of an inspection, and in how quickly evidence accumulates once they degrade. The multistream literature uses uniform or heuristic splits; the optimal-weights literature in multiple testing optimises statistical power at a fixed sample size \citep{genovese2006weights,roeder2009weights,dobriban2015optimal,dubey2026boost}; and maintenance models that include alarms take the detector's false- and missed-alarm rates as given inputs \citep{depater2022alarm,mancuso2021budget,demirci2024capacitated}. Section~\ref{sec:related} sets out these strands.
+
+This paper makes the split a decision variable. Its contributions are the following.
+\begin{enumerate}
+\item A decision model that charges false inspections and delayed detection (money and emissions) against a fleet-level, horizon-free false-alarm budget, using the logarithmic delay bound of e-detectors as the link between budget and delay (Section~\ref{sec:model}).
+\item The closed-form optimal split (Theorem~\ref{thm:alloc}) and a value-of-optimisation law: under equal inspection costs the saving over the uniform split equals the total evidence weight times the Kullback--Leibler divergence between the normalised weights and the uniform distribution (Proposition~\ref{prop:kl}). The law is a diagnostic: it says, before any sensor is installed, whether optimising the split is worth the effort.
+\item The same structure for a human tier (an advisory level whose expected false advisories are capped by operator capacity; Proposition~\ref{prop:tier}), for the time dimension (budgets across years and re-commissioning cycles; Proposition~\ref{prop:time}), and an adaptive schedule that re-solves the problem each year from the unspent reserve while keeping the fleet guarantee (Proposition~\ref{prop:reserve}).
+\item An evaluation on simulated fleets against the uniform split, a spending rule of the kind proposed by \citet{spertus2026spending}, optimal fixed-sample weights and simple heuristics, including robustness to misestimated inputs, a heterogeneity sweep that tests the divergence law, a carbon--cost frontier, and a case study on NASA turbofan run-to-failure data \citep{saxena2008cmapss}.
+\end{enumerate}
+
+We report the costs as well as the benefits. The optimal split saves little when assets are similar, it is fragile when its inputs are badly misestimated (a shrinkage rule repairs most of this), and on the turbofan data it was not always the best rule.
+
+\section{Background and related work}\label{sec:related}
+
+\paragraph{Anytime-valid monitoring.} Testing by betting builds an e-process as the wealth of a gambler who bets against the null with predictable stakes \citep{waudbysmith2024betting,ramdas2023game}; under the null the wealth is a non-negative supermartingale and Ville's inequality bounds the probability that it ever reaches $1/\alpha$. E-detectors restart or mix such processes over candidate change times and achieve detection delays of order $\log(1/\alpha)/\KL$, where $\KL$ is the per-epoch information of the change \citep{shin2023edetectors,saha2026nonpartitioned}. Classical quickest detection gives the same $\log$-over-information law for CUSUM and Shiryaev--Roberts procedures under an average-run-length constraint \citep{page1954,lorden1971}, but those constraints control a mean time to false alarm, not the probability of ever alarming, and their thresholds are calibrated for a known healthy distribution and, in practice, a horizon. Appendix~\ref{app:charts} illustrates what happens to horizon-calibrated charts beyond the horizon.
+
+\paragraph{Error control across many streams.} For many monitored streams, \citet{mei2010streams}, \citet{xie2013sequential} and \citet{song2019multiple} control a global error with scalable statistics, and \citet{lee2026fdr} control the false discovery rate in sensor networks. Within the anytime-valid framework, \citet{dandapanthula2025multistream} show that finite average run length forces worst-case FDR and FWER to one and control fleet-level errors with e-Bonferroni and e-BH; \citet{perezortiz2025sparse} test sparse anomalies across streams. \citet{spertus2026spending}, posted in December 2026, introduce spending allowances and schedules---predictable distributions of the budget over streams and time---prove that any such schedule keeps the global guarantee, and show by simulation that a graph-informed allowance shortens detection compared with uniform Bonferroni. Their allowance mixes the uniform split with a model weight through a focus parameter; it is not derived from an objective, and it has no cost model. Merging e-values is valid under arbitrary dependence \citep{vovk2021evalues,vovk2024merging}, which is what makes non-uniform splits legitimate.
+
+\paragraph{Optimal error budgets in multiple testing.} Weighted Bonferroni procedures with optimal weights maximise expected power \citep{genovese2006weights,roeder2009weights,dobriban2015optimal}, and \citet{dubey2026boost} allocate strong-FWER budgets across blocks by a scalar bisection. These are fixed-sample results; detection delay plays no role. Alpha-investing and online FDR procedures spend a budget over a sequence of hypotheses \citep{foster2008alphainvesting,javanmard2018online,xu2024elond}; their wealth dynamics are a natural reference for the time dimension of our problem, but they are not posed as cost minimisation.
+
+\paragraph{Maintenance decisions with alarms.} The economic design of control charts chooses one chart's limits and sampling plan by expected cost \citep{duncan1956,lorenzen1986}. Fleet maintenance models schedule interventions from alarms \citep{depater2022alarm}, allocate limited technicians \citep{demirci2024capacitated} or inspection budgets \citep{mancuso2021budget}, and evaluate detectors under an alarm budget that represents operator capacity \citep{heydari2026alarmbudget}; the false-alarm rate is an input, not a decision variable with a horizon-free guarantee. This journal has published maintenance allocation, replacement and control-chart design models \citep{quddoos2015amms,tucker2002amms,usha2021amms}; to our knowledge none addresses anytime-valid monitoring.
+
+\paragraph{Human-centric and sustainable maintenance.} Alarm-management standards express operator capacity as target alarm rates \citep{isa182,eemua191} and the alarm-systems literature studies floods and nuisance alarms \citep{wang2016alarm}. Sustainable-maintenance research adds emissions and energy to maintenance objectives \citep{franciosi2018sustainable,vanhorenbeek2014}; degraded rotating equipment wastes energy \citep{saidur2010motors,holmberg2017}, so late detection has an environmental cost as well as a financial one.
+
+\paragraph{Gap.} No work found up to December 2026 chooses how a fleet-level, horizon-free false-alarm budget should be divided among heterogeneous assets, operator tiers and time so as to minimise maintenance cost and emissions. The closest work \citep{spertus2026spending} establishes that uneven spending is valid and can help, and leaves the choice of spending open. That choice is the subject of this paper.
+
+\section{Model}\label{sec:model}
+
+\subsection{Monitoring}
+
+A fleet has $N$ assets observed at epochs $t=1,2,\dots$ (one day in the numerical study). Asset $i$ produces a bounded score $X_{i,t}\in[0,1]$, for example a clipped standardised residual of a health indicator. Write $\F_t$ for the information up to $t$. While asset $i$ is healthy,
+\begin{equation}\label{eq:null}
+\E[X_{i,t}\mid\F_{t-1}]\le \mu_i ,
+\end{equation}
+and after an unknown fault time $\tau_i$ the conditional mean rises. For a grid $\Lambda$ of bets $\lambda\in(0,1/\mu_i)$, the betting process
+\[
+W^{\lambda}_{i,s,t}=\prod_{u=s+1}^{t}\bigl(1+\lambda(X_{i,u}-\mu_i)\bigr)
+\]
+started at epoch $s$ is a non-negative supermartingale under \eqref{eq:null}. To avoid the loss of evidence during long healthy periods, a monitor mixes over bets and over start times $s_k=kR$ (every $R$ epochs) with weights $w_k$ summing to at most one:
+\begin{equation}\label{eq:monitor}
+W_{i,t}=\sum_{k:\,s_k<t} w_k\,\frac{1}{|\Lambda|}\sum_{\lambda\in\Lambda}W^{\lambda}_{i,s_k,t},
+\qquad T_i(\alpha_i)=\inf\{t:\ W_{i,t}\ge 1/\alpha_i\}.
+\end{equation}
+Components that have not started contribute nothing, which only lowers $W_{i,t}$.
+
+\begin{lemma}[Fleet budget]\label{lem:fleet}
+Under \eqref{eq:null}, $\Prob(T_i(\alpha_i)<\infty)\le\alpha_i$ for each healthy asset, for any dependence within or between assets. Consequently the expected number of assets that ever raise a first false alarm is at most $\sum_i\alpha_i$, and so is the probability that any asset does. If each asset's monitor is restarted with the same $\alpha_i$ after every false alarm, the expected number of false alarms of asset $i$ is at most $\alpha_i/(1-\alpha_i)$.
+\end{lemma}
+
+The first statement is Ville's inequality for the non-negative supermartingale $W_{i,t}$ with $W_{i,0}\le1$; the second is linearity of expectation and the union bound; the third holds because each restarted chain again alarms with probability at most $\alpha_i$, so the number of false alarms is dominated by a geometric variable. Proofs of all results are in Appendix~\ref{app:proofs}.
+
+\begin{lemma}[Delay]\label{lem:delay}
+Suppose that after the fault, for some $\lambda\in\Lambda$ and the component started at the last start time $s_{k^\star}\le\tau_i$, the conditional log-growth $\E[\log(1+\lambda(X_{i,t}-\mu_i))\mid\F_{t-1}]$ is at least $\gamma_i>0$. Then
+\begin{equation}\label{eq:delay}
+\E\bigl[(T_i(\alpha_i)-\tau_i)^+\mid\F_{\tau_i}\bigr]\ \le\ \frac{\log(1/\alpha_i)+\kappa_i}{\gamma_i},
+\end{equation}
+where $\kappa_i=\log|\Lambda|+\log(1/w_{k^\star})+B_i+d_i$, $B_i$ bounds one log-increment and $d_i$ is the evidence lost by that component between $s_{k^\star}$ and $\tau_i$.
+\end{lemma}
+
+The form $\log(1/\alpha)/\gamma$ is the known first-order behaviour of e-detectors \citep{shin2023edetectors,saha2026nonpartitioned}; we use it as the link between budget and delay. The constant $\kappa_i$ does not depend on $\alpha_i$, and so, as shown below, it does not affect the optimal split.
+
+\subsection{Costs}
+
+Over a planning horizon, asset $i$ develops a fault with probability $\pi_i$ (for example from a Weibull reliability model). A false alarm sends a crew: it costs $c^F_i$, the sum of a money cost and a carbon price $\rho$ times the emissions of the trip. Each epoch of undetected degradation costs $c^D_i$: escalating repair cost and production risk, plus $\rho$ times the emissions of the extra energy a degraded machine consumes. Replacing the expected false alarms and the expected delay by their bounds in Lemmas~\ref{lem:fleet} and~\ref{lem:delay} gives the asset cost
+\begin{equation}\label{eq:cost}
+J_i(\alpha_i)=c^F_i\,\alpha_i+c^D_i\,\pi_i\,\frac{\log(1/\alpha_i)+\kappa_i}{\gamma_i}
+= c^F_i\alpha_i + a_i\log(1/\alpha_i) + \text{const},
+\qquad a_i=\frac{c^D_i\pi_i}{\gamma_i}.
+\end{equation}
+We call $a_i$ the \emph{evidence weight} of the asset: it is large when a fault is likely, when delay is expensive, and when evidence accumulates slowly. Because both terms are upper bounds, minimising $\sum_iJ_i$ is a conservative (robust) design rather than an exact expected-cost minimisation; Section~\ref{sec:sim} measures how well the bound ranks policies.
+
+\subsection{The allocation problem}
+
+The manager fixes a fleet budget $A$, the expected number of false first alarms the organisation accepts over the life of the monitoring programme (for example one), and chooses
+\begin{equation}\label{eq:P1}
+\min_{\alpha}\ \sum_{i=1}^{N}\bigl(c^F_i\alpha_i+a_i\log(1/\alpha_i)\bigr)
+\quad\text{s.t.}\quad \sum_{i=1}^{N}\alpha_i\le A,\qquad l_i\le\alpha_i\le h_i ,
+\end{equation}
+with $0<l_i<h_i<1$ (a small floor so that every asset is monitored, and a cap such as $1/2$).
+
+\section{Optimal allocation}\label{sec:opt}
+
+\begin{theorem}[Closed-form allocation]\label{thm:alloc}
+Assume $\sum_i l_i\le A$. Problem \eqref{eq:P1} is strictly convex and has the unique solution
+\begin{equation}\label{eq:alpha_star}
+\alpha^\star_i=\clip\!\left(\frac{a_i}{c^F_i+\nu^\star},\ l_i,\ h_i\right),
+\end{equation}
+where $\nu^\star=0$ if $\sum_i\clip(a_i/c^F_i,l_i,h_i)\le A$, and otherwise $\nu^\star>0$ is the unique root of $g(\nu)=\sum_i\clip(a_i/(c^F_i+\nu),l_i,h_i)=A$. The function $g$ is continuous and non-increasing, so $\nu^\star$ is found by bisection, or exactly by sorting the breakpoints in $O(N\log N)$ operations.
+\end{theorem}
+
+The multiplier $\nu^\star$ is the shadow price of the false-alarm budget: the marginal cost of tightening the fleet budget by one expected false inspection. Equation \eqref{eq:alpha_star} has a simple reading. Without a budget the asset's threshold is $\log(1/\alpha_i)=\log(c^F_i\gamma_i/(c^D_i\pi_i))$, a price of evidence that balances the cost of a false inspection against the cost of the delay that each extra nat of evidence requires. A binding budget raises every inspection cost by the same shadow price. The constant $\kappa_i$ of Lemma~\ref{lem:delay} does not appear: start-time mixing, the bet grid and the deficit change the predicted cost level but not the split.
+
+\begin{proposition}[Value of optimising]\label{prop:kl}
+Suppose $c^F_i=c$ for all $i$, the budget binds and no box constraint is active. Let $S=\sum_ia_i$, $p_i=a_i/S$ and $u_i=1/N$. Then
+\[
+\sum_iJ_i(A/N)-\sum_iJ_i(\alpha^\star)=S\,\KL(p\,\|\,u)=S\sum_ip_i\log(Np_i).
+\]
+The saving is zero if and only if all evidence weights are equal, and it grows with their dispersion.
+\end{proposition}
+
+Proposition~\ref{prop:kl} turns the decision whether to optimise into a calculation a manager can make from a spreadsheet of risks, delay costs and detectability: if the evidence weights are nearly equal, the uniform split (e-Bonferroni) is essentially optimal and the extra modelling is not worth it.
+
+\subsection{An operator tier}
+
+Human-centric operation suggests two tiers. An \emph{advisory} at evidence level $w_i<1/\alpha_i$ asks an operator to review the asset remotely, at cost $c^R_i$ per review; the \emph{alarm} at $1/\alpha_i$ sends a crew. By Ville's inequality the probability that a healthy asset ever produces an advisory is at most $u_i=1/w_i$, so the expected number of false advisories over the programme is at most $\sum_iu_i$, for any dependence. An operator capacity $H$, set from alarm-rate targets \citep{isa182,eemua191}, therefore becomes the constraint $\sum_iu_i\le H$.
+
+\begin{proposition}[Advisory tier]\label{prop:tier}
+Let an advisory that arrives earlier allow a mitigation worth $c^E_i$ per epoch. The advisory design
+\[
+\min_u\ \sum_i\Bigl(c^R_iu_i+\frac{c^E_i\pi_i}{\gamma_i}\log(1/u_i)\Bigr)\quad\text{s.t.}\quad\sum_iu_i\le H,\quad \alpha_i\le u_i\le1
+\]
+is an instance of \eqref{eq:P1} and is solved by Theorem~\ref{thm:alloc}; its solution keeps the expected number of false advisories at most $H$.
+\end{proposition}
+
+\subsection{Time: years and re-commissioning}
+
+A lifetime budget must also be spread over time. Suppose asset $i$ starts a fresh monitor at the beginning of each year (or re-commissioning cycle) $y=0,\dots,Y-1$ with budget $\alpha_{iy}$, and let $\pi_{iy}$ be the probability that the fault starts in year $y$. A component started at the beginning of year $y$ has, by Ville's inequality, false-alarm probability at most $\alpha_{iy}$, so $\sum_{i,y}\alpha_{iy}\le A$ keeps the fleet guarantee; in the language of \citet{spertus2026spending} this is a joint spending schedule over assets and time. With a discount factor $\delta\in(0,1]$, the cost of cell $(i,y)$ is $\delta^y(c^F_i\alpha_{iy}+a_{iy}\log(1/\alpha_{iy}))$ with $a_{iy}=c^D_i\pi_{iy}/\gamma_i$.
+
+\begin{proposition}[Budgets over time]\label{prop:time}
+The optimal schedule is $\alpha^\star_{iy}=\clip\bigl(\delta^ya_{iy}/(\delta^yc^F_i+\nu^\star),l,h\bigr)$. For one asset with constant $a$ and $c^F$: if $\delta=1$ the budget is split equally over the $Y$ cycles; if $c^F\ll\nu^\star$ it decays approximately geometrically, $\alpha^\star_y\propto\delta^y$; with $\delta<1$ the geometric schedule $\alpha_y\propto\delta^y$ has finite infinite-horizon cost, whereas with $\delta=1$ every summable sequence $(\alpha_y)$ has infinite cost, so an undiscounted lifetime budget can only be spread over a finite number of cycles.
+\end{proposition}
+
+The harmonic schedule $\alpha_k\propto1/k^2$, a common default for restarts, is therefore optimal for no discount rate; Section~\ref{sec:sim} quantifies its excess cost.
+
+\subsection{Adaptive schedules with a reserve}
+
+A static schedule ignores what is learnt during operation: an asset that has been repaired is renewed and its hazard restarts. The adaptive schedule re-solves Theorem~\ref{thm:alloc} at the beginning of each year over the future cells, with the budget that has not yet been committed and with fault probabilities conditional on the observed history (renewals after repair). Restarts after an alarm draw a fresh budget from the same reserve; committed budget is never re-used.
+
+\begin{proposition}[Reserve]\label{prop:reserve}
+Let $C_t$ be the total budget committed up to epoch $t$ to components that have started (including those started after restarts), and suppose each component's budget is fixed at its start, components start with wealth one, and $C_t\le A$ always. Let $N_t$ be the number of false alarms up to $t$. Then $M_t=\sum_{\text{started, active}}(\text{budget}\times\text{wealth})+(A-C_t)+N_t$ is a non-negative supermartingale with $M_0=A$ on the healthy periods, and $\E[N_\infty]\le A$.
+\end{proposition}
+
+When a component starts, budget moves from the reserve term to a component worth the same amount, so $M$ does not jump; between starts the active part is a supermartingale; and at a false alarm the active part, worth at least one, is replaced by the alarm count. The guarantee is fleet-level: the adaptive schedule may move budget between assets, so no per-asset bound holds.
+
+\subsection{Emissions}
+
+Write the cost of a split as money $M(\alpha)$ plus emissions $E(\alpha)$, both of the form \eqref{eq:cost} with their own coefficients. Because each is convex, every Pareto-optimal split is obtained by minimising $(1-w)M/M_0+wE/E_0$ for some $w\in[0,1]$ ($M_0,E_0$ are the values at the uniform split), and each $w$ corresponds to an implied carbon price. The frontier is traced by Theorem~\ref{thm:alloc} at a sequence of weights.
+
+\begin{algorithm}[t]
+\caption{Fleet false-alarm budget allocation}\label{alg:alloc}
+\begin{algorithmic}[1]
+\State \textbf{Inputs:} fleet budget $A$; per asset $\pi_i$, $c^F_i$, $c^D_i$; detectability $\gamma_i$ (from a digital twin, historical failures or the empirical slope of delay on $\log(1/\alpha)$)
+\State $a_i\gets c^D_i\pi_i/\gamma_i$; report $S\,\KL(p\|u)$ (Proposition~\ref{prop:kl}); if small, use $\alpha_i=A/N$
+\State Solve \eqref{eq:alpha_star} by bisection on $\nu$; optionally shrink: $\alpha_i\gets(1-\tau)\alpha^\star_i+\tau A/N$
+\State Monitor each asset with \eqref{eq:monitor} and threshold $1/\alpha_i$; advisory at $1/u_i$ (Proposition~\ref{prop:tier})
+\State \textbf{Each year:} renew repaired assets, update $\pi$, re-solve over future cells with the uncommitted reserve (Proposition~\ref{prop:reserve})
+\end{algorithmic}
+\end{algorithm}
+
+%%SIM%%
+
+\section{Discussion and conclusion}\label{sec:disc}
+%%DISC%%
+
+\bibliography{refs}
+
+\appendix
+%%APP%%
+
+\end{document}
