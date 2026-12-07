@@ -263,7 +263,7 @@
   "bound_note": "theoretical bound: (log(1/alpha) + kappa_theoretical) / gamma_theoretical; fitted bound uses gamma_eff, kappa_eff. The Lemma 2 form is an empirical calibration target for gradual degradation; mean_over_bound > 1 shows where it fails.",
   "subsets": {
     "FD001": {
-      "subset": "FD001",
+      "subset": "optimal_shrunk(0.5)",
       "engines_evaluated": 50,
       "gamma_theoretical": 1.6512151358496256,
       "kappa_theoretical": 59.94481058295575,
@@ -292,7 +292,32 @@
         "optimal_alpha_min": 0.005880780104333514,
         "optimal_alpha_max": 0.0378445679528945,
         "optimal_alpha_sum": 0.9999999999996878,
-        "a_definition": "a_i = cD_i / gamma_eff"
+        "a_definition": "a_i = cD_i / gamma_eff (pi_i = 1 in the monitored window)",
+        "policy_alpha_sum": {
+          "uniform": 1.0,
+          "spending_mix(0.8)": 1.0,
+          "risk_prop": 1.0,
+          "cost_prop": 1.0,
+          "optimal": 0.9999999999996878,
+          "optimal_shrunk(0.5)": 0.9999999999998438
+        },
+        "policy_alpha_min": {
+          "uniform": 0.02,
+          "spending_mix(0.8)": 0.02,
+          "risk_prop": 0.02,
+          "cost_prop": 0.0057251908396946565,
+          "optimal": 0.005880780104333514,
+          "optimal_shrunk(0.5)": 0.012940390052166757
+        },
+        "policy_alpha_max": {
+          "uniform": 0.02,
+          "spending_mix(0.8)": 0.02,
+          "risk_prop": 0.02,
+          "cost_prop": 0.03816793893129771,
+          "optimal": 0.0378445679528945,
+          "optimal_shrunk(0.5)": 0.02892228397644725
+        },
+        "risk_pi_note": "pi_i = 1 for all evaluation engines, so spending_mix(0.8) and risk_prop coincide with uniform by construction"
       },
       "healthy_window_sensitivity": {
         "150": {
@@ -801,6 +826,1539 @@
                 "early_alarms_RUL_gt_H": 0,
                 "detected": true,
                 "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 50,
+                "life": 200
+              }
+            ]
+          },
+          "spending_mix(0.8)": {
+            "early_alarm_total": 47,
+            "engines_with_early_alarm": 7,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 40.34,
+            "median_delay_cycles_detected": 42.5,
+            "total_cost_usd_censored_lower_bound": 2238300.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 52,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 53,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 54,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 107,
+                "life": 257
+              },
+              {
+                "unit": 55,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 98,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 56,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 57,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 40,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 58,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 59,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 60,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 90,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 61,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 62,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 180
+              },
+              {
+                "unit": 63,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 82,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 174
+              },
+              {
+                "unit": 64,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 20,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 65,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 52,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 66,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 67,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 163,
+                "life": 313
+              },
+              {
+                "unit": 68,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 41,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 69,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 16,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 212,
+                "life": 362
+              },
+              {
+                "unit": 70,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 71,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 68,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 58,
+                "life": 208
+              },
+              {
+                "unit": 72,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 54,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 73,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 74,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 75,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 79,
+                "life": 229
+              },
+              {
+                "unit": 76,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 60,
+                "life": 210
+              },
+              {
+                "unit": 77,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 78,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 12,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 79,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 80,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 96,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 81,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 20,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 90,
+                "life": 240
+              },
+              {
+                "unit": 82,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 65,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 64,
+                "life": 214
+              },
+              {
+                "unit": 83,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 143,
+                "life": 293
+              },
+              {
+                "unit": 84,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 28,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 117,
+                "life": 267
+              },
+              {
+                "unit": 85,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 38,
+                "life": 188
+              },
+              {
+                "unit": 86,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 14,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 128,
+                "life": 278
+              },
+              {
+                "unit": 87,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 34,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 88,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 89,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 67,
+                "life": 217
+              },
+              {
+                "unit": 90,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 58,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 91,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 38,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 135
+              },
+              {
+                "unit": 92,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 93,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 155
+              },
+              {
+                "unit": 94,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 108,
+                "life": 258
+              },
+              {
+                "unit": 95,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 96,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 11,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 186,
+                "life": 336
+              },
+              {
+                "unit": 97,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 92,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 98,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 99,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 100,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 50,
+                "life": 200
+              }
+            ]
+          },
+          "risk_prop": {
+            "early_alarm_total": 47,
+            "engines_with_early_alarm": 7,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 40.34,
+            "median_delay_cycles_detected": 42.5,
+            "total_cost_usd_censored_lower_bound": 2238300.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 52,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 53,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 54,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 107,
+                "life": 257
+              },
+              {
+                "unit": 55,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 98,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 56,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 57,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 40,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 58,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 59,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 60,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 90,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 61,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 62,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 180
+              },
+              {
+                "unit": 63,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 82,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 174
+              },
+              {
+                "unit": 64,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 20,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 65,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 52,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 66,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 67,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 163,
+                "life": 313
+              },
+              {
+                "unit": 68,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 41,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 69,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 16,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 212,
+                "life": 362
+              },
+              {
+                "unit": 70,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 71,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 68,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 58,
+                "life": 208
+              },
+              {
+                "unit": 72,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 54,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 73,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 74,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 75,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 79,
+                "life": 229
+              },
+              {
+                "unit": 76,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 60,
+                "life": 210
+              },
+              {
+                "unit": 77,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 78,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 12,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 79,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 80,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 96,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 81,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 20,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 90,
+                "life": 240
+              },
+              {
+                "unit": 82,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 65,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 64,
+                "life": 214
+              },
+              {
+                "unit": 83,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 143,
+                "life": 293
+              },
+              {
+                "unit": 84,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 28,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 117,
+                "life": 267
+              },
+              {
+                "unit": 85,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 38,
+                "life": 188
+              },
+              {
+                "unit": 86,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 14,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 128,
+                "life": 278
+              },
+              {
+                "unit": 87,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 34,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 88,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 89,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 67,
+                "life": 217
+              },
+              {
+                "unit": 90,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 58,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 91,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 38,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 135
+              },
+              {
+                "unit": 92,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 93,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 155
+              },
+              {
+                "unit": 94,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 108,
+                "life": 258
+              },
+              {
+                "unit": 95,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 96,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 11,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 186,
+                "life": 336
+              },
+              {
+                "unit": 97,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 92,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 98,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 99,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 100,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 50,
+                "life": 200
+              }
+            ]
+          },
+          "cost_prop": {
+            "early_alarm_total": 49,
+            "engines_with_early_alarm": 7,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 40.88,
+            "median_delay_cycles_detected": 44.0,
+            "total_cost_usd_censored_lower_bound": 2234600.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 52,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 53,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 54,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 107,
+                "life": 257
+              },
+              {
+                "unit": 55,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 98,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 56,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 57,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 58,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 59,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 17,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 60,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 89,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 61,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 62,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 50,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 180
+              },
+              {
+                "unit": 63,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 81,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 174
+              },
+              {
+                "unit": 64,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 20,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 65,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 54,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 66,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 67,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 163,
+                "life": 313
+              },
+              {
+                "unit": 68,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 69,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 18,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 212,
+                "life": 362
+              },
+              {
+                "unit": 70,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 71,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 70,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 58,
+                "life": 208
+              },
+              {
+                "unit": 72,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 73,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 74,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 50,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 75,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 4,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 79,
+                "life": 229
+              },
+              {
+                "unit": 76,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 60,
+                "life": 210
+              },
+              {
+                "unit": 77,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 50,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 78,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 79,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 80,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 98,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 81,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 18,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 90,
+                "life": 240
+              },
+              {
+                "unit": 82,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 65,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 64,
+                "life": 214
+              },
+              {
+                "unit": 83,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 5,
+                "detected": true,
+                "delay_cycles": 4,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 143,
+                "life": 293
+              },
+              {
+                "unit": 84,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 25,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 117,
+                "life": 267
+              },
+              {
+                "unit": 85,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 38,
+                "life": 188
+              },
+              {
+                "unit": 86,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 16,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 128,
+                "life": 278
+              },
+              {
+                "unit": 87,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 88,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 89,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 67,
+                "life": 217
+              },
+              {
+                "unit": 90,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 91,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 135
+              },
+              {
+                "unit": 92,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 7,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 93,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 155
+              },
+              {
+                "unit": 94,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 108,
+                "life": 258
+              },
+              {
+                "unit": 95,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 96,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 13,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 186,
+                "life": 336
+              },
+              {
+                "unit": 97,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 92,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 98,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 99,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 35,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 100,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
                 "delay_is_censored_lower_bound": false,
                 "window_start_cycle": 50,
                 "life": 200
@@ -1317,6 +2875,517 @@
                 "life": 200
               }
             ]
+          },
+          "optimal_shrunk(0.5)": {
+            "early_alarm_total": 48,
+            "engines_with_early_alarm": 7,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 40.44,
+            "median_delay_cycles_detected": 43.0,
+            "total_cost_usd_censored_lower_bound": 2227200.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 52,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 53,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 54,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 107,
+                "life": 257
+              },
+              {
+                "unit": 55,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 98,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 56,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 57,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 58,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 59,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 12,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 60,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 89,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 61,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 62,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 180
+              },
+              {
+                "unit": 63,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 81,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 174
+              },
+              {
+                "unit": 64,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 20,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 65,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 66,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 67,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 163,
+                "life": 313
+              },
+              {
+                "unit": 68,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 69,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 17,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 212,
+                "life": 362
+              },
+              {
+                "unit": 70,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 137
+              },
+              {
+                "unit": 71,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 68,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 58,
+                "life": 208
+              },
+              {
+                "unit": 72,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 73,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 74,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 75,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 4,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 79,
+                "life": 229
+              },
+              {
+                "unit": 76,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 60,
+                "life": 210
+              },
+              {
+                "unit": 77,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 78,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 12,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 79,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 80,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 98,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 81,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 18,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 90,
+                "life": 240
+              },
+              {
+                "unit": 82,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 65,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 64,
+                "life": 214
+              },
+              {
+                "unit": 83,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 143,
+                "life": 293
+              },
+              {
+                "unit": 84,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 25,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 117,
+                "life": 267
+              },
+              {
+                "unit": 85,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 38,
+                "life": 188
+              },
+              {
+                "unit": 86,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 128,
+                "life": 278
+              },
+              {
+                "unit": 87,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 34,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 88,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 63,
+                "life": 213
+              },
+              {
+                "unit": 89,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 67,
+                "life": 217
+              },
+              {
+                "unit": 90,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 154
+              },
+              {
+                "unit": 91,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 135
+              },
+              {
+                "unit": 92,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 93,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 155
+              },
+              {
+                "unit": 94,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 108,
+                "life": 258
+              },
+              {
+                "unit": 95,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 133,
+                "life": 283
+              },
+              {
+                "unit": 96,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 12,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 186,
+                "life": 336
+              },
+              {
+                "unit": 97,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 92,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 52,
+                "life": 202
+              },
+              {
+                "unit": 98,
+                "alpha": 0.012940390052166757,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 99,
+                "alpha": 0.02892228397644725,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 38,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 35,
+                "life": 185
+              },
+              {
+                "unit": 100,
+                "alpha": 0.017722054797974854,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 50,
+                "life": 200
+              }
+            ]
           }
         },
         "125": {
@@ -1330,6 +3399,36 @@
             "total_cost_usd_censored_lower_bound": 1637000.0,
             "per_engine": null
           },
+          "spending_mix(0.8)": {
+            "early_alarm_total": 92,
+            "engines_with_early_alarm": 14,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 25.82,
+            "median_delay_cycles_detected": 20.5,
+            "total_cost_usd_censored_lower_bound": 1637000.0,
+            "per_engine": null
+          },
+          "risk_prop": {
+            "early_alarm_total": 92,
+            "engines_with_early_alarm": 14,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 25.82,
+            "median_delay_cycles_detected": 20.5,
+            "total_cost_usd_censored_lower_bound": 1637000.0,
+            "per_engine": null
+          },
+          "cost_prop": {
+            "early_alarm_total": 93,
+            "engines_with_early_alarm": 15,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 26.5,
+            "median_delay_cycles_detected": 21.0,
+            "total_cost_usd_censored_lower_bound": 1675000.0,
+            "per_engine": null
+          },
           "optimal": {
             "early_alarm_total": 93,
             "engines_with_early_alarm": 15,
@@ -1338,6 +3437,16 @@
             "mean_delay_cycles_detected": 26.46,
             "median_delay_cycles_detected": 21.0,
             "total_cost_usd_censored_lower_bound": 1673900.0,
+            "per_engine": null
+          },
+          "optimal_shrunk(0.5)": {
+            "early_alarm_total": 95,
+            "engines_with_early_alarm": 15,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 26.34,
+            "median_delay_cycles_detected": 21.0,
+            "total_cost_usd_censored_lower_bound": 1676300.0,
             "per_engine": null
           }
         },
@@ -1352,6 +3461,36 @@
             "total_cost_usd_censored_lower_bound": 3084700.0,
             "per_engine": null
           },
+          "spending_mix(0.8)": {
+            "early_alarm_total": 10,
+            "engines_with_early_alarm": 3,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 59.22,
+            "median_delay_cycles_detected": 60.0,
+            "total_cost_usd_censored_lower_bound": 3084700.0,
+            "per_engine": null
+          },
+          "risk_prop": {
+            "early_alarm_total": 10,
+            "engines_with_early_alarm": 3,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 59.22,
+            "median_delay_cycles_detected": 60.0,
+            "total_cost_usd_censored_lower_bound": 3084700.0,
+            "per_engine": null
+          },
+          "cost_prop": {
+            "early_alarm_total": 12,
+            "engines_with_early_alarm": 3,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 60.06,
+            "median_delay_cycles_detected": 61.5,
+            "total_cost_usd_censored_lower_bound": 3081400.0,
+            "per_engine": null
+          },
           "optimal": {
             "early_alarm_total": 12,
             "engines_with_early_alarm": 3,
@@ -1360,6 +3499,16 @@
             "mean_delay_cycles_detected": 60.0,
             "median_delay_cycles_detected": 61.5,
             "total_cost_usd_censored_lower_bound": 3080000.0,
+            "per_engine": null
+          },
+          "optimal_shrunk(0.5)": {
+            "early_alarm_total": 11,
+            "engines_with_early_alarm": 3,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 59.44,
+            "median_delay_cycles_detected": 61.0,
+            "total_cost_usd_censored_lower_bound": 3075300.0,
             "per_engine": null
           }
         }
@@ -1492,7 +3641,7 @@
       }
     },
     "FD003": {
-      "subset": "FD003",
+      "subset": "optimal_shrunk(0.5)",
       "engines_evaluated": 50,
       "gamma_theoretical": 1.8874968954843223,
       "kappa_theoretical": 59.919283982256786,
@@ -1521,7 +3670,32 @@
         "optimal_alpha_min": 0.005915236931998791,
         "optimal_alpha_max": 0.037774027116046986,
         "optimal_alpha_sum": 0.9999999999998698,
-        "a_definition": "a_i = cD_i / gamma_eff"
+        "a_definition": "a_i = cD_i / gamma_eff (pi_i = 1 in the monitored window)",
+        "policy_alpha_sum": {
+          "uniform": 1.0,
+          "spending_mix(0.8)": 1.0,
+          "risk_prop": 1.0,
+          "cost_prop": 1.0,
+          "optimal": 0.9999999999998698,
+          "optimal_shrunk(0.5)": 0.9999999999999347
+        },
+        "policy_alpha_min": {
+          "uniform": 0.02,
+          "spending_mix(0.8)": 0.02,
+          "risk_prop": 0.02,
+          "cost_prop": 0.0057251908396946565,
+          "optimal": 0.005915236931998791,
+          "optimal_shrunk(0.5)": 0.012957618465999396
+        },
+        "policy_alpha_max": {
+          "uniform": 0.02,
+          "spending_mix(0.8)": 0.02,
+          "risk_prop": 0.02,
+          "cost_prop": 0.03816793893129771,
+          "optimal": 0.037774027116046986,
+          "optimal_shrunk(0.5)": 0.02888701355802349
+        },
+        "risk_pi_note": "pi_i = 1 for all evaluation engines, so spending_mix(0.8) and risk_prop coincide with uniform by construction"
       },
       "healthy_window_sensitivity": {
         "150": {
@@ -2030,6 +4204,1539 @@
                 "early_alarms_RUL_gt_H": 0,
                 "detected": true,
                 "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 152
+              }
+            ]
+          },
+          "spending_mix(0.8)": {
+            "early_alarm_total": 76,
+            "engines_with_early_alarm": 11,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 35.86,
+            "median_delay_cycles_detected": 41.5,
+            "total_cost_usd_censored_lower_bound": 2259300.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 52,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 22,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 72,
+                "life": 222
+              },
+              {
+                "unit": 53,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 164
+              },
+              {
+                "unit": 54,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 81,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 44,
+                "life": 194
+              },
+              {
+                "unit": 55,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 13,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 375,
+                "life": 525
+              },
+              {
+                "unit": 56,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 57,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 58,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 59,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 149,
+                "life": 299
+              },
+              {
+                "unit": 60,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 61,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 62,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 23,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 96,
+                "life": 246
+              },
+              {
+                "unit": 63,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 64,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 65,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 84,
+                "life": 234
+              },
+              {
+                "unit": 66,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 165
+              },
+              {
+                "unit": 67,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 7,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 113,
+                "life": 263
+              },
+              {
+                "unit": 68,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 52,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 51,
+                "life": 201
+              },
+              {
+                "unit": 69,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 170
+              },
+              {
+                "unit": 70,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 71,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 259,
+                "life": 409
+              },
+              {
+                "unit": 72,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 51,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 82,
+                "life": 232
+              },
+              {
+                "unit": 73,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 78,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 74,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 55,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 75,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 31,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 109,
+                "life": 259
+              },
+              {
+                "unit": 76,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 37,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 77,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 105,
+                "life": 255
+              },
+              {
+                "unit": 78,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 71,
+                "life": 221
+              },
+              {
+                "unit": 79,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 32,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 80,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 41,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 81,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 197,
+                "life": 347
+              },
+              {
+                "unit": 82,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 135,
+                "life": 285
+              },
+              {
+                "unit": 83,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 84,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 56,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 76,
+                "life": 226
+              },
+              {
+                "unit": 85,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 116,
+                "life": 266
+              },
+              {
+                "unit": 86,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 7,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 87,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 88,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 5,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 172,
+                "life": 322
+              },
+              {
+                "unit": 89,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 50,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 57,
+                "life": 207
+              },
+              {
+                "unit": 90,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 91,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 25,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 92,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 158
+              },
+              {
+                "unit": 93,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 171
+              },
+              {
+                "unit": 94,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 11,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 242,
+                "life": 392
+              },
+              {
+                "unit": 95,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 62,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 96,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 22,
+                "detected": true,
+                "delay_cycles": 4,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 341,
+                "life": 491
+              },
+              {
+                "unit": 97,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 98,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 3,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 157,
+                "life": 307
+              },
+              {
+                "unit": 99,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 64,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 145
+              },
+              {
+                "unit": 100,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 152
+              }
+            ]
+          },
+          "risk_prop": {
+            "early_alarm_total": 76,
+            "engines_with_early_alarm": 11,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 35.86,
+            "median_delay_cycles_detected": 41.5,
+            "total_cost_usd_censored_lower_bound": 2259300.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 52,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 22,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 72,
+                "life": 222
+              },
+              {
+                "unit": 53,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 164
+              },
+              {
+                "unit": 54,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 81,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 44,
+                "life": 194
+              },
+              {
+                "unit": 55,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 13,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 375,
+                "life": 525
+              },
+              {
+                "unit": 56,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 57,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 58,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 59,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 149,
+                "life": 299
+              },
+              {
+                "unit": 60,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 61,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 62,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 23,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 96,
+                "life": 246
+              },
+              {
+                "unit": 63,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 64,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 59,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 65,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 84,
+                "life": 234
+              },
+              {
+                "unit": 66,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 165
+              },
+              {
+                "unit": 67,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 7,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 113,
+                "life": 263
+              },
+              {
+                "unit": 68,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 52,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 51,
+                "life": 201
+              },
+              {
+                "unit": 69,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 170
+              },
+              {
+                "unit": 70,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 71,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 259,
+                "life": 409
+              },
+              {
+                "unit": 72,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 51,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 82,
+                "life": 232
+              },
+              {
+                "unit": 73,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 78,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 74,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 55,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 75,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 31,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 109,
+                "life": 259
+              },
+              {
+                "unit": 76,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 37,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 77,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 105,
+                "life": 255
+              },
+              {
+                "unit": 78,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 71,
+                "life": 221
+              },
+              {
+                "unit": 79,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 32,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 80,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 41,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 81,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 197,
+                "life": 347
+              },
+              {
+                "unit": 82,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 135,
+                "life": 285
+              },
+              {
+                "unit": 83,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 84,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 56,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 76,
+                "life": 226
+              },
+              {
+                "unit": 85,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 116,
+                "life": 266
+              },
+              {
+                "unit": 86,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 7,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 87,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 88,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 5,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 172,
+                "life": 322
+              },
+              {
+                "unit": 89,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 50,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 57,
+                "life": 207
+              },
+              {
+                "unit": 90,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 91,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 25,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 92,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 158
+              },
+              {
+                "unit": 93,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 171
+              },
+              {
+                "unit": 94,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 11,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 242,
+                "life": 392
+              },
+              {
+                "unit": 95,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 62,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 96,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 22,
+                "detected": true,
+                "delay_cycles": 4,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 341,
+                "life": 491
+              },
+              {
+                "unit": 97,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 98,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 3,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 157,
+                "life": 307
+              },
+              {
+                "unit": 99,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 64,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 145
+              },
+              {
+                "unit": 100,
+                "alpha": 0.02,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 152
+              }
+            ]
+          },
+          "cost_prop": {
+            "early_alarm_total": 72,
+            "engines_with_early_alarm": 10,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 35.98,
+            "median_delay_cycles_detected": 42.5,
+            "total_cost_usd_censored_lower_bound": 2230600.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 52,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 22,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 72,
+                "life": 222
+              },
+              {
+                "unit": 53,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 164
+              },
+              {
+                "unit": 54,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 80,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 44,
+                "life": 194
+              },
+              {
+                "unit": 55,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 12,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 375,
+                "life": 525
+              },
+              {
+                "unit": 56,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 55,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 57,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 58,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 59,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 149,
+                "life": 299
+              },
+              {
+                "unit": 60,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 58,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 61,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 63,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 62,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 31,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 96,
+                "life": 246
+              },
+              {
+                "unit": 63,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 64,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 60,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 65,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 40,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 84,
+                "life": 234
+              },
+              {
+                "unit": 66,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 56,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 165
+              },
+              {
+                "unit": 67,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 113,
+                "life": 263
+              },
+              {
+                "unit": 68,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 54,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 51,
+                "life": 201
+              },
+              {
+                "unit": 69,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 47,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 170
+              },
+              {
+                "unit": 70,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 71,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 259,
+                "life": 409
+              },
+              {
+                "unit": 72,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 51,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 82,
+                "life": 232
+              },
+              {
+                "unit": 73,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 78,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 74,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 58,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 75,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 29,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 109,
+                "life": 259
+              },
+              {
+                "unit": 76,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 37,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 77,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 105,
+                "life": 255
+              },
+              {
+                "unit": 78,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 71,
+                "life": 221
+              },
+              {
+                "unit": 79,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 32,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 80,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 81,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 197,
+                "life": 347
+              },
+              {
+                "unit": 82,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 135,
+                "life": 285
+              },
+              {
+                "unit": 83,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 84,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 56,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 76,
+                "life": 226
+              },
+              {
+                "unit": 85,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 116,
+                "life": 266
+              },
+              {
+                "unit": 86,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 87,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 88,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 172,
+                "life": 322
+              },
+              {
+                "unit": 89,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 52,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 57,
+                "life": 207
+              },
+              {
+                "unit": 90,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 91,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 25,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 92,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 44,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 158
+              },
+              {
+                "unit": 93,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 171
+              },
+              {
+                "unit": 94,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 10,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 242,
+                "life": 392
+              },
+              {
+                "unit": 95,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 63,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 96,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 25,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 341,
+                "life": 491
+              },
+              {
+                "unit": 97,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 98,
+                "alpha": 0.0057251908396946565,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 157,
+                "life": 307
+              },
+              {
+                "unit": 99,
+                "alpha": 0.03816793893129771,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 62,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 145
+              },
+              {
+                "unit": 100,
+                "alpha": 0.015267175572519083,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 62,
                 "delay_is_censored_lower_bound": false,
                 "window_start_cycle": 31,
                 "life": 152
@@ -2546,6 +6253,517 @@
                 "life": 152
               }
             ]
+          },
+          "optimal_shrunk(0.5)": {
+            "early_alarm_total": 75,
+            "engines_with_early_alarm": 11,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 36.02,
+            "median_delay_cycles_detected": 42.0,
+            "total_cost_usd_censored_lower_bound": 2249600.0,
+            "per_engine": [
+              {
+                "unit": 51,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 52,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 22,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 72,
+                "life": 222
+              },
+              {
+                "unit": 53,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 164
+              },
+              {
+                "unit": 54,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 81,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 44,
+                "life": 194
+              },
+              {
+                "unit": 55,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 13,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 375,
+                "life": 525
+              },
+              {
+                "unit": 56,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 54,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 57,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 58,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 33,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 178
+              },
+              {
+                "unit": 59,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 149,
+                "life": 299
+              },
+              {
+                "unit": 60,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 58,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 40,
+                "life": 190
+              },
+              {
+                "unit": 61,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 62,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 49,
+                "life": 199
+              },
+              {
+                "unit": 62,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 27,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 96,
+                "life": 246
+              },
+              {
+                "unit": 63,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 81,
+                "life": 231
+              },
+              {
+                "unit": 64,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 60,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 45,
+                "life": 195
+              },
+              {
+                "unit": 65,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 39,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 84,
+                "life": 234
+              },
+              {
+                "unit": 66,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 57,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 165
+              },
+              {
+                "unit": 67,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 2,
+                "detected": true,
+                "delay_cycles": 7,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 113,
+                "life": 263
+              },
+              {
+                "unit": 68,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 53,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 51,
+                "life": 201
+              },
+              {
+                "unit": 69,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 48,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 170
+              },
+              {
+                "unit": 70,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 71,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 4,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 259,
+                "life": 409
+              },
+              {
+                "unit": 72,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 51,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 82,
+                "life": 232
+              },
+              {
+                "unit": 73,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 78,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 65,
+                "life": 215
+              },
+              {
+                "unit": 74,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 56,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 43,
+                "life": 193
+              },
+              {
+                "unit": 75,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 31,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 109,
+                "life": 259
+              },
+              {
+                "unit": 76,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 37,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 153
+              },
+              {
+                "unit": 77,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 45,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 105,
+                "life": 255
+              },
+              {
+                "unit": 78,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 71,
+                "life": 221
+              },
+              {
+                "unit": 79,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 32,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 80,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 42,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 147
+              },
+              {
+                "unit": 81,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 6,
+                "detected": true,
+                "delay_cycles": 3,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 197,
+                "life": 347
+              },
+              {
+                "unit": 82,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 11,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 135,
+                "life": 285
+              },
+              {
+                "unit": 83,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 60,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 84,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 56,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 76,
+                "life": 226
+              },
+              {
+                "unit": 85,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 15,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 116,
+                "life": 266
+              },
+              {
+                "unit": 86,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 7,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 191,
+                "life": 341
+              },
+              {
+                "unit": 87,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 46,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 172
+              },
+              {
+                "unit": 88,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 5,
+                "detected": true,
+                "delay_cycles": 6,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 172,
+                "life": 322
+              },
+              {
+                "unit": 89,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 51,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 57,
+                "life": 207
+              },
+              {
+                "unit": 90,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 181
+              },
+              {
+                "unit": 91,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 25,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 156
+              },
+              {
+                "unit": 92,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 43,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 158
+              },
+              {
+                "unit": 93,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 49,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 171
+              },
+              {
+                "unit": 94,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 10,
+                "detected": true,
+                "delay_cycles": 1,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 242,
+                "life": 392
+              },
+              {
+                "unit": 95,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 63,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 166
+              },
+              {
+                "unit": 96,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 23,
+                "detected": true,
+                "delay_cycles": 2,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 341,
+                "life": 491
+              },
+              {
+                "unit": 97,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 1,
+                "detected": true,
+                "delay_cycles": 9,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 125,
+                "life": 275
+              },
+              {
+                "unit": 98,
+                "alpha": 0.012957618465999396,
+                "early_alarms_RUL_gt_H": 3,
+                "detected": true,
+                "delay_cycles": 5,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 157,
+                "life": 307
+              },
+              {
+                "unit": 99,
+                "alpha": 0.02888701355802349,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 64,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 145
+              },
+              {
+                "unit": 100,
+                "alpha": 0.01774111023867913,
+                "early_alarms_RUL_gt_H": 0,
+                "detected": true,
+                "delay_cycles": 61,
+                "delay_is_censored_lower_bound": false,
+                "window_start_cycle": 31,
+                "life": 152
+              }
+            ]
           }
         },
         "125": {
@@ -2559,6 +6777,36 @@
             "total_cost_usd_censored_lower_bound": 1721500.0,
             "per_engine": null
           },
+          "spending_mix(0.8)": {
+            "early_alarm_total": 136,
+            "engines_with_early_alarm": 17,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 22.9,
+            "median_delay_cycles_detected": 25.5,
+            "total_cost_usd_censored_lower_bound": 1721500.0,
+            "per_engine": null
+          },
+          "risk_prop": {
+            "early_alarm_total": 136,
+            "engines_with_early_alarm": 17,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 22.9,
+            "median_delay_cycles_detected": 25.5,
+            "total_cost_usd_censored_lower_bound": 1721500.0,
+            "per_engine": null
+          },
+          "cost_prop": {
+            "early_alarm_total": 135,
+            "engines_with_early_alarm": 16,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 23.38,
+            "median_delay_cycles_detected": 26.0,
+            "total_cost_usd_censored_lower_bound": 1735900.0,
+            "per_engine": null
+          },
           "optimal": {
             "early_alarm_total": 136,
             "engines_with_early_alarm": 16,
@@ -2567,6 +6815,16 @@
             "mean_delay_cycles_detected": 23.4,
             "median_delay_cycles_detected": 26.0,
             "total_cost_usd_censored_lower_bound": 1736200.0,
+            "per_engine": null
+          },
+          "optimal_shrunk(0.5)": {
+            "early_alarm_total": 137,
+            "engines_with_early_alarm": 16,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 23.1,
+            "median_delay_cycles_detected": 26.0,
+            "total_cost_usd_censored_lower_bound": 1737100.0,
             "per_engine": null
           }
         },
@@ -2581,6 +6839,36 @@
             "total_cost_usd_censored_lower_bound": 3002400.0,
             "per_engine": null
           },
+          "spending_mix(0.8)": {
+            "early_alarm_total": 17,
+            "engines_with_early_alarm": 4,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 53.52,
+            "median_delay_cycles_detected": 57.0,
+            "total_cost_usd_censored_lower_bound": 3002400.0,
+            "per_engine": null
+          },
+          "risk_prop": {
+            "early_alarm_total": 17,
+            "engines_with_early_alarm": 4,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 53.52,
+            "median_delay_cycles_detected": 57.0,
+            "total_cost_usd_censored_lower_bound": 3002400.0,
+            "per_engine": null
+          },
+          "cost_prop": {
+            "early_alarm_total": 18,
+            "engines_with_early_alarm": 4,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 54.26,
+            "median_delay_cycles_detected": 58.5,
+            "total_cost_usd_censored_lower_bound": 2998700.0,
+            "per_engine": null
+          },
           "optimal": {
             "early_alarm_total": 18,
             "engines_with_early_alarm": 4,
@@ -2589,6 +6877,16 @@
             "mean_delay_cycles_detected": 54.26,
             "median_delay_cycles_detected": 58.5,
             "total_cost_usd_censored_lower_bound": 2998700.0,
+            "per_engine": null
+          },
+          "optimal_shrunk(0.5)": {
+            "early_alarm_total": 17,
+            "engines_with_early_alarm": 4,
+            "detected_in_window": 50,
+            "undetected_in_window_censored": 0,
+            "mean_delay_cycles_detected": 53.74,
+            "median_delay_cycles_detected": 58.5,
+            "total_cost_usd_censored_lower_bound": 2993100.0,
             "per_engine": null
           }
         }
@@ -2721,5 +7019,5 @@
       }
     }
   },
-  "runtime_s": 1.8
+  "runtime_s": 3.2
 }

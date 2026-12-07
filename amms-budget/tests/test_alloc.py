@@ -11,6 +11,10 @@ from scipy.optimize import minimize
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "code"))
 
 from alloc import solve_allocation, objective, kl_gain, restart_schedule, harmonic, equal  # noqa: E402
+from alloc import (uniform, spending_mix, risk_prop, cost_prop, optimal, optimal_shrunk,  # noqa: E402
+                   fixed_sample_weights, fixed_sample_objective, weibull_year_probs,
+                   schedule_cells, adaptive_cells)
+from scipy.stats import norm  # noqa: E402
 
 
 def _random_instance(rng):
@@ -152,6 +156,149 @@ def test_proposition3_geometric_when_cF_negligible():
     assert nu > 1.0  # the budget multiplier dominates delta^k cF
     ratios = alpha[1:] / alpha[:-1]
     assert np.allclose(ratios, delta, rtol=1e-6), ratios
+
+
+
+def _pi_delta(rng, N):
+    pi = rng.uniform(0.02, 0.7, N)
+    Delta = rng.choice([0.6, 1.0, 0.8, 1.4], N) * rng.uniform(0.9, 1.1, N)
+    return pi, Delta
+
+
+def test_uniform_and_spending_mix_identities():
+    rng = np.random.default_rng(3)
+    for A, N in ((0.25, 5), (1.0, 5), (0.25, 60), (1.0, 60), (4.0, 60)):   # A <= N/2 (box)
+        if True:
+            pi, _ = _pi_delta(rng, N)
+            u = uniform(N, A)
+            assert abs(u.sum() - A) <= 1e-12 * A and np.allclose(u, A / N)
+            assert np.allclose(spending_mix(0.0, pi, A), u, rtol=0, atol=1e-15)   # zeta=0 is uniform
+            s8 = spending_mix(0.8, pi, A)
+            assert abs(s8.sum() - A) <= 1e-12 * A
+            assert np.allclose(spending_mix(1.0, pi, A), risk_prop(pi, A), rtol=1e-12)
+            assert np.all(s8 > 0) and np.all(s8 <= 0.5)
+
+
+def test_risk_and_cost_prop_sum_and_bounds():
+    rng = np.random.default_rng(4)
+    pi, _ = _pi_delta(rng, 30)
+    cD = np.exp(rng.normal(0, 0.5, 30))
+    for A in (0.25, 4.0):
+        r = risk_prop(pi, A)
+        c = cost_prop(cD, pi, A)
+        assert abs(r.sum() - A) <= 1e-12 * A and abs(c.sum() - A) <= 1e-12 * A
+        assert np.allclose(r / r.sum(), pi / pi.sum(), rtol=1e-12)
+        assert np.allclose(c / c.sum(), cD * pi / (cD * pi).sum(), rtol=1e-12)
+        assert np.all(r > 0) and np.all(r <= 0.5) and np.all(c > 0) and np.all(c <= 0.5)
+
+
+def test_proportional_splits_cap_at_half():
+    w = np.array([1.0, 1.0, 1.0, 50.0])          # one dominant weight would exceed 0.5 at A = 2
+    al = risk_prop(w, 2.0)
+    assert abs(al.sum() - 2.0) <= 1e-12 and np.all(al <= 0.5 + 1e-15) and np.all(al > 0)
+    assert np.isclose(al[3], 0.5)
+    assert np.allclose(al[:3], al[0])            # the rest share the remaining budget equally
+    al_c = cost_prop(np.array([1.0, 1.0, 1.0, 1.0]), w, 2.0)
+    assert np.allclose(al_c, al)
+    sm = spending_mix(0.8, w, 2.0)
+    assert abs(sm.sum() - 2.0) <= 1e-12 and np.all(sm <= 0.5 + 1e-15)
+
+
+def test_shrinkage_endpoints_and_budget():
+    rng = np.random.default_rng(9)
+    for _ in range(20):
+        a, cF, A, lo, hi = _random_instance(rng)
+        opt = optimal(a, cF, A, lo, hi)
+        assert np.allclose(optimal_shrunk(a, cF, A, 0.0, lo, hi), opt, rtol=1e-12, atol=0)
+        assert np.allclose(optimal_shrunk(a, cF, A, 1.0, lo, hi), A / a.size, rtol=1e-12, atol=0)
+        for tau in (0.25, 0.5):
+            sh = optimal_shrunk(a, cF, A, tau, lo, hi)
+            assert sh.sum() <= A * (1 + 1e-9), "shrunk allocation must not exceed the budget"
+            if abs(opt.sum() - A) <= 1e-9 * A:      # binding budget: the shrunk split also spends A
+                assert abs(sh.sum() - A) <= 1e-9 * A
+            assert np.all(sh > 0) and np.all(sh <= 0.5)
+
+
+def test_fixed_sample_weights_properties_and_optimality():
+    rng = np.random.default_rng(12)
+    for N, A in ((6, 0.5), (60, 1.0), (60, 4.0)):
+        pi, Delta = _pi_delta(rng, N)
+        al = fixed_sample_weights(pi, Delta, A)
+        assert abs(al.sum() - A) <= 1e-8 * A, al.sum()
+        assert np.all(al >= 1e-8 * (1 - 1e-9)) and np.all(al <= 0.5 + 1e-12)
+        uni = uniform(N, A)
+        assert fixed_sample_objective(al, pi, Delta) > fixed_sample_objective(uni, pi, Delta)
+        # global optimality: no multi-start SLSQP run on log-alpha finds a higher objective
+        from scipy.optimize import minimize
+        best = fixed_sample_objective(al, pi, Delta)
+        for x0 in (np.log(uni), np.log(al), np.log(risk_prop(pi, A))):
+            res = minimize(lambda x: -fixed_sample_objective(np.exp(x), pi, Delta), x0,
+                           method="SLSQP",
+                           bounds=[(np.log(1e-8), np.log(0.5))] * N,
+                           constraints=[{"type": "eq", "fun": lambda x: np.sum(np.exp(x)) - A}],
+                           options={"maxiter": 500, "ftol": 1e-15})
+            if np.isfinite(res.fun) and abs(np.sum(np.exp(res.x)) - A) <= 1e-6 * A:
+                assert -res.fun <= best + 1e-7, (-res.fun, best)
+
+
+def test_weibull_year_probs_sum_and_conditioning():
+    scale = np.array([3.0, 5.0])
+    shape = np.array([2.0, 1.3])
+    P = weibull_year_probs(scale, shape, 5)
+    S = np.exp(-(np.arange(6)[None, :] / scale[:, None]) ** shape[:, None])
+    assert np.allclose(P.sum(axis=1), 1.0 - S[:, 5], atol=1e-12)
+    assert np.allclose(P[:, 0], S[:, 0] - S[:, 1], atol=1e-12)
+    # conditional on surviving to year 2 (no renewal): cells before year 2 are zero, rest renormalised
+    Pc = weibull_year_probs(scale, shape, 5, year_now=2)
+    assert np.all(Pc[:, :2] == 0)
+    assert np.allclose(Pc.sum(axis=1), (S[:, 2] - S[:, 5]) / S[:, 2], atol=1e-12)
+    # a renewal at year 1 restarts the ages: onset in year 1 of a new asset equals the year-0 cell
+    Pr = weibull_year_probs(scale, shape, 5, life_start=np.array([1.0, 1.0]), year_now=1)
+    assert np.allclose(Pr[:, 1], 1.0 - np.exp(-(1.0 / scale) ** shape), atol=1e-12)
+
+
+def test_schedule_cells_reduces_to_theorem1_and_discounting():
+    rng = np.random.default_rng(21)
+    N = 7
+    a_i = np.exp(rng.normal(0, 0.5, N))
+    cF = np.exp(rng.normal(0, 0.5, N))
+    cD = np.full(N, 1.0)
+    gamma = np.full(N, 0.1)
+    pi1 = (a_i * gamma / cD)[:, None]                      # Y = 1: a_i = cD pi / gamma
+    pi1 = np.minimum(pi1, 1.0)
+    A = 0.3
+    al, nu = schedule_cells(pi1, cD, cF, gamma, A)
+    expected = optimal(cD * pi1[:, 0] / gamma, cF, A)
+    assert np.allclose(al[:, 0], expected, rtol=1e-8)
+    # several years, undiscounted: budgets sum to A, and bounds hold
+    Y = 5
+    pi_iy = rng.uniform(0.001, 0.05, (N, Y))
+    al, _ = schedule_cells(pi_iy, cD, cF, gamma, A)
+    assert abs(al.sum() - A) <= 1e-9 * A
+    assert np.all(al > 0) and np.all(al <= 0.5)
+    # discounting (delta < 1) closed form: alpha_iy = delta^y a/(delta^y cF + nu) with the cell multiplier
+    delta = 0.8
+    al_d, nu_d = schedule_cells(pi_iy, cD, cF, gamma, A, delta=delta)
+    d = delta ** np.arange(Y)
+    a_cells = cD[:, None] * pi_iy * d[None, :] / gamma[:, None]
+    closed = a_cells / (cF[:, None] * d[None, :] + nu_d)
+    assert np.allclose(al_d, closed, rtol=1e-7, atol=0)
+
+
+def test_adaptive_cells_use_remaining_budget():
+    rng = np.random.default_rng(33)
+    N = 6
+    pi_c = rng.uniform(0.001, 0.02, (N, 3))
+    cD = np.exp(rng.normal(0, 0.3, N))
+    cF = np.exp(rng.normal(0, 0.3, N))
+    gamma = np.full(N, 0.2)
+    A_rem = 0.4
+    al, _ = adaptive_cells(pi_c, cD, cF, gamma, A_rem)
+    assert abs(al.sum() - A_rem) <= 1e-9 * A_rem
+    # predictable: the allocation depends only on the inputs, and a larger remaining budget gives
+    # cell-wise larger alpha (monotone in the budget)
+    al2, _ = adaptive_cells(pi_c, cD, cF, gamma, 2 * A_rem)
+    assert np.all(al2 >= al - 1e-12)
 
 
 if __name__ == "__main__":

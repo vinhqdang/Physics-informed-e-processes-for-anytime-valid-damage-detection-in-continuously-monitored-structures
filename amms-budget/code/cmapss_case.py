@@ -41,7 +41,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import DATA, save_json, save_fig, setup_style  # noqa: E402
-from alloc import solve_allocation  # noqa: E402
+from alloc import (solve_allocation, uniform, spending_mix, risk_prop, cost_prop,  # noqa: E402
+                   optimal_shrunk)
 from eproc import (mu0, bet_grid, score, kappa_restart, eta_null,  # noqa: E402
                    restart_alarm_matrix_R, start_logW_rows, first_hits, delay_bound)
 
@@ -243,10 +244,24 @@ def evaluate_subset(name, engines, theo, cal):
     gam_eff, kap_eff = cal["gamma_eff"], cal["kappa_eff"]
     if not (np.isfinite(gam_eff) and gam_eff > 0):
         raise SystemExit(f"{name}: calibrated gamma_eff is not positive; no allocation possible")
-    a = cD / gam_eff
-    opt, _ = solve_allocation(a, cF, 1.0, np.full(len(eval_ids), 1e-8), np.full(len(eval_ids), 0.5))
-    uni = np.full(len(eval_ids), 1.0 / len(eval_ids))
-    policies = {"uniform": uni, "optimal": opt}
+    # Fault probability in the monitored window: every evaluation engine fails inside its window
+    # (the window ends at failure), so pi_i = 1 and the risk-based splits are uniform by construction.
+    n_e = len(eval_ids)
+    a = cD / gam_eff                                    # a_i = cD_i pi_i / gamma_eff with pi_i = 1
+    lo_b, hi_b = np.full(n_e, 1e-8), np.full(n_e, 0.5)
+    opt, _ = solve_allocation(a, cF, 1.0, lo_b, hi_b)
+    uni = uniform(n_e, 1.0)
+    pi_one = np.ones(n_e)
+    policies = {
+        "uniform": uni,
+        "spending_mix(0.8)": spending_mix(0.8, pi_one, 1.0),
+        "risk_prop": risk_prop(pi_one, 1.0),
+        "cost_prop": cost_prop(cD, pi_one, 1.0),
+        "optimal": opt,
+        "optimal_shrunk(0.5)": optimal_shrunk(a, cF, 1.0, 0.5, lo_b, hi_b),
+    }
+    for name, al in policies.items():
+        assert al.min() > 0 and al.max() <= 0.5 + 1e-12 and al.sum() <= 1.0 + 1e-7, name
 
     alarms = {pol: [] for pol in policies}
     for pol, alloc in policies.items():
@@ -339,7 +354,12 @@ def evaluate_subset(name, engines, theo, cal):
         "allocation": {"alpha_uniform": 1.0 / len(eval_ids),
                        "optimal_alpha_min": float(opt.min()), "optimal_alpha_max": float(opt.max()),
                        "optimal_alpha_sum": float(opt.sum()),
-                       "a_definition": "a_i = cD_i / gamma_eff"},
+                       "a_definition": "a_i = cD_i / gamma_eff (pi_i = 1 in the monitored window)",
+                       "policy_alpha_sum": {k: float(v.sum()) for k, v in policies.items()},
+                       "policy_alpha_min": {k: float(v.min()) for k, v in policies.items()},
+                       "policy_alpha_max": {k: float(v.max()) for k, v in policies.items()},
+                       "risk_pi_note": ("pi_i = 1 for all evaluation engines, so spending_mix(0.8) and "
+                                        "risk_prop coincide with uniform by construction")},
         "healthy_window_sensitivity": {str(hr): sens[hr] for hr in HEALTHY_RULS},
         "early_alarms_per_engine_uniform_primary": early_list,
         "early_alarm_notes": notes,
@@ -410,7 +430,7 @@ def main():
                        "life_min": int(life.min()), "life_max": int(life.max()),
                        "engines_life_le_180": int(np.sum(life <= 180))}
         res["theoretical_estimation"] = theo
-        for pol in ("uniform", "optimal"):
+        for pol in res["healthy_window_sensitivity"][str(HEALTHY_RULS[0])]:
             v = res["healthy_window_sensitivity"][str(HEALTHY_RULS[0])][pol]
             print(f"  {pol} H_r=150: early alarms {v['early_alarm_total']} "
                   f"(engines {v['engines_with_early_alarm']}), detected {v['detected_in_window']}/50, "

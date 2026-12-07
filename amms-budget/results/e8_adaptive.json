@@ -1,0 +1,277 @@
+{
+  "experiment": "E8 adaptive allocation with renewal after detection (DESIGN 8.2, 8.3)",
+  "A": 1.0,
+  "N": 60,
+  "years": 5,
+  "horizon_epochs": 1825,
+  "fleets": 500,
+  "batch": 100,
+  "policies": [
+    "uniform",
+    "spending_mix(0.8)",
+    "optimal",
+    "optimal_adaptive"
+  ],
+  "policy_definitions": {
+    "uniform": "A/N per asset, split equally over 5 years",
+    "spending_mix(0.8)": "per-asset spending mix with five-year pi, split equally over years",
+    "optimal": "Theorem 1 over asset x year cells, unconditional Weibull pi_iy, delta = 1",
+    "optimal_adaptive": "re-solve at each year start with unspent budget and conditional pi given survival in the current life (renewal age)"
+  },
+  "renewal": "detection repairs the asset: new Weibull life from the next epoch; monitor restarts; false alarms restart the monitor without renewal; undetected faults carry H - f",
+  "lives_per_asset": 6,
+  "summary": {
+    "uniform": {
+      "false_alarms_fleet": {
+        "mean": 0.354,
+        "sd": 0.5633104270955306,
+        "p2_5": 0.0,
+        "p97_5": 2.0
+      },
+      "P_any_false_alarm": 0.31,
+      "false_alarm_mean_over_A": 0.354,
+      "faults_per_fleet": {
+        "mean": 26.33,
+        "sd": 4.698643901065289,
+        "p2_5": 18.0,
+        "p97_5": 35.0
+      },
+      "detection_rate": 0.9622483858716293,
+      "undetected_faults_per_fleet": {
+        "mean": 0.994,
+        "sd": 0.9756370920946691,
+        "p2_5": 0.0,
+        "p97_5": 3.0
+      },
+      "mean_delay_days_detected": 34.69734764761604,
+      "total_cost_usd": {
+        "mean": 164623.1248988579,
+        "sd": 44683.86131577617,
+        "p2_5": 90958.1775964333,
+        "p97_5": 267887.3477911203
+      },
+      "money_usd": {
+        "mean": 157156.6666435741,
+        "sd": 43177.63289762175,
+        "p2_5": 87192.810116814,
+        "p97_5": 256588.3949168879
+      },
+      "co2_kg": {
+        "mean": 74664.58255283785,
+        "sd": 24453.987261104015,
+        "p2_5": 31034.328446143787,
+        "p97_5": 127343.84726831826
+      },
+      "planned_budget_sum_alpha": {
+        "mean": 1.0000000000000002,
+        "sd": 0.0,
+        "p2_5": 1.0000000000000002,
+        "p97_5": 1.0000000000000002
+      }
+    },
+    "spending_mix(0.8)": {
+      "false_alarms_fleet": {
+        "mean": 0.326,
+        "sd": 0.5552843247947177,
+        "p2_5": 0.0,
+        "p97_5": 2.0
+      },
+      "P_any_false_alarm": 0.282,
+      "false_alarm_mean_over_A": 0.326,
+      "faults_per_fleet": {
+        "mean": 26.346,
+        "sd": 4.699196622593653,
+        "p2_5": 18.0,
+        "p97_5": 35.0
+      },
+      "detection_rate": 0.9623472253852577,
+      "undetected_faults_per_fleet": {
+        "mean": 0.992,
+        "sd": 0.9704739250894674,
+        "p2_5": 0.0,
+        "p97_5": 3.0
+      },
+      "mean_delay_days_detected": 34.23302043070127,
+      "total_cost_usd": {
+        "mean": 164136.80629853395,
+        "sd": 45507.03478425369,
+        "p2_5": 91893.93638998058,
+        "p97_5": 270795.7977142542
+      },
+      "money_usd": {
+        "mean": 156841.37152986968,
+        "sd": 44087.59298307556,
+        "p2_5": 87349.1776137355,
+        "p97_5": 260880.2406649338
+      },
+      "co2_kg": {
+        "mean": 72954.34768664297,
+        "sd": 23828.47347819054,
+        "p2_5": 30393.037939664187,
+        "p97_5": 125198.44840319945
+      },
+      "planned_budget_sum_alpha": {
+        "mean": 1.0,
+        "sd": 1.2988838258162395e-16,
+        "p2_5": 0.9999999999999998,
+        "p97_5": 1.0000000000000002
+      }
+    },
+    "optimal": {
+      "false_alarms_fleet": {
+        "mean": 0.322,
+        "sd": 0.5430523102089213,
+        "p2_5": 0.0,
+        "p97_5": 2.0
+      },
+      "P_any_false_alarm": 0.286,
+      "false_alarm_mean_over_A": 0.322,
+      "faults_per_fleet": {
+        "mean": 26.33,
+        "sd": 4.701202251042856,
+        "p2_5": 18.0,
+        "p97_5": 35.0
+      },
+      "detection_rate": 0.9627041397645272,
+      "undetected_faults_per_fleet": {
+        "mean": 0.982,
+        "sd": 0.9754891892361663,
+        "p2_5": 0.0,
+        "p97_5": 3.0
+      },
+      "mean_delay_days_detected": 34.51783178160013,
+      "total_cost_usd": {
+        "mean": 158242.08500563353,
+        "sd": 41885.52760514932,
+        "p2_5": 88967.95058693438,
+        "p97_5": 250751.33877989746
+      },
+      "money_usd": {
+        "mean": 151286.65153106244,
+        "sd": 40478.9926484925,
+        "p2_5": 85317.96037689583,
+        "p97_5": 240824.79655326574
+      },
+      "co2_kg": {
+        "mean": 69554.33474571082,
+        "sd": 22744.41696841298,
+        "p2_5": 28970.560022943246,
+        "p97_5": 121122.91880665069
+      },
+      "planned_budget_sum_alpha": {
+        "mean": 0.9999999999996979,
+        "sd": 1.9152569022807198e-13,
+        "p2_5": 0.9999999999993328,
+        "p97_5": 0.9999999999999886
+      }
+    },
+    "optimal_adaptive": {
+      "false_alarms_fleet": {
+        "mean": 0.302,
+        "sd": 0.5209017924280059,
+        "p2_5": 0.0,
+        "p97_5": 2.0
+      },
+      "P_any_false_alarm": 0.272,
+      "false_alarm_mean_over_A": 0.302,
+      "faults_per_fleet": {
+        "mean": 26.336,
+        "sd": 4.699710475881917,
+        "p2_5": 18.0,
+        "p97_5": 35.0
+      },
+      "detection_rate": 0.9630164034021871,
+      "undetected_faults_per_fleet": {
+        "mean": 0.974,
+        "sd": 0.9691245558800061,
+        "p2_5": 0.0,
+        "p97_5": 3.0
+      },
+      "mean_delay_days_detected": 34.167258102673294,
+      "total_cost_usd": {
+        "mean": 157088.97669638277,
+        "sd": 41833.97746334631,
+        "p2_5": 88012.51852214133,
+        "p97_5": 250883.34406872824
+      },
+      "money_usd": {
+        "mean": 150205.02893024808,
+        "sd": 40444.17530441665,
+        "p2_5": 84638.68381167551,
+        "p97_5": 240954.6215069259
+      },
+      "co2_kg": {
+        "mean": 68839.4776613467,
+        "sd": 22598.863692525807,
+        "p2_5": 27663.202139066885,
+        "p97_5": 119973.70963474257
+      },
+      "planned_budget_sum_alpha": {
+        "mean": 0.999999999999911,
+        "sd": 5.428471013701286e-14,
+        "p2_5": 0.9999999999998136,
+        "p97_5": 0.9999999999999954
+      }
+    }
+  },
+  "paired_vs_uniform_and_static": {
+    "spending_mix(0.8)": {
+      "total_cost_minus_uniform_usd": {
+        "mean": -486.31860032394513,
+        "ci95_low": -875.5495057061536,
+        "ci95_high": -97.08769494173669,
+        "share_negative": 0.644
+      },
+      "false_alarms_minus_uniform": {
+        "mean": -0.028,
+        "ci95_low": -0.06430596393479271,
+        "ci95_high": 0.008305963934792705,
+        "share_negative": 0.092
+      }
+    },
+    "optimal": {
+      "total_cost_minus_uniform_usd": {
+        "mean": -6381.039893224377,
+        "ci95_low": -6982.552510739289,
+        "ci95_high": -5779.527275709465,
+        "share_negative": 0.862
+      },
+      "false_alarms_minus_uniform": {
+        "mean": -0.032,
+        "ci95_low": -0.07997599185831991,
+        "ci95_high": 0.015975991858319917,
+        "share_negative": 0.136
+      }
+    },
+    "optimal_adaptive": {
+      "total_cost_minus_uniform_usd": {
+        "mean": -7534.14820247515,
+        "ci95_low": -8158.927756840802,
+        "ci95_high": -6909.368648109498,
+        "share_negative": 0.906
+      },
+      "false_alarms_minus_uniform": {
+        "mean": -0.052,
+        "ci95_low": -0.09853584206171394,
+        "ci95_high": -0.005464157938286057,
+        "share_negative": 0.146
+      }
+    },
+    "adaptive_minus_static_optimal": {
+      "total_cost_usd": {
+        "mean": -1153.1083092507738,
+        "ci95_low": -1348.1229458993528,
+        "ci95_high": -958.0936726021949,
+        "share_negative": 0.826
+      },
+      "false_alarms": {
+        "mean": -0.02,
+        "ci95_low": -0.04347806548926543,
+        "ci95_high": 0.003478065489265429,
+        "share_negative": 0.042
+      }
+    }
+  },
+  "replans_per_fleet_run": 4,
+  "runtime_s": 100.9
+}

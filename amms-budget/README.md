@@ -1,7 +1,7 @@
 # amms-budget: allocating lifetime false-alarm budgets in anytime-valid condition monitoring
 
 Code, tests and outputs for the optimisation and fleet experiments in `DESIGN.md` (sections 2 to 5,
-with the revisions of section 7). Python 3 with numpy, scipy and matplotlib only. All random
+with the revisions of sections 7 and 8). Python 3 with numpy, scipy and matplotlib only. All random
 generators are seeded.
 
 ## Layout
@@ -9,20 +9,24 @@ generators are seeded.
 | Path | Contents |
 |---|---|
 | `code/eproc.py` | Betting e-process for bounded scores. Single-start and start-time (R-spaced components, weights 1/((k+1)(k+2))) monitors, first-crossing and restart alarm functions, `kappa` and `kappa_restart`, `eta_null`, `growth_rate`, `mu0`, `bet_grid`. |
-| `code/alloc.py` | Theorem 1 solver `solve_allocation`, `total_cost`, `objective`, `kl_gain` (Prop. 1), `restart_schedule` (Prop. 3), `harmonic`, `equal`. |
-| `code/fleet.py` | Synthetic fleet (4 classes x 15 assets), class parameters (including the section 7.3 emission parameters), class table (gamma, kappa, eta, KL), Shewhart and CUSUM detectors, horizon-calibrated CUSUM table, detection metrics. |
+| `code/alloc.py` | Theorem 1 solver `solve_allocation`, `total_cost`, `objective`, `kl_gain` (Prop. 1), `restart_schedule` (Prop. 3), `harmonic`, `equal`. Section 8: `uniform`, `spending_mix(zeta)`, `risk_prop`, `cost_prop` (capped at 0.5), `optimal`, `optimal_shrunk(tau)`, `fixed_sample_weights` (Lagrangian bisection, n0 = 90), `schedule_cells` (asset x year, Thm 1), `weibull_year_probs`, `adaptive_cells`. |
+| `code/fleet.py` | Synthetic fleet (4 classes x 15 assets), class parameters (including the section 7.3 emission parameters), class table (gamma, kappa, eta, KL), detection metrics. |
 | `code/exp_delay.py` | E1: delay of the start-time monitor versus the Lemma 2 bound; deficit effect (warm-up before the fault) for single-start and start-time monitors. |
-| `code/exp_fleet.py` | E2: eight detector and allocation policies on common fleets (1000 replications); bi-objective money/CO2 frontier; E3 robustness for the e-process and CUSUM Theorem 1 allocations. |
+| `code/exp_fleet.py` | E2: nine section 8.1 policies on common fleets (1000 replications, start-time e-process only); bi-objective money/CO2 frontier; E3 robustness of the plug-in policies (section 8.3). |
+| `code/exp_appendix_charts.py` | Appendix: Shewhart and CUSUM (1-year and horizon-calibrated), the single-start e-process ablation, and the CUSUM branch of E3 (revision v3 code and results, kept for context only). |
 | `code/exp_advisory.py` | E4: advisory tier (Proposition 2), first-crossing semantics on the start-time monitor. |
 | `code/exp_restart.py` | E5: budgets over re-commissioning cycles (Proposition 3). |
-| `code/cmapss_case.py` | E6: NASA C-MAPSS FD001 and FD003 case study (c = 6, start-time monitor). Sensor signs are chosen from estimation engines only; the delay model is calibrated on the evaluation window definition; `--download` fetches both training files. |
+| `code/cmapss_case.py` | E6: NASA C-MAPSS FD001 and FD003 case study (c = 6, start-time monitor), policies uniform, spending mix 0.8, risk/cost proportional, optimal, optimal shrunk 0.5. Sensor signs use estimation engines only; `--download` fetches both training files. |
+| `code/exp_heterogeneity.py` | E7: realised gain of optimal over uniform and spending mix versus S KL(p‖u), s in {0, 0.25, 0.5, 1, 1.5, 2}, 500 fleets each. |
+| `code/exp_adaptive.py` | E8: five-year fleets with renewal after detection; uniform, spending mix 0.8, static optimal (cells), adaptive optimal (re-solved at each year start); 500 fleets. |
+| `code/eproc.py` (section 8.2) | Also `CellMonitor` and `cell_alarm_first`: calendar-cell start-time monitor with predictable weights and restarts. |
 | `code/common.py` | Paths, JSON writer, figure style (vector PDF, 7 in wide, fonts at least 8 pt, Type 42 fonts). |
 | `code/run_all.py` | Runs the tests and every experiment in order; writes `results/run_all_log.json`. |
-| `tests/test_alloc.py` | Allocation tests: SLSQP comparison on 20 random instances, KKT conditions, Proposition 1 identity, slack budget; Proposition 3 closed form alpha_k = delta^k a/(delta^k cF + nu) and geometric behaviour when cF << nu; equal split at delta = 1. |
-| `tests/test_eproc.py` | E-process tests: closed-form `mu0`; first crossings against brute force; start-time closed form against the direct component sum; restart chain against a sequential simulation; two-sided null bands for the single-start and start-time monitors (rate within 3 pooled SEs of a brute-force reference, Ville bound, and a lower bound so a non-alarming monitor fails); `kappa_restart` terms individually (E[log 1/pi_{k*}] by direct enumeration and Monte Carlo, the eta R/2 deficit, deterministic-start branch). |
-| `tests/test_fleet.py` | Hand-made checks of `detection_metrics`: false alarm before fault, detection, censoring at H - f, restart after an alarm, money/CO2/total formulas. |
-| `results/*.json` | `e1_delay`, `e2_fleet`, `e3_robust`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `run_all_log`. |
-| `figures/*.pdf` | `fig_e1_delay`, `fig_e2_cost_fa`, `fig_e2_pareto`, `fig_e4_advisory`, `fig_e5_restart`, `fig_e6_cmapss`. |
+| `tests/test_alloc.py` | Allocation tests: SLSQP comparison, KKT conditions, Proposition 1 identity, slack budget, Proposition 3; section 8.1 identities (spending_mix(0)=uniform, spending_mix(1)=risk_prop, shrink(0)=optimal, shrink(1)=uniform, sums and bounds, capping), fixed-sample weights against multi-start SLSQP, cell schedule reduction to Theorem 1 and discounting closed form, Weibull year probabilities, adaptive budget. |
+| `tests/test_eproc.py` | E-process tests: closed-form `mu0`; first crossings and restarts against brute force; start-time closed form; two-sided null bands; `kappa_restart` terms; calendar-cell monitor against brute-force slots (first alarms and restart chain), null band with pre-charged mass, and the restarted false-alarm bound alpha/(1-alpha). |
+| `tests/test_fleet.py` | Hand-made checks of `detection_metrics`. |
+| `results/*.json` | `e1_delay`, `e2_fleet`, `e3_robust`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `e7_heterogeneity`, `e8_adaptive`, `appendix_charts`, `run_all_log`. |
+| `figures/*.pdf` | `fig_e1_delay`, `fig_e2_cost_fa`, `fig_e2_pareto`, `fig_e4_advisory`, `fig_e5_restart`, `fig_e6_cmapss`, `fig_e7_heterogeneity`, `fig_e8_adaptive`, `fig_appendix_charts`. |
 | `data/` | Downloaded C-MAPSS files (`train_FD001.txt`, `train_FD003.txt`). Git-ignored by the repository `.gitignore`; not redistributed. |
 
 ## Commands
@@ -34,10 +38,13 @@ python tests/test_alloc.py              # allocation tests (also runnable with p
 python tests/test_eproc.py              # e-process tests
 python code/cmapss_case.py --download   # fetch train_FD001.txt and train_FD003.txt into data/
 python code/exp_delay.py                # E1
-python code/exp_fleet.py                # E2 (comparators, frontier) and E3
+python code/exp_fleet.py                # E2 (section 8.1 comparators, frontier) and E3
+python code/exp_appendix_charts.py     # appendix: Shewhart, CUSUM, single-start ablation
 python code/exp_advisory.py             # E4
 python code/exp_restart.py              # E5
 python code/cmapss_case.py              # E6
+python code/exp_heterogeneity.py        # E7
+python code/exp_adaptive.py             # E8
 python code/run_all.py                  # everything above, in order
 ```
 
@@ -70,8 +77,8 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
   with `B` at the bet attaining gamma. The literal maximum over bets is available as
   `kappa(lams, mu)` without `lam_star`.
 - `crossing_times_levels` takes the bet grid as a fourth argument, because the mixture needs it.
-- E2 comparators: detector-agnostic allocation uses Theorem 1 with the e-process gamma for the
-  e-process family and with `KL = Delta^2/2` for the CUSUM family. The horizon CUSUM thresholds are
+- E2 headline (section 8.1): all nine policies use the start-time e-process; CUSUM and Shewhart are in the
+  appendix script. The CUSUM-family Theorem 1 allocation (KL = Delta^2/2) is in the appendix as well. The horizon CUSUM thresholds are
   Monte Carlo quantiles of the running maximum over 1825 epochs (600000 runs per class). Below the
   simulated grid (alpha < 1e-4) the table is extrapolated linearly in `log(1/alpha)`; the fraction of
   allocated alphas that actually falls below the grid is recorded in `e2_fleet.json`
@@ -85,8 +92,8 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
 - E4 uses first-crossing semantics (no restart) for both the advisory and the alarm, so the Ville
   bound applies per asset.
 - E3 is evaluated analytically (expected model cost under the true parameters) over 200 fleets,
-  20 perturbation draws each, for both families: the e-process (gamma, pi, cD misestimated) and the
-  CUSUM Theorem 1 allocation (Delta, pi, cD misestimated; KL = Delta^2/2).
+  20 perturbation draws each, for the section 8.1 plug-in policies (gamma, pi, cD misestimated; Delta too for
+  fixed-sample weights). The CUSUM family is in the appendix.
 - C-MAPSS: bets are built per engine as `geometric(0.05, 0.9 / mu_e)`, because the allowance makes
   `mu_e` exceed `mu0`; `lam * mu_e < 1` must hold.
 - C-MAPSS sensors and signs: a candidate sensor (of 12 trend candidates) is kept only if its trend sign
@@ -104,3 +111,30 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
 - Fleet heterogeneity uses two independent lognormal(0, 0.3) draws per asset: one multiplies the
   Weibull scale, the other multiplies the cost rates (money and energy).
 - Weibull shapes (2.2, 1.8, 2.5, 1.3) and the post-fault shifts are illustrative choices.
+
+## Section 8 (revision v4) choices and deviations
+
+- Budgets: all section 8.1 policies spend A, except the optimal family, which is an upper bound
+  (sum alpha <= A). When the budget is slack (large A), Theorem 1 spends less than A; this is reported
+  as `budget_spent_sum_alpha` in `e2_fleet.json`.
+- Proportional splits (`risk_prop`, `cost_prop`, `spending_mix`) are capped at 0.5 with redistribution
+  (`capped_proportional`). This binds only for large A with a dominant weight (found in E2, A = 4).
+- `fixed_sample_weights`: maximises the concave objective through the KKT condition
+  z_i = (log(nu/pi_i) + c_i^2/2)/c_i, c_i = sqrt(90) Delta_i, with nu found by bisection. It is checked
+  against multi-start SLSQP in the tests.
+- Calendar-cell monitor (8.2): slots start at 365y + 90k (k = 0..4); the slot weight is alpha_{iy} times
+  the normalised 1/((k+1)(k+2)) weight. Unstarted slots are not counted in S_t, which is conservative. A
+  restart at origin o uses the pending slots plus the slot whose block contains o, so the chain mass never
+  exceeds the remaining calendar budget.
+- Validity of the restart chain: each chain is a supermartingale with initial mass at most the asset's
+  lifetime budget, so E[alarms] <= alpha/(1 - alpha) for a healthy asset (tested).
+- `optimal_adaptive` re-solves at fleet level, so an individual asset's remaining mass can increase. The
+  per-asset Ville argument does not cover this; expected false alarms are checked by simulation (E8).
+- E6: every evaluation engine fails inside its window, so pi_i = 1 and spending_mix(0.8), risk_prop and
+  uniform coincide. The risk heuristics cannot be separated in this case study.
+- E7: heterogeneity is built through both risk and cost (log a_i approximately s times N(0,1)): cD_i =
+  cD_bar exp(s e^c_i), pi_i = 1 - (1 - pi_bar)^{exp(s e^p_i)}. A pure cost heterogeneity would make
+  spending_mix identical to uniform. Fault onsets are Bernoulli(pi_i) with uniform onset time (the
+  Weibull shape is not used in E7).
+- E8: cells use an equal split over years for uniform and spending mix; delta = 1 (undiscounted).
+  Renewal after detection restarts the monitor with the remaining calendar budget, not a fresh budget.

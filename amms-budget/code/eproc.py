@@ -332,3 +332,123 @@ def kappa_restart(lams, mu, lam_star, R, eta=0.0, fault_horizon=None, k_star=Non
         logs = np.log((np.arange(K) + 1.0) * (np.arange(K) + 2.0))
         e_logpi = float(np.sum(probs * logs))
     return float(np.log(lams.size) + B + e_logpi + d)
+
+
+# ---------------------------------------------------------------------------
+# Calendar-cell monitor (DESIGN.md section 8.2).
+#
+# Components ("slots") start at epochs g = 365 y + 90 k, k = 0..4, for each year y: a slot's weight
+# is c = alpha_{iy} * w_k with w_k = pi_k / sum_{k'<5} pi_{k'} and pi_k = 1/((k+1)(k+2)). Each slot
+# is the equal-weight bet mixture started at its epoch. The monitor statistic is
+#     S_t = sum_{slots started by t} c_j * mean_lambda prod_{s=g_j}^{t} (1 + lam (X_s - mu)),
+# and the alarm is S_t >= 1. Unstarted slots are not counted in S_t, which is conservative: with
+# the full (pre-charged) sum S'_t = S_t + sum_{unstarted} c_j, S' is a nonnegative supermartingale
+# with S'_0 = sum_j c_j = sum_y alpha_{iy}, so P(alarm ever) <= sum_y alpha_{iy} by Ville.
+#
+# Restart at an alarm (or a repair) at epoch t: the chain restarts at origin o = t + 1. Slots with
+# g >= o stay pending with their current weights; the slot whose block contains o is re-started at o
+# with its own weight (so the mass of the new chain is at most the mass of the unfinished schedule,
+# never more). Weights may be changed for pending slots at year starts (predictable re-allocation).
+# ---------------------------------------------------------------------------
+
+YEAR = 365
+BLOCK = 90
+N_BLOCK = 5
+_PI_BLOCK = 1.0 / ((np.arange(N_BLOCK) + 1.0) * (np.arange(N_BLOCK) + 2.0))
+W_BLOCK = _PI_BLOCK / _PI_BLOCK.sum()
+
+
+def cell_slot_starts(years):
+    """Start epoch of every slot (J = 5 * years) and its (year, block) index."""
+    j = np.arange(N_BLOCK * years)
+    g = YEAR * (j // N_BLOCK) + BLOCK * (j % N_BLOCK)
+    return g, j // N_BLOCK, j % N_BLOCK
+
+
+def cell_slot_of(origin):
+    """Slot whose block contains epoch origin (the slot started at the latest block start <= origin)."""
+    y = origin // YEAR
+    k = min((origin % YEAR) // BLOCK, N_BLOCK - 1)
+    return N_BLOCK * y + k
+
+
+def cell_slot_weights(alpha_year):
+    """(R, Y) yearly budgets -> (R, J) slot weights c_{y,k} = alpha_y * w_k."""
+    alpha_year = np.asarray(alpha_year, dtype=float)
+    R, Y = alpha_year.shape
+    return (alpha_year[:, :, None] * W_BLOCK[None, None, :]).reshape(R, Y * N_BLOCK)
+
+
+class CellMonitor:
+    """Vectorised sequential calendar-cell monitor over R rows (assets)."""
+
+    def __init__(self, R, mu, lams, years, alpha_year):
+        self.R = int(R)
+        self.mu = np.broadcast_to(np.asarray(mu, dtype=float), (self.R,)).astype(float)
+        self.lams = _check_bets(lams, float(self.mu.max()))
+        self.L = self.lams.size
+        self.years = int(years)
+        self.J = N_BLOCK * self.years
+        self.g, _, _ = cell_slot_starts(self.years)
+        self.c = cell_slot_weights(alpha_year)
+        self.W = np.ones((self.R, self.J, self.L))
+        self.act = np.zeros((self.R, self.J), dtype=bool)
+        self.pend = np.ones((self.R, self.J), dtype=bool)
+        self.origin = np.zeros(self.R, dtype=np.int64)
+        self._lam = self.lams[None, None, :]
+
+    def set_pending_weights(self, rows, year_start, alpha_year):
+        """Replace the weights of pending slots of the given years (predictable re-allocation).
+        rows: index array; alpha_year: (len(rows), Y) for all years (only years >= year_start used)."""
+        new = cell_slot_weights(alpha_year)
+        sl = np.flatnonzero(self.g >= year_start)
+        sub = np.ix_(rows, sl)
+        pend = self.pend[sub]
+        self.c[sub] = np.where(pend, new[:, sl], self.c[sub])
+
+    def slot_mass(self):
+        """Pending plus active mass per row (the pre-charge of the current chain)."""
+        return (self.c * (self.act | self.pend)).sum(axis=1)
+
+    def step(self, t, x):
+        """Process epoch t for all rows with scores x (R,). Returns the boolean alarm vector."""
+        js = np.flatnonzero(self.g == t)
+        for j in js:
+            self.act[:, j] = self.pend[:, j]
+            self.pend[:, j] = False
+        f = 1.0 + self._lam * (np.asarray(x, dtype=float)[:, None, None] - self.mu[:, None, None])
+        self.W = np.where(self.act[:, :, None], self.W * f, self.W)
+        S = np.einsum("rj,rjl->r", self.c * self.act, self.W) / self.L
+        return S >= 1.0
+
+    def restart(self, rows, t):
+        """Restart the chains of the given rows at origin t + 1 (after an alarm or a repair)."""
+        rows = np.asarray(rows, dtype=np.int64)
+        if rows.size == 0:
+            return
+        o = t + 1
+        self.act[rows] = False
+        self.W[rows] = 1.0
+        self.pend[rows] = (self.g >= o)[None, :]
+        jb = cell_slot_of(o)
+        if jb < self.J and self.g[jb] < o:
+            self.act[rows, jb] = True
+            self.pend[rows, jb] = False
+        self.origin[rows] = o
+
+
+def cell_alarm_first(X, mu, lams, alpha_year):
+    """First alarm epoch (0-based) of the calendar-cell monitor without restarts; -1 if none.
+
+    X: (R, T) scores, alpha_year: (R, Y) budgets (Y years cover T epochs)."""
+    X = np.asarray(X, dtype=float)
+    R, T = X.shape
+    years = -(-T // YEAR)
+    mon = CellMonitor(R, mu, lams, years, np.asarray(alpha_year, dtype=float))
+    first = np.full(R, -1, dtype=np.int64)
+    for t in range(T):
+        hit = mon.step(t, X[:, t]) & (first < 0)
+        first[hit] = t
+        if (first >= 0).all():
+            break
+    return first

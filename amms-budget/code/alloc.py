@@ -101,3 +101,183 @@ def harmonic(alpha_tot, K):
 def equal(alpha_tot, K):
     """Equal split alpha_tot / K per cycle."""
     return np.full(K, alpha_tot / K)
+
+
+# ---------------------------------------------------------------------------
+# Section 8.1 comparators: budget splits of the same fleet budget A (sum alpha_i = A).
+# All return arrays of length N with 0 < alpha_i <= 0.5.
+# ---------------------------------------------------------------------------
+
+N0_DEFAULT = 90          # nominal window (epochs) for the fixed-sample weights
+ALPHA_LO = 1e-8
+ALPHA_HI = 0.5
+
+
+def uniform(N, A):
+    """e-Bonferroni split alpha_i = A / N (Dandapanthula & Ramdas 2025)."""
+    if A <= 0:
+        raise ValueError("A must be positive")
+    return np.full(int(N), A / float(N))
+
+
+def capped_proportional(m, A, hi=ALPHA_HI):
+    """Split A proportionally to the weights m, with every share at most hi (water-filling).
+
+    Shares that would exceed hi are fixed at hi and the rest of the budget is re-split among the
+    uncapped units in proportion to m. Equal to A m / sum m whenever no share exceeds hi.
+    """
+    m = np.asarray(m, dtype=float)
+    N = m.size
+    if A <= 0 or np.any(m <= 0):
+        raise ValueError("A must be positive and the weights strictly positive")
+    if A > N * hi * (1 + 1e-12):
+        raise ValueError("budget A exceeds the box capacity N * hi")
+    capped = np.zeros(N, dtype=bool)
+    alpha = np.zeros(N)
+    while True:
+        free = ~capped
+        rem = A - hi * capped.sum()
+        alpha[free] = rem * m[free] / m[free].sum()
+        over = free & (alpha > hi)
+        if not over.any():
+            break
+        capped |= over
+    alpha[capped] = hi
+    return alpha
+
+
+def spending_mix(zeta, pi, A, hi=ALPHA_HI):
+    """Spertus-type allowance alpha_i = A[(1 - zeta)/N + zeta * pi_i / sum pi], zeta in [0, 1].
+
+    zeta = 0 is the uniform split; zeta = 1 is the risk-proportional split. Shares above hi are
+    capped and the excess re-split (capped_proportional); this changes nothing when no share exceeds hi.
+    """
+    if not 0.0 <= zeta <= 1.0:
+        raise ValueError("zeta must lie in [0, 1]")
+    pi = np.asarray(pi, dtype=float)
+    N = pi.size
+    m = (1.0 - zeta) / N + zeta * pi / pi.sum()
+    return capped_proportional(m, A, hi)
+
+
+def risk_prop(pi, A, hi=ALPHA_HI):
+    """alpha_i = A pi_i / sum pi (capped at hi)."""
+    return capped_proportional(np.asarray(pi, dtype=float), A, hi)
+
+
+def cost_prop(cD, pi, A, hi=ALPHA_HI):
+    """alpha_i = A cD_i pi_i / sum_j cD_j pi_j (capped at hi)."""
+    w = np.asarray(cD, dtype=float) * np.asarray(pi, dtype=float)
+    return capped_proportional(w, A, hi)
+
+
+def optimal(a, cF, A, lo=ALPHA_LO, hi=ALPHA_HI):
+    """Theorem 1 allocation (alpha only; see solve_allocation for the multiplier)."""
+    return solve_allocation(a, cF, A, lo, hi)[0]
+
+
+def optimal_shrunk(a, cF, A, tau, lo=ALPHA_LO, hi=ALPHA_HI):
+    """Shrinkage towards uniform: (1 - tau) alpha* + tau A / N, tau in [0, 1]."""
+    if not 0.0 <= tau <= 1.0:
+        raise ValueError("tau must lie in [0, 1]")
+    alpha = optimal(a, cF, A, lo, hi)
+    return (1.0 - tau) * alpha + tau * A / alpha.size
+
+
+def fixed_sample_weights(pi, Delta, A, n0=N0_DEFAULT, lo=ALPHA_LO, hi=ALPHA_HI, iters=200):
+    """Fixed-sample optimal weights transplanted to monitoring (section 8.1).
+
+    Maximises O(alpha) = sum_i pi_i Phi(c_i - z_i), c_i = sqrt(n0) Delta_i, z_i = z_{1-alpha_i}
+    subject to sum_i alpha_i = A and lo <= alpha_i <= hi. dO/dalpha_i = pi_i exp(-c_i^2/2 + c_i z_i)
+    is decreasing in alpha_i, so O is concave and the KKT point is the global maximum:
+    z_i = (log(nu / pi_i) + c_i^2 / 2) / c_i, alpha_i = Phi(-z_i) clipped to [lo, hi], with the
+    multiplier nu found by bisection on log(nu) so that the budget binds.
+    """
+    from scipy.stats import norm
+
+    pi = np.asarray(pi, dtype=float)
+    Delta = np.broadcast_to(np.asarray(Delta, dtype=float), pi.shape)
+    if np.any(pi <= 0) or np.any(Delta <= 0):
+        raise ValueError("pi and Delta must be strictly positive")
+    N = pi.size
+    if not (N * lo <= A <= N * hi):
+        raise ValueError("budget A outside the box-feasible range")
+    c = np.sqrt(float(n0)) * Delta
+    log_pi = np.log(pi)
+
+    def alpha_of(log_nu):
+        z = (log_nu - log_pi + 0.5 * c ** 2) / c
+        return np.clip(norm.sf(z), lo, hi)
+
+    lo_ln, hi_ln = -200.0, 200.0          # alpha_of(lo_ln) -> hi, alpha_of(hi_ln) -> lo
+    for _ in range(iters):
+        mid = 0.5 * (lo_ln + hi_ln)
+        if alpha_of(mid).sum() > A:
+            lo_ln = mid                    # alpha too large: raise nu
+        else:
+            hi_ln = mid
+        if hi_ln - lo_ln < 1e-13:
+            break
+    return alpha_of(0.5 * (lo_ln + hi_ln))
+
+
+def fixed_sample_objective(alpha, pi, Delta, n0=N0_DEFAULT):
+    """sum_i pi_i Phi(sqrt(n0) Delta_i - z_{1-alpha_i}) (the fixed-sample power objective)."""
+    from scipy.stats import norm
+
+    alpha = np.asarray(alpha, dtype=float)
+    c = np.sqrt(float(n0)) * np.asarray(Delta, dtype=float)
+    return float(np.sum(np.asarray(pi, dtype=float) * norm.cdf(c - norm.isf(alpha))))
+
+
+# ---------------------------------------------------------------------------
+# Section 8.2: joint asset x year schedule.
+# ---------------------------------------------------------------------------
+
+def weibull_year_probs(scale, shape, years, life_start=None, year_now=0):
+    """Fault-onset probabilities per calendar year for Weibull lifetimes.
+
+    scale, shape: arrays (N,) (scale in years). years: number of calendar years Y.
+    life_start: renewal time of each asset in years (default 0: a new asset at time 0).
+    year_now: the schedule is conditioned on survival to the start of this year (no onset before it).
+    Returns (N, Y); columns y < year_now are zero. Entry (i, y) =
+      P(onset in [y, y+1) | no onset before year_now) with ages measured from life_start.
+    """
+    scale = np.asarray(scale, dtype=float)
+    shape = np.asarray(shape, dtype=float)
+    r = np.zeros_like(scale) if life_start is None else np.asarray(life_start, dtype=float)
+
+    def surv(a):
+        return np.exp(-(np.maximum(a, 0.0) / scale) ** shape)
+
+    out = np.zeros((scale.size, years))
+    base = surv(year_now - r)
+    for y in range(year_now, years):
+        out[:, y] = (surv(y - r) - surv(y + 1 - r)) / base
+    return out
+
+
+def schedule_cells(pi_iy, cD, cF, gamma, A, delta=1.0, lo=1e-8, hi=0.5):
+    """Theorem 1 over asset x year cells (section 8.2).
+
+    Cell (i, y): a_iy = cD_i pi_iy delta^y / gamma_i, cost weight cF_i delta^y.
+    pi_iy: (N, Y) onset probabilities (cells with pi_iy = 0 receive the lower bound).
+    Returns alpha (N, Y), with sum over cells <= A, and the multiplier nu.
+    """
+    pi_iy = np.asarray(pi_iy, dtype=float)
+    N, Y = pi_iy.shape
+    d = float(delta) ** np.arange(Y)
+    cD = np.asarray(cD, dtype=float)
+    cF = np.asarray(cF, dtype=float)
+    gamma = np.asarray(gamma, dtype=float)
+    a = (cD[:, None] * pi_iy * d[None, :] / gamma[:, None]).ravel()
+    cFc = np.broadcast_to(cF[:, None] * d[None, :], (N, Y)).ravel()
+    alpha, nu = solve_allocation(np.maximum(a, 1e-300), cFc, A, lo, hi)
+    return alpha.reshape(N, Y), nu
+
+
+def adaptive_cells(pi_cond_iy, cD, cF, gamma, A_remaining, lo=1e-8, hi=0.5):
+    """Re-solve of section 8.2 at a year start: the future cells (pi_cond_iy, with columns for
+    the remaining years only) share the unspent budget A_remaining. Predictable by construction:
+    the inputs are conditional probabilities given the observed history before the year start."""
+    return schedule_cells(pi_cond_iy, cD, cF, gamma, A_remaining, lo=lo, hi=hi)

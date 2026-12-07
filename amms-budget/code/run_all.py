@@ -16,14 +16,17 @@ ROOT = os.path.dirname(HERE)
 DATA_FILES = [os.path.join(ROOT, "data", f"train_{n}.txt") for n in ("FD001", "FD003")]
 
 STEPS = [
-    ("tests: allocation (Theorem 1, Prop 1, Prop 3)", [sys.executable, "tests/test_alloc.py"]),
-    ("tests: e-process (incl. start-time monitor)", [sys.executable, "tests/test_eproc.py"]),
+    ("tests: allocation (Theorem 1, Prop 1, Prop 3, section 8.1 and 8.2 policies)", [sys.executable, "tests/test_alloc.py"]),
+    ("tests: e-process (incl. start-time and calendar-cell monitors)", [sys.executable, "tests/test_eproc.py"]),
     ("tests: fleet detection metrics", [sys.executable, "tests/test_fleet.py"]),
     ("E1 delay model and deficit effect", [sys.executable, "code/exp_delay.py"]),
-    ("E2/E3 fleet allocation, comparators, frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
+    ("E2/E3 fleet allocation with section 8.1 comparators, frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
+    ("Appendix: Shewhart and CUSUM charts, single-start ablation, CUSUM robustness", [sys.executable, "code/exp_appendix_charts.py"]),
     ("E4 advisory tier", [sys.executable, "code/exp_advisory.py"]),
     ("E5 re-commissioning schedule", [sys.executable, "code/exp_restart.py"]),
     ("E6 C-MAPSS FD001 and FD003 case study (download if needed)", None),
+    ("E7 heterogeneity (gain versus S KL)", [sys.executable, "code/exp_heterogeneity.py"]),
+    ("E8 adaptive allocation with renewals", [sys.executable, "code/exp_adaptive.py"]),
 ]
 
 

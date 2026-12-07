@@ -1,54 +1,72 @@
 {
   "steps": [
     {
-      "step": "tests: allocation (Theorem 1, Prop 1, Prop 3)",
+      "step": "tests: allocation (Theorem 1, Prop 1, Prop 3, section 8.1 and 8.2 policies)",
       "command": "python3 tests/test_alloc.py",
       "returncode": 0,
-      "runtime_s": 0.4
+      "runtime_s": 20.0
     },
     {
-      "step": "tests: e-process (incl. start-time monitor)",
+      "step": "tests: e-process (incl. start-time and calendar-cell monitors)",
       "command": "python3 tests/test_eproc.py",
       "returncode": 0,
-      "runtime_s": 4.9
+      "runtime_s": 8.7
     },
     {
       "step": "tests: fleet detection metrics",
       "command": "python3 tests/test_fleet.py",
       "returncode": 0,
-      "runtime_s": 0.6
+      "runtime_s": 0.8
     },
     {
       "step": "E1 delay model and deficit effect",
       "command": "python3 code/exp_delay.py",
       "returncode": 0,
-      "runtime_s": 151.1
+      "runtime_s": 180.7
     },
     {
-      "step": "E2/E3 fleet allocation, comparators, frontier and robustness",
+      "step": "E2/E3 fleet allocation with section 8.1 comparators, frontier and robustness",
       "command": "python3 code/exp_fleet.py",
       "returncode": 0,
-      "runtime_s": 175.7
+      "runtime_s": 135.7
+    },
+    {
+      "step": "Appendix: Shewhart and CUSUM charts, single-start ablation, CUSUM robustness",
+      "command": "python3 code/exp_appendix_charts.py",
+      "returncode": 0,
+      "runtime_s": 166.2
     },
     {
       "step": "E4 advisory tier",
       "command": "python3 code/exp_advisory.py",
       "returncode": 0,
-      "runtime_s": 35.7
+      "runtime_s": 47.3
     },
     {
       "step": "E5 re-commissioning schedule",
       "command": "python3 code/exp_restart.py",
       "returncode": 0,
-      "runtime_s": 68.3
+      "runtime_s": 103.8
     },
     {
       "step": "E6 C-MAPSS FD001 and FD003 case study (download if needed)",
       "command": "python3 code/cmapss_case.py",
       "returncode": 0,
-      "runtime_s": 2.9
+      "runtime_s": 4.4
+    },
+    {
+      "step": "E7 heterogeneity (gain versus S KL)",
+      "command": "python3 code/exp_heterogeneity.py",
+      "returncode": 0,
+      "runtime_s": 140.1
+    },
+    {
+      "step": "E8 adaptive allocation with renewals",
+      "command": "python3 code/exp_adaptive.py",
+      "returncode": 0,
+      "runtime_s": 102.1
     }
   ],
-  "total_runtime_s": 439.4,
+  "total_runtime_s": 909.9,
   "all_ok": true
 }

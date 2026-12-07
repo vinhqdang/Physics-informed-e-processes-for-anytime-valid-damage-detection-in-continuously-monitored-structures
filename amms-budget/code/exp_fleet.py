@@ -1,5 +1,9 @@
-"""E2: fleet allocation with the start-time e-process and detector-agnostic comparators (DESIGN 7.2),
-the single-start ablation, E3 robustness and the bi-objective money/CO2 frontier (DESIGN 7.3).
+"""E2: fleet allocation with the start-time e-process monitor and the section 8.1 comparators, the
+bi-objective money/CO2 frontier (DESIGN 7.3) and E3 robustness of the plug-in allocations (DESIGN 8.3).
+
+Headline (section 8.1): every policy is a split of the same fleet budget A over the same start-time
+e-process monitor (eproc.py), with common random numbers across policies. CUSUM and Shewhart charts
+are not part of this script: they live in exp_appendix_charts.py.
 
 Outputs: results/e2_fleet.json, results/e3_robust.json, figures/fig_e2_cost_fa.pdf,
 figures/fig_e2_pareto.pdf.
@@ -13,12 +17,12 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import save_json, save_fig, setup_style  # noqa: E402
-from alloc import solve_allocation  # noqa: E402
+from alloc import (solve_allocation, uniform, spending_mix, fixed_sample_weights,  # noqa: E402
+                   risk_prop, cost_prop, optimal, optimal_shrunk)
 from eproc import score  # noqa: E402
 import fleet as F  # noqa: E402
-from fleet import (make_fleet, fleet_Z, class_table, detection_metrics, shewhart_threshold,  # noqa: E402
-                   cusum_alarm_matrix, cusum_calibrate, cusum_horizon_table, cusum_h_for_alpha,
-                   model_cost, run_eprocess_alarms, N_ASSETS, H, CLS, DELTA, CLASS_NAMES, R_START)
+from fleet import (make_fleet, fleet_Z, class_table, detection_metrics,  # noqa: E402
+                   model_cost, run_eprocess_alarms, N_ASSETS, H, CLS, CLASS_NAMES, R_START)
 from eproc import start_logW_rows  # noqa: E402
 
 import matplotlib.pyplot as plt  # noqa: E402
@@ -28,100 +32,71 @@ CHUNK = 100
 SEED0 = 1000
 A_LIST = [0.25, 0.5, 1.0, 2.0, 4.0]
 RHO = F.RHO
+POLICIES = ["uniform", "spending_mix(0.5)", "spending_mix(0.8)", "fixed_sample_weights",
+            "risk_prop", "cost_prop", "optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)"]
 POLICY_LABEL = {
-    "shewhart_1y": "Shewhart, 1-yr calibrated",
-    "cusum_1y": "CUSUM, 1-yr calibrated",
-    "cusum_h_uniform": "CUSUM, horizon-calibrated, uniform",
-    "cusum_h_thm1": "CUSUM, horizon-calibrated, Thm 1",
-    "ep_start_uniform": "e-process (start-time), uniform",
-    "ep_start_optimal": "e-process (start-time), optimal",
-    "ep_single_uniform": "e-process single start, uniform (ablation)",
-    "ep_single_optimal": "e-process single start, optimal (ablation)",
+    "uniform": "uniform $A/N$",
+    "spending_mix(0.5)": "spending mix $\\zeta$=0.5",
+    "spending_mix(0.8)": "spending mix $\\zeta$=0.8",
+    "fixed_sample_weights": "fixed-sample weights",
+    "risk_prop": "risk-proportional",
+    "cost_prop": "cost-proportional",
+    "optimal": "optimal (Thm 1)",
+    "optimal_shrunk(0.25)": "optimal, shrunk 0.25",
+    "optimal_shrunk(0.5)": "optimal, shrunk 0.5",
 }
-POLICIES = list(POLICY_LABEL.keys())
 
 
-def alloc_sets(fl, A, ct):
-    """Per-asset budgets for the e-process (gamma) and CUSUM (KL) families."""
-    N = N_ASSETS
-    pi, cF, cD = fl["pi"], fl["cF"], fl["cD"]
+def policy_alphas(fl, A, ct):
+    """All section 8.1 policies for one fleet at budget A (dict name -> alpha, length N)."""
+    pi, cF, cD, Delta = fl["pi"], fl["cF"], fl["cD"], fl["delta"]
     gam = ct["gamma"][fl["cls"]]
-    kl = ct["kl"][fl["cls"]]
-    lo, hi = np.full(N, 1e-8), np.full(N, 0.5)
-    ep_opt, _ = solve_allocation(cD * pi / gam, cF, A, lo, hi)
-    cu_opt, _ = solve_allocation(cD * pi / kl, cF, A, lo, hi)
-    uni = np.full(N, A / N)
-    return {"uniform": uni, "ep_opt": ep_opt, "cu_opt": cu_opt}
+    a = cD * pi / gam                               # Theorem 1 evidence weights a_i = cD pi / gamma
+    out = {
+        "uniform": uniform(N_ASSETS, A),
+        "spending_mix(0.5)": spending_mix(0.5, pi, A),
+        "spending_mix(0.8)": spending_mix(0.8, pi, A),
+        "fixed_sample_weights": fixed_sample_weights(pi, Delta, A),
+        "risk_prop": risk_prop(pi, A),
+        "cost_prop": cost_prop(cD, pi, A),
+        "optimal": optimal(a, cF, A),
+        "optimal_shrunk(0.25)": optimal_shrunk(a, cF, A, 0.25),
+        "optimal_shrunk(0.5)": optimal_shrunk(a, cF, A, 0.5),
+    }
+    binding = {"uniform", "spending_mix(0.5)", "spending_mix(0.8)", "fixed_sample_weights",
+               "risk_prop", "cost_prop"}
+    for k, v in out.items():
+        assert v.min() > 0 and v.max() <= 0.5 + 1e-12, (k, v.min(), v.max())
+        assert v.sum() <= A * (1 + 1e-7), (k, v.sum(), A)
+        if k in binding:
+            assert abs(v.sum() - A) <= 1e-7 * A, (k, v.sum(), A)
+    return out
 
 
-def model_J_ep(fl, alpha, ct, key="kappa"):
+def model_J(fl, alpha, ct, key="kappa"):
+    """Model cost bound of the e-process family (expected cost upper bound, DESIGN section 3)."""
     gam = ct["gamma"][fl["cls"]]
     kap = ct[key][fl["cls"]]
     return float(np.sum(model_cost(alpha, fl["cF"], fl["cD"], fl["pi"], gam, kap)))
 
 
-def model_J_cu(fl, alpha, ct):
-    kl = ct["kl"][fl["cls"]]
-    kap = ct["kappa_cusum"][fl["cls"]]
-    return float(np.sum(model_cost(alpha, fl["cF"], fl["cD"], fl["pi"], kl, kap)))
-
-
-def h_rows(tables, alpha_rows, cls_rows):
-    h = np.empty(alpha_rows.shape[0])
-    for c in range(F.N_CLASSES):
-        m = cls_rows == c
-        if m.any():
-            h[m] = cusum_h_for_alpha(tables[c], alpha_rows[m])
-    return h
-
-
-EXTRAP = {"total": 0, "below_grid_cu_thm1": 0, "below_grid_cu_uniform": 0}
-ALPHA_GRID_MIN = 1e-4
-
-
-def run_chunk(r0, r1, ct, cus1y_h, cus_tabs):
+def run_chunk(r0, r1, ct):
     fleets = [make_fleet(SEED0 + r, rho=RHO) for r in range(r0, r1)]
     R = len(fleets)
-    Z = np.stack([fleet_Z(fl) for fl in fleets])                  # (R, N, H)
-    Zf = Z.reshape(R * N_ASSETS, H)
-    Xf = score(Zf)
+    Z = np.stack([fleet_Z(fl) for fl in fleets])                  # (R, N, H), common random numbers
+    Xf = score(Z.reshape(R * N_ASSETS, H))
     cat = lambda key: np.concatenate([fl[key] for fl in fleets])
     f_f = cat("f")
-    cls_f = np.tile(CLS, R)
     cDm, en, cFm, co2 = cat("cD_money"), cat("energy"), cat("cF_money"), cat("co2F")
     lw_start = start_logW_rows(Xf, ct["mu0"], ct["lams"], R_START)
-    lw_single = start_logW_rows(Xf, ct["mu0"], ct["lams"], None)
     out = {}
     for A in A_LIST:
-        sets = [alloc_sets(fl, A, ct) for fl in fleets]
-        cu_uni = np.full(R * N_ASSETS, A / N_ASSETS)
-        alpha_rows = {
-            "ep_uniform": np.full(R * N_ASSETS, A / N_ASSETS),
-            "ep_optimal": np.stack([s["ep_opt"] for s in sets]).reshape(-1),
-            "cu_thm1": np.stack([s["cu_opt"] for s in sets]).reshape(-1),
-        }
-        dets = {}
-        dets["ep_start_uniform"] = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows["ep_uniform"],
-                                                       ct["lams"], R=R_START, logW0=lw_start, stop_at=f_f)
-        dets["ep_start_optimal"] = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows["ep_optimal"],
-                                                       ct["lams"], R=R_START, logW0=lw_start, stop_at=f_f)
-        dets["ep_single_uniform"] = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows["ep_uniform"],
-                                                        ct["lams"], R=None, logW0=lw_single, stop_at=f_f)
-        dets["ep_single_optimal"] = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows["ep_optimal"],
-                                                        ct["lams"], R=None, logW0=lw_single, stop_at=f_f)
-        k_row = DELTA[cls_f] / 2.0
-        for key_a in ("cu_thm1", "ep_uniform"):
-            EXTRAP["total"] += int(alpha_rows[key_a].size)
-        EXTRAP["below_grid_cu_thm1"] += int(np.sum(alpha_rows["cu_thm1"] < ALPHA_GRID_MIN))
-        EXTRAP["below_grid_cu_uniform"] += int(np.sum(cu_uni < ALPHA_GRID_MIN))
-        dets["shewhart_1y"] = Zf > shewhart_threshold(A)
-        dets["cusum_1y"] = cusum_alarm_matrix(Zf, k_row, cus1y_h[A][cls_f])
-        dets["cusum_h_uniform"] = cusum_alarm_matrix(
-            Zf, k_row, h_rows(cus_tabs, cu_uni, cls_f))
-        dets["cusum_h_thm1"] = cusum_alarm_matrix(
-            Zf, k_row, h_rows(cus_tabs, alpha_rows["cu_thm1"], cls_f))
+        pol_alpha = [policy_alphas(fl, A, ct) for fl in fleets]
         for pol in POLICIES:
-            m = detection_metrics(dets[pol], f_f, cDm, en, cFm, co2, RHO)
+            alpha_rows = np.stack([p[pol] for p in pol_alpha]).reshape(-1)
+            dets = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows, ct["lams"], R=R_START,
+                                       logW0=lw_start, stop_at=f_f)
+            m = detection_metrics(dets, f_f, cDm, en, cFm, co2, RHO)
             agg = {}
             for key in ["FA", "money", "co2", "total", "delay", "det", "undet", "faulted"]:
                 agg[key] = m[key].reshape(R, N_ASSETS).sum(axis=1).astype(float)
@@ -132,23 +107,11 @@ def run_chunk(r0, r1, ct, cus1y_h, cus_tabs):
                 agg[f"det_c{c}"] = (m["det"].reshape(R, N_ASSETS) * cm).sum(axis=1).astype(float)
             agg["FA_assets"] = (m["FA"] > 0).reshape(R, N_ASSETS).sum(axis=1).astype(float)
             agg["FA_nofault"] = (m["FA"] * ~m["faulted"]).reshape(R, N_ASSETS).sum(axis=1).astype(float)
-            # model bound per replication for the family of the policy
-            if pol.startswith("ep_start"):
-                key_a = "ep_uniform" if pol.endswith("uniform") else "ep_optimal"
-                J = [model_J_ep(fl, s["uniform"] if key_a == "ep_uniform" else s["ep_opt"], ct)
-                     for fl, s in zip(fleets, sets)]
-            elif pol.startswith("ep_single"):
-                key_a = "ep_uniform" if pol.endswith("uniform") else "ep_optimal"
-                J = [model_J_ep(fl, s["uniform"] if key_a == "ep_uniform" else s["ep_opt"], ct,
-                                key="kappa_single") for fl, s in zip(fleets, sets)]
-            elif pol.startswith("cusum_h"):
-                key_a = "uniform" if pol.endswith("uniform") else "cu_opt"
-                J = [model_J_cu(fl, s[key_a], ct) for fl, s in zip(fleets, sets)]
-            else:
-                J = [np.nan] * R
-            agg["J_model"] = np.asarray(J, dtype=float)
+            agg["J_model"] = np.array([model_J(fl, p[pol], ct) for fl, p in zip(fleets, pol_alpha)])
+            agg["alpha_max"] = np.array([p[pol].max() for p in pol_alpha])
+            agg["alpha_sum"] = np.array([p[pol].sum() for p in pol_alpha])
             out.setdefault((A, pol), []).append(agg)
-        print(f"  A={A} done", flush=True)
+        print(f"  A={A} done ({len(POLICIES)} policies)", flush=True)
     return out
 
 
@@ -163,6 +126,16 @@ def ci(x):
         return None
     return {"mean": float(np.nanmean(x)), "sd": float(np.nanstd(x, ddof=1)),
             "p2_5": float(np.nanpercentile(x, 2.5)), "p97_5": float(np.nanpercentile(x, 97.5))}
+
+
+def paired_ci(d):
+    """Mean of paired differences with a normal 95% interval (n = number of fleets)."""
+    d = np.asarray(d, dtype=float)
+    n = d.size
+    sd = float(np.std(d, ddof=1))
+    half = 1.96 * sd / np.sqrt(n)
+    return {"mean": float(d.mean()), "sd": sd, "ci95_low": float(d.mean() - half),
+            "ci95_high": float(d.mean() + half), "share_negative": float(np.mean(d < 0))}
 
 
 def summarise(agg):
@@ -183,100 +156,88 @@ def summarise(agg):
         "co2_kg": ci(agg["co2"]),
         "total_cost": ci(agg["total"]),
         "model_J_bound": ci(agg["J_model"]),
+        "max_alpha_per_asset": ci(agg["alpha_max"]),
+        "budget_spent_sum_alpha": ci(agg["alpha_sum"]),
         "prob_any_false_alarm_in_fleet": float(np.mean(fa > 0)),
     }
 
 
 def run_e2(ct):
     t0 = time.time()
-    cus1y = {}
-    cus1y_check = {}
-    for A in A_LIST:
-        hs, checks = [], []
-        for c in range(F.N_CLASSES):
-            h, achieved = cusum_calibrate(DELTA[c] / 2.0, A / N_ASSETS, seed=500 + 100 * c + int(1000 * A))
-            hs.append(h)
-            checks.append({"class": CLASS_NAMES[c], "h": h, "achieved_rate_check": achieved})
-        cus1y[A] = np.array(hs)
-        cus1y_check[str(A)] = checks
-    print("1-yr CUSUM thresholds calibrated", flush=True)
-    tabs = []
-    for c in range(F.N_CLASSES):
-        tabs.append(cusum_horizon_table(DELTA[c] / 2.0, n=600000, seed=700 + c))
-    print("horizon CUSUM tables calibrated", flush=True)
-
     parts = {}
     for r0 in range(0, REPS, CHUNK):
-        chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct, cus1y, tabs)
+        chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct)
         for key, lst in chunk.items():
             parts.setdefault(key, []).extend(lst)
         print(f"  chunk {min(r0 + CHUNK, REPS)}/{REPS} ({time.time() - t0:.1f}s)", flush=True)
     agg = {key: _cat(lst) for key, lst in parts.items()}
-
     res = {}
-    res["_extrapolation_fraction"] = {
-        "horizon_cusum_table_grid_min_alpha": ALPHA_GRID_MIN,
-        "fraction_thm1_cusum_alphas_below_grid": EXTRAP["below_grid_cu_thm1"] / max(EXTRAP["total"] / 2, 1),
-        "fraction_uniform_cusum_alphas_below_grid": EXTRAP["below_grid_cu_uniform"] / max(EXTRAP["total"] / 2, 1),
-        "note": "fractions over all allocated (replication, asset, budget) combinations",
-    }
     for A in A_LIST:
         pols = {pol: summarise(agg[(A, pol)]) for pol in POLICIES}
-        gains = {}
-        for fam, (u_key, o_key) in {"ep_start": ("ep_start_uniform", "ep_start_optimal"),
-                                    "ep_single": ("ep_single_uniform", "ep_single_optimal"),
-                                    "cusum_h": ("cusum_h_uniform", "cusum_h_thm1")}.items():
-            u, o = agg[(A, u_key)], agg[(A, o_key)]
-            gains[fam] = {
-                "uniform_policy": u_key, "optimal_policy": o_key,
-                "predicted_model_J": ci(u["J_model"] - o["J_model"]),
-                "realised_total_cost": ci(u["total"] - o["total"]),
-                "predicted_over_realised_mean": float(np.mean(u["J_model"] - o["J_model"])
-                                                      / np.mean(u["total"] - o["total"])),
+        u = agg[(A, "uniform")]
+        paired = {}
+        for pol in POLICIES:
+            if pol == "uniform":
+                continue
+            o = agg[(A, pol)]
+            paired[pol] = {
+                "total_cost_minus_uniform_usd": paired_ci(o["total"] - u["total"]),
+                "model_J_minus_uniform_usd": paired_ci(o["J_model"] - u["J_model"]),
+                "false_alarms_minus_uniform": paired_ci(o["FA"] - u["FA"]),
+                "relative_total_cost_change_pct": float(100.0 * np.mean(o["total"] - u["total"])
+                                                        / np.mean(u["total"])),
             }
-        res[str(A)] = {"budget_A": A, "policies": pols, "gains": gains,
+        # predicted gain of optimal over uniform (Proposition 1 holds only for common cF, binding
+        # budget and no box bound; the model J gain is the general quantity)
+        res[str(A)] = {"budget_A": A, "policies": pols, "paired_vs_uniform": paired,
                        "fa_over_budget": {pol: float(pols[pol]["false_alarms_fleet"]["mean"] / A)
                                           for pol in POLICIES}}
-        print(f"  A={A}: total cost ep-start uniform {pols['ep_start_uniform']['total_cost']['mean']:.0f}, "
-              f"optimal {pols['ep_start_optimal']['total_cost']['mean']:.0f}; "
-              f"CUSUM-h uniform {pols['cusum_h_uniform']['total_cost']['mean']:.0f}, "
-              f"Thm1 {pols['cusum_h_thm1']['total_cost']['mean']:.0f}", flush=True)
-    return res, cus1y_check, tabs
+        print(f"  A={A}: mean total cost "
+              + ", ".join(f"{p} {pols[p]['total_cost']['mean']:.0f}" for p in POLICIES), flush=True)
+    return res
 
 
 def plot_e2(res):
     setup_style()
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.9))
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.8))
     xs = np.array(A_LIST)
-    styles = {"ep_start_uniform": ("o", "-", "C0"), "ep_start_optimal": ("D", "-", "C0"),
-              "ep_single_optimal": ("d", ":", "C7"), "cusum_h_uniform": ("s", "--", "C1"),
-              "cusum_h_thm1": ("^", "--", "C2"), "cusum_1y": ("x", "-.", "C3"),
-              "shewhart_1y": ("v", ":", "C4")}
-    lines = {}
-    for ax, metric in ((axes[0], "total_cost"), (axes[1], "false_alarms_fleet")):
-        for pol, (mk, ls, col) in styles.items():
-            if metric == "total_cost":
-                m = np.array([res[str(A)]["policies"][pol]["total_cost"]["mean"] for A in A_LIST])
-            else:
-                m = np.array([res[str(A)]["policies"][pol]["false_alarms_fleet"]["mean"] for A in A_LIST])
-            ln, = ax.plot(xs, m, marker=mk, ls=ls, color=col, ms=4, label=POLICY_LABEL[pol])
-            lines[pol] = ln
-    budget_line, = axes[1].plot(xs, xs, color="k", lw=0.8, ls="-.", label="budget $A$")
-    for ax in axes:
-        ax.set_xscale("log", base=2)
-        ax.set_xticks(xs)
-        ax.set_xticklabels([str(x) for x in A_LIST])
-        ax.set_xlabel("fleet budget $A$ (expected false inspections)")
-    axes[0].set_yscale("log")
-    axes[0].set_ylabel("mean 5-year total cost (USD)")
-    axes[0].set_title("(a) total cost")
-    axes[1].set_yscale("log")
-    axes[1].set_ylabel("mean realised false alarms per fleet")
-    axes[1].set_title("(b) false alarms versus budget")
-    handles = [lines[p] for p in styles] + [budget_line]
-    labels = [POLICY_LABEL[p] for p in styles] + ["budget $A$"]
-    fig.legend(handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8)
-    fig.subplots_adjust(left=0.08, right=0.98, top=0.95, bottom=0.36, wspace=0.28)
+    styles = {
+        "uniform": ("o", "-", "k"),
+        "spending_mix(0.8)": ("s", "--", "C1"),
+        "fixed_sample_weights": ("v", ":", "C4"),
+        "risk_prop": ("^", "-.", "C5"),
+        "cost_prop": ("<", "-.", "C6"),
+        "optimal": ("D", "-", "C0"),
+        "optimal_shrunk(0.5)": ("P", "--", "C2"),
+    }
+    ax = axes[0]
+    for pol, (mk, ls, col) in styles.items():
+        rel = np.array([100.0 * (res[str(A)]["policies"][pol]["total_cost"]["mean"]
+                                 / res[str(A)]["policies"]["uniform"]["total_cost"]["mean"] - 1.0)
+                        for A in A_LIST])
+        ax.plot(xs, rel, marker=mk, ls=ls, color=col, ms=3.5, label=POLICY_LABEL[pol])
+    ax.axhline(0, color="0.5", lw=0.6)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(xs)
+    ax.set_xticklabels([str(x) for x in A_LIST])
+    ax.set_xlabel("fleet budget $A$")
+    ax.set_ylabel("mean total cost vs uniform (%)")
+    ax.set_title("(a) cost relative to uniform")
+    ax = axes[1]
+    for pol, (mk, ls, col) in styles.items():
+        m = np.array([res[str(A)]["policies"][pol]["false_alarms_fleet"]["mean"] for A in A_LIST])
+        ax.plot(xs, m, marker=mk, ls=ls, color=col, ms=3.5)
+    ax.plot(xs, xs, color="k", lw=0.8, ls="-.")
+    ax.set_xscale("log", base=2)
+    ax.set_yscale("log")
+    ax.set_xticks(xs)
+    ax.set_xticklabels([str(x) for x in A_LIST])
+    ax.set_xlabel("fleet budget $A$")
+    ax.set_ylabel("mean false alarms per fleet")
+    ax.set_title("(b) false alarms (dash-dot: $A$)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=8)
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.93, bottom=0.30, wspace=0.3)
     save_fig(fig, "fig_e2_cost_fa.pdf", layout=False)
 
 
@@ -350,65 +311,70 @@ def plot_frontier(fr):
     save_fig(fig, "fig_e2_pareto.pdf")
 
 
-def run_e3(ct, n_fleets=200, n_draws=20, sigmas=(0.25, 0.5, 1.0)):
-    """Robustness of the plug-in Theorem 1 allocation for both families.
+E3_POLICIES = ["optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)", "spending_mix(0.8)",
+               "fixed_sample_weights"]
 
-    e-process family: gamma, pi and cD misestimated (lognormal). CUSUM family: Delta (so KL =
-    Delta^2/2), pi and cD misestimated. Evaluated under the true parameters with the model bounds.
+
+def run_e3(ct, n_fleets=200, n_draws=20, sigmas=(0.25, 0.5, 1.0), A=1.0):
+    """Robustness of the plug-in section 8.1 policies (DESIGN 8.3, E3 extended).
+
+    Inputs gamma, pi, cD (and Delta for the fixed-sample weights) are misestimated by lognormal
+    factors exp(sigma eps). Each plug-in policy is evaluated under the TRUE parameters with the
+    model bound. Regret is relative to the true optimum (Theorem 1 with true inputs); the share of
+    draws worse than uniform compares with the uniform split under the true inputs.
     """
     gam_c, kap_c = ct["gamma"], ct["kappa"]
-    out = {"e_process": {}, "cusum_theorem1": {}}
-    lo, hi = np.full(N_ASSETS, 1e-8), np.full(N_ASSETS, 0.5)
+    out = {}
     for si, sig in enumerate(sigmas):
-        reg_ep, gain_ep, worse_ep = [], [], []
-        reg_cu, gain_cu, worse_cu = [], [], []
+        acc = {p: {"regret": [], "gain": [], "worse": []} for p in E3_POLICIES}
         for r in range(n_fleets):
             fl = make_fleet(SEED0 + r, rho=RHO)
-            cF, cD, pi = fl["cF"], fl["cD"], fl["pi"]
+            cF, cD, pi, Delta = fl["cF"], fl["cD"], fl["pi"], fl["delta"]
             gam = gam_c[fl["cls"]]
             kap = kap_c[fl["cls"]]
-            kl = ct["kl"][fl["cls"]]
-            kap_cu = ct["kappa_cusum"][fl["cls"]]
-            delta = fl["delta"]
-            uni = np.full(N_ASSETS, 1.0 / N_ASSETS)
-            opt_ep, _ = solve_allocation(cD * pi / gam, cF, 1.0, lo, hi)
-            opt_cu, _ = solve_allocation(cD * pi / kl, cF, 1.0, lo, hi)
-            J_ep_opt = float(np.sum(model_cost(opt_ep, cF, cD, pi, gam, kap)))
-            J_ep_uni = float(np.sum(model_cost(uni, cF, cD, pi, gam, kap)))
-            J_cu_opt = float(np.sum(model_cost(opt_cu, cF, cD, pi, kl, kap_cu)))
-            J_cu_uni = float(np.sum(model_cost(uni, cF, cD, pi, kl, kap_cu)))
+            N = N_ASSETS
+            lo, hi = np.full(N, 1e-8), np.full(N, 0.5)
+            J_true = lambda al: float(np.sum(model_cost(al, cF, cD, pi, gam, kap)))
+            uni = uniform(N, A)
+            J_uni = J_true(uni)
+            opt_true = optimal(cD * pi / gam, cF, A, lo, hi)
+            J_opt = J_true(opt_true)
             rng = np.random.default_rng(9000 + 1000 * si + r)
             for _ in range(n_draws):
-                eg = np.exp(sig * rng.standard_normal(N_ASSETS))
-                ep_ = np.exp(sig * rng.standard_normal(N_ASSETS))
-                ec = np.exp(sig * rng.standard_normal(N_ASSETS))
-                ed = np.exp(sig * rng.standard_normal(N_ASSETS))
-                p_hat = np.minimum(pi * ep_, 1.0 - 1e-9)
-                c_hat = cD * ec
-                # e-process family
-                al, _ = solve_allocation(c_hat * p_hat / (gam * eg), cF, 1.0, lo, hi)
-                J_hat = float(np.sum(model_cost(al, cF, cD, pi, gam, kap)))
-                reg_ep.append((J_hat - J_ep_opt) / J_ep_opt)
-                gain_ep.append(J_ep_uni - J_hat)
-                worse_ep.append(J_hat > J_ep_uni)
-                # CUSUM Theorem-1 family: Delta misestimated, KL = Delta^2 / 2
-                kl_hat = (delta * ed) ** 2 / 2.0
-                al, _ = solve_allocation(c_hat * p_hat / kl_hat, cF, 1.0, lo, hi)
-                J_hat = float(np.sum(model_cost(al, cF, cD, pi, kl, kap_cu)))
-                reg_cu.append((J_hat - J_cu_opt) / J_cu_opt)
-                gain_cu.append(J_cu_uni - J_hat)
-                worse_cu.append(J_hat > J_cu_uni)
-        for key, reg, gain, worse in (("e_process", reg_ep, gain_ep, worse_ep),
-                                      ("cusum_theorem1", reg_cu, gain_cu, worse_cu)):
-            reg = np.array(reg)
-            gain = np.array(gain)
-            out[key][str(sig)] = {
-                "sigma": sig, "n_fleets": n_fleets, "n_draws_per_fleet": n_draws,
+                eg = np.exp(sig * rng.standard_normal(N))
+                ep = np.exp(sig * rng.standard_normal(N))
+                ec = np.exp(sig * rng.standard_normal(N))
+                ed = np.exp(sig * rng.standard_normal(N))
+                pi_h = np.minimum(pi * ep, 1.0 - 1e-9)
+                cD_h = cD * ec
+                gam_h = gam * eg
+                Delta_h = Delta * ed
+                a_h = cD_h * pi_h / gam_h
+                plug = {
+                    "optimal": optimal(a_h, cF, A, lo, hi),
+                    "optimal_shrunk(0.25)": optimal_shrunk(a_h, cF, A, 0.25, lo, hi),
+                    "optimal_shrunk(0.5)": optimal_shrunk(a_h, cF, A, 0.5, lo, hi),
+                    "spending_mix(0.8)": spending_mix(0.8, pi_h, A),
+                    "fixed_sample_weights": fixed_sample_weights(pi_h, Delta_h, A),
+                }
+                for p in E3_POLICIES:
+                    al = plug[p]
+                    J_hat = J_true(al)
+                    acc[p]["regret"].append((J_hat - J_opt) / J_opt)
+                    acc[p]["gain"].append(J_uni - J_hat)
+                    acc[p]["worse"].append(J_hat > J_uni)
+        out[str(sig)] = {"sigma": sig, "A": A, "n_fleets": n_fleets, "n_draws_per_fleet": n_draws,
+                         "policies": {}}
+        for p in E3_POLICIES:
+            reg = np.array(acc[p]["regret"])
+            gain = np.array(acc[p]["gain"])
+            worse = np.array(acc[p]["worse"])
+            out[str(sig)]["policies"][p] = {
                 "regret_vs_true_optimal_relative": ci(reg),
                 "gain_vs_uniform_usd": ci(gain),
-                "share_worse_than_uniform": float(np.mean(worse)),
+                "share_draws_worse_than_uniform": float(np.mean(worse)),
             }
-            print(f"  {key} sigma={sig}: regret {100 * reg.mean():.2f}%, gain vs uniform "
+            print(f"  sigma={sig} {p}: regret {100 * reg.mean():.2f}%, gain vs uniform "
                   f"{gain.mean():.0f} USD, worse than uniform {100 * np.mean(worse):.1f}%", flush=True)
     return out
 
@@ -417,50 +383,48 @@ def main():
     t0 = time.time()
     ct = class_table()
     print("gamma", np.round(ct["gamma"], 4), "kappa(restart)", np.round(ct["kappa"], 2), flush=True)
-    e2, cus1y_check, tabs = run_e2(ct)
-    extrap_frac = e2.pop("_extrapolation_fraction")
+    e2 = run_e2(ct)
+    fr = run_frontier(ct)
+    plot_e2(e2)
+    plot_frontier(fr)
+    print("E2 figures written", flush=True)
     e2_out = {
-        "experiment": "E2 fleet allocation (start-time e-process; detector-agnostic comparators)",
+        "experiment": "E2 fleet allocation: section 8.1 comparators on the start-time e-process",
         "reps": REPS, "n_assets": N_ASSETS, "classes": CLASS_NAMES, "horizon_epochs": H,
         "epochs_per_year": F.EPY, "rho_usd_per_kg": RHO, "grid_kg_per_kwh": F.GRID,
         "start_time": {"R_epochs": R_START, "weights": "pi_k = 1/((k+1)(k+2))"},
+        "policies": POLICIES,
+        "policy_definitions": {
+            "uniform": "A/N", "spending_mix(zeta)": "A[(1-zeta)/N + zeta pi_i/sum pi]",
+            "fixed_sample_weights": "max sum pi_i Phi(sqrt(90) Delta_i - z_{1-alpha_i}), sum alpha = A",
+            "risk_prop": "A pi_i / sum pi", "cost_prop": "A cD_i pi_i / sum cD pi",
+            "optimal": "Theorem 1 with a_i = cD_i pi_i / gamma_i", "optimal_shrunk(tau)": "(1-tau) optimal + tau A/N"},
         "score": {"c": 3.0, "mu0": ct["mu0"], "lambda_grid": ct["lams"]},
         "class_parameters": {
-            "pi_5yr_target": F.PI5, "weibull_shape": F.SHAPE, "delta_shift": DELTA,
+            "pi_5yr_target": F.PI5, "weibull_shape": F.SHAPE, "delta_shift": F.DELTA,
             "cF_usd": F.class_costs(RHO)[0], "cD_usd_per_day": F.class_costs(RHO)[1],
             "CO2_mobilisation_kg": F.CO2_F, "energy_kwh_per_day": F.ENERGY,
             "gamma_ep": ct["gamma"], "lam_star": ct["lam_star"],
-            "kappa_restart": ct["kappa"], "kappa_single": ct["kappa_single"],
-            "eta_null": ct["eta"], "kl_cusum": ct["kl"], "kappa_cusum": ct["kappa_cusum"],
-        },
-        "cusum_1y_calibration": cus1y_check,
-        "cusum_horizon_table_note": ("CUSUM horizon thresholds: Monte Carlo over 5 years, "
-                                     "600000 runs per class; linear extrapolation in log(1/alpha) "
-                                     "beyond the grid (alpha < 1e-4)"),
-        "policy_notes": ("all detectors restart after each alarm (inspection resets the monitor); "
-                         "delay counted in epochs (t - f + 1); undetected faulted assets carry H - f"),
+            "kappa_restart": ct["kappa"], "eta_null": ct["eta"]},
+        "policy_notes": ("all policies share the start-time monitor and restart after each alarm; "
+                         "delay counted in epochs (t - f + 1); undetected faulted assets carry H - f; "
+                         "false alarms count every inspection (including repeats after restarts)"),
         "A": e2,
-        "horizon_cusum_extrapolation_usage": extrap_frac,
+        "frontier_bi_objective": fr,
     }
-    plot_e2(e2)
-    print("E2 figure written", flush=True)
-    fr = run_frontier(ct)
-    e2_out["frontier_bi_objective"] = fr
-    plot_frontier(fr)
-    e2_out["runtime_s"] = round(time.time() - t0, 1)
+    e2_out["runtime_s_so_far"] = round(time.time() - t0, 1)
     save_json(e2_out, "e2_fleet.json")
-    print("E2 JSON and frontier written", flush=True)
+    print("E2 JSON written", flush=True)
 
     t1 = time.time()
     e3 = run_e3(ct)
     save_json({
-        "experiment": "E3 robustness: plug-in Theorem 1 allocation under lognormal misestimation",
-        "perturbed_inputs": {"e_process": ["gamma", "pi", "cD (money and energy)"],
-                             "cusum_theorem1": ["Delta (KL = Delta^2/2)", "pi", "cD"]},
-        "n_fleets": 200, "n_draws_per_fleet": 20,
-        "evaluation": "expected model cost under true parameters (analytic, no simulation)",
-        "sigmas": e3["e_process"],
-        "cusum_theorem1_sigmas": e3["cusum_theorem1"],
+        "experiment": "E3 robustness (section 8.3): plug-in section 8.1 policies under lognormal misestimation",
+        "perturbed_inputs": {"all policies": ["gamma (Theorem-1 family)", "pi", "cD"],
+                             "fixed_sample_weights": ["pi", "Delta"]},
+        "A": 1.0,
+        "evaluation": "expected model cost under the true parameters (analytic, no simulation)",
+        "sigmas": e3,
         "runtime_s": round(time.time() - t1, 1),
     }, "e3_robust.json")
     print(f"E2/E3 done in {time.time() - t0:.1f}s", flush=True)

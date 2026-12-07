@@ -1,131 +1,268 @@
 {
-  "experiment": "E3 robustness: plug-in Theorem 1 allocation under lognormal misestimation",
+  "experiment": "E3 robustness (section 8.3): plug-in section 8.1 policies under lognormal misestimation",
   "perturbed_inputs": {
-    "e_process": [
-      "gamma",
-      "pi",
-      "cD (money and energy)"
-    ],
-    "cusum_theorem1": [
-      "Delta (KL = Delta^2/2)",
+    "all policies": [
+      "gamma (Theorem-1 family)",
       "pi",
       "cD"
+    ],
+    "fixed_sample_weights": [
+      "pi",
+      "Delta"
     ]
   },
-  "n_fleets": 200,
-  "n_draws_per_fleet": 20,
-  "evaluation": "expected model cost under true parameters (analytic, no simulation)",
+  "A": 1.0,
+  "evaluation": "expected model cost under the true parameters (analytic, no simulation)",
   "sigmas": {
     "0.25": {
       "sigma": 0.25,
+      "A": 1.0,
       "n_fleets": 200,
       "n_draws_per_fleet": 20,
-      "regret_vs_true_optimal_relative": {
-        "mean": 0.0035034739898233314,
-        "sd": 0.0008805576821016256,
-        "p2_5": 0.0020775796715915653,
-        "p97_5": 0.005497335549393277
-      },
-      "gain_vs_uniform_usd": {
-        "mean": 2310.6896506621383,
-        "sd": 747.3459587568888,
-        "p2_5": 950.0769576665786,
-        "p97_5": 3860.3306989841426
-      },
-      "share_worse_than_uniform": 0.0
+      "policies": {
+        "optimal": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.0035034739898233314,
+            "sd": 0.0008805576821016256,
+            "p2_5": 0.0020775796715915653,
+            "p97_5": 0.005497335549393277
+          },
+          "gain_vs_uniform_usd": {
+            "mean": 2310.6896506621383,
+            "sd": 747.3459587568888,
+            "p2_5": 950.0769576665786,
+            "p97_5": 3860.3306989841426
+          },
+          "share_draws_worse_than_uniform": 0.0
+        },
+        "optimal_shrunk(0.25)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.00288060211935976,
+            "sd": 0.0007123428186117408,
+            "p2_5": 0.0017375066433409287,
+            "p97_5": 0.004511413034657711
+          },
+          "gain_vs_uniform_usd": {
+            "mean": 2483.3110900661854,
+            "sd": 702.6926274550866,
+            "p2_5": 1232.1488517740306,
+            "p97_5": 3933.4967623184352
+          },
+          "share_draws_worse_than_uniform": 0.0
+        },
+        "optimal_shrunk(0.5)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.003927113888174003,
+            "sd": 0.0008048830688988064,
+            "p2_5": 0.0025578653972047087,
+            "p97_5": 0.005661641835141517
+          },
+          "gain_vs_uniform_usd": {
+            "mean": 2184.5471799305606,
+            "sd": 591.1349170921678,
+            "p2_5": 1136.14894606351,
+            "p97_5": 3429.83612204125
+          },
+          "share_draws_worse_than_uniform": 0.0
+        },
+        "spending_mix(0.8)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.014008148776297646,
+            "sd": 0.0019024984903276134,
+            "p2_5": 0.01049201226414463,
+            "p97_5": 0.01804034036609219
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -645.6184302053296,
+            "sd": 526.6433080414389,
+            "p2_5": -1674.8849488468463,
+            "p97_5": 367.0863974165188
+          },
+          "share_draws_worse_than_uniform": 0.88825
+        },
+        "fixed_sample_weights": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.16352910020538672,
+            "sd": 0.02498118460398091,
+            "p2_5": 0.11941832472483731,
+            "p97_5": 0.21651324619443527
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -42625.63901979774,
+            "sd": 7910.962280830255,
+            "p2_5": -59852.87184992589,
+            "p97_5": -29258.823317308877
+          },
+          "share_draws_worse_than_uniform": 1.0
+        }
+      }
     },
     "0.5": {
       "sigma": 0.5,
+      "A": 1.0,
       "n_fleets": 200,
       "n_draws_per_fleet": 20,
-      "regret_vs_true_optimal_relative": {
-        "mean": 0.013621388810826838,
-        "sd": 0.0035399198315614723,
-        "p2_5": 0.008197871697354022,
-        "p97_5": 0.021969457219790465
-      },
-      "gain_vs_uniform_usd": {
-        "mean": -530.5196159658129,
-        "sd": 1113.3781122217097,
-        "p2_5": -2966.827088295143,
-        "p97_5": 1412.7073442029498
-      },
-      "share_worse_than_uniform": 0.67675
+      "policies": {
+        "optimal": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.013621388810826838,
+            "sd": 0.0035399198315614723,
+            "p2_5": 0.008197871697354022,
+            "p97_5": 0.021969457219790465
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -530.5196159658129,
+            "sd": 1113.3781122217097,
+            "p2_5": -2966.827088295143,
+            "p97_5": 1412.7073442029498
+          },
+          "share_draws_worse_than_uniform": 0.67675
+        },
+        "optimal_shrunk(0.25)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.008550927137511693,
+            "sd": 0.002278877342203966,
+            "p2_5": 0.004931058537008563,
+            "p97_5": 0.013878448687523501
+          },
+          "gain_vs_uniform_usd": {
+            "mean": 889.2842553976789,
+            "sd": 827.7897230451208,
+            "p2_5": -759.0083167838769,
+            "p97_5": 2537.257180556201
+          },
+          "share_draws_worse_than_uniform": 0.129
+        },
+        "optimal_shrunk(0.5)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.007089811813764378,
+            "sd": 0.0017031393537218372,
+            "p2_5": 0.004243991697413989,
+            "p97_5": 0.010957322213671447
+          },
+          "gain_vs_uniform_usd": {
+            "mean": 1294.191109220116,
+            "sd": 638.7408765730834,
+            "p2_5": 144.309710347245,
+            "p97_5": 2642.23457222122
+          },
+          "share_draws_worse_than_uniform": 0.0135
+        },
+        "spending_mix(0.8)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.015266786233424305,
+            "sd": 0.0022691403208207747,
+            "p2_5": 0.011124768819621803,
+            "p97_5": 0.019973420803030054
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -999.30820726049,
+            "sd": 609.0380807212455,
+            "p2_5": -2186.4934912960393,
+            "p97_5": 249.13056250095113
+          },
+          "share_draws_worse_than_uniform": 0.9465
+        },
+        "fixed_sample_weights": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.23549954216814364,
+            "sd": 0.03563577269897957,
+            "p2_5": 0.16848318072582225,
+            "p97_5": 0.309446147638641
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -62853.05102391953,
+            "sd": 11495.999050297509,
+            "p2_5": -87580.49303430335,
+            "p97_5": -42657.061538890426
+          },
+          "share_draws_worse_than_uniform": 1.0
+        }
+      }
     },
     "1.0": {
       "sigma": 1.0,
+      "A": 1.0,
       "n_fleets": 200,
       "n_draws_per_fleet": 20,
-      "regret_vs_true_optimal_relative": {
-        "mean": 0.04838437475418893,
-        "sd": 0.011969306277367581,
-        "p2_5": 0.028203889996389845,
-        "p97_5": 0.07471346171717519
-      },
-      "gain_vs_uniform_usd": {
-        "mean": -10290.880225855026,
-        "sd": 3455.86305483374,
-        "p2_5": -17997.449918869363,
-        "p97_5": -4482.370829550408
-      },
-      "share_worse_than_uniform": 1.0
+      "policies": {
+        "optimal": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.04838437475418893,
+            "sd": 0.011969306277367581,
+            "p2_5": 0.028203889996389845,
+            "p97_5": 0.07471346171717519
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -10290.880225855026,
+            "sd": 3455.86305483374,
+            "p2_5": -17997.449918869363,
+            "p97_5": -4482.370829550408
+          },
+          "share_draws_worse_than_uniform": 1.0
+        },
+        "optimal_shrunk(0.25)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.023238598137935766,
+            "sd": 0.005490611153045574,
+            "p2_5": 0.01348214935830367,
+            "p97_5": 0.03456892461492919
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -3239.821126328039,
+            "sd": 1571.5357111558178,
+            "p2_5": -6436.478261507288,
+            "p97_5": -399.5999967083974
+          },
+          "share_draws_worse_than_uniform": 0.987
+        },
+        "optimal_shrunk(0.5)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.01503716867206138,
+            "sd": 0.0035432319517054076,
+            "p2_5": 0.008750121774451773,
+            "p97_5": 0.022419537177184624
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -941.8297482197056,
+            "sd": 985.154036829853,
+            "p2_5": -2894.3530155195317,
+            "p97_5": 974.1581899520418
+          },
+          "share_draws_worse_than_uniform": 0.83325
+        },
+        "spending_mix(0.8)": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.018032701477904353,
+            "sd": 0.003052074086127096,
+            "p2_5": 0.012544054567026598,
+            "p97_5": 0.024417315616297595
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -1778.760266287123,
+            "sd": 806.7045244279195,
+            "p2_5": -3346.112087472987,
+            "p97_5": -217.70886738695387
+          },
+          "share_draws_worse_than_uniform": 0.9875
+        },
+        "fixed_sample_weights": {
+          "regret_vs_true_optimal_relative": {
+            "mean": 0.28272766036567154,
+            "sd": 0.042087948842810814,
+            "p2_5": 0.20312608084609926,
+            "p97_5": 0.36836540884625907
+          },
+          "gain_vs_uniform_usd": {
+            "mean": -76142.53578610098,
+            "sd": 13816.124890581264,
+            "p2_5": -105707.92223513321,
+            "p97_5": -51967.83852781453
+          },
+          "share_draws_worse_than_uniform": 1.0
+        }
+      }
     }
   },
-  "cusum_theorem1_sigmas": {
-    "0.25": {
-      "sigma": 0.25,
-      "n_fleets": 200,
-      "n_draws_per_fleet": 20,
-      "regret_vs_true_optimal_relative": {
-        "mean": 0.015557984352712353,
-        "sd": 0.004169594377720758,
-        "p2_5": 0.009139943545804491,
-        "p97_5": 0.024852103203445844
-      },
-      "gain_vs_uniform_usd": {
-        "mean": 1180.2410678269282,
-        "sd": 735.179562376858,
-        "p2_5": -225.82396915522077,
-        "p97_5": 2678.4703721239343
-      },
-      "share_worse_than_uniform": 0.04625
-    },
-    "0.5": {
-      "sigma": 0.5,
-      "n_fleets": 200,
-      "n_draws_per_fleet": 20,
-      "regret_vs_true_optimal_relative": {
-        "mean": 0.06017043738408283,
-        "sd": 0.015470114469141752,
-        "p2_5": 0.03581671624376062,
-        "p97_5": 0.09462223367740685
-      },
-      "gain_vs_uniform_usd": {
-        "mean": -3844.4070425011105,
-        "sd": 1789.8372541189879,
-        "p2_5": -7836.960992365265,
-        "p97_5": -910.5057339332938
-      },
-      "share_worse_than_uniform": 0.99675
-    },
-    "1.0": {
-      "sigma": 1.0,
-      "n_fleets": 200,
-      "n_draws_per_fleet": 20,
-      "regret_vs_true_optimal_relative": {
-        "mean": 0.20068834725606013,
-        "sd": 0.04361729974687673,
-        "p2_5": 0.1266159567130533,
-        "p97_5": 0.29853000309229716
-      },
-      "gain_vs_uniform_usd": {
-        "mean": -19686.46786915237,
-        "sd": 5202.302720691093,
-        "p2_5": -31409.014935045925,
-        "p97_5": -11006.364457043206
-      },
-      "share_worse_than_uniform": 1.0
-    }
-  },
-  "runtime_s": 5.0
+  "runtime_s": 30.6
 }

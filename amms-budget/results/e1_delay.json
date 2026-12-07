@@ -128,7 +128,7 @@
         "fitted_intercept": 11.068500000000002,
         "slope_over_inv_gamma": 1.1191285633834562
       },
-      "runtime_s": 32.4
+      "runtime_s": 42.6
     },
     "0.75": {
       "delta": 0.75,
@@ -231,7 +231,7 @@
         "fitted_intercept": 5.536499999999997,
         "slope_over_inv_gamma": 1.110897736393476
       },
-      "runtime_s": 35.8
+      "runtime_s": 43.0
     },
     "1.0": {
       "delta": 1.0,
@@ -334,7 +334,7 @@
         "fitted_intercept": 3.8127499999999923,
         "slope_over_inv_gamma": 1.0760891335041092
       },
-      "runtime_s": 37.9
+      "runtime_s": 42.3
     },
     "1.5": {
       "delta": 1.5,
@@ -437,7 +437,7 @@
         "fitted_intercept": 2.4439999999999977,
         "slope_over_inv_gamma": 1.0829018407957312
       },
-      "runtime_s": 36.3
+      "runtime_s": 41.6
     }
   },
   "deficit_effect": {
@@ -529,5 +529,5 @@
     "mean_ratio_slope_over_inv_gamma_single_start": 1.0972543185191932,
     "all_start_time_means_below_bound": true
   },
-  "runtime_s": 149.8
+  "runtime_s": 178.9
 }
