@@ -1,0 +1,14 @@
+% Generated from results/*.json (amms-budget). Plain tabular body; wrap in table/caption in the manuscript.
+\begin{tabular}{p{2.4cm}rrrrrr}
+\toprule
+ & \multicolumn{2}{c}{$\sigma=0.25$} & \multicolumn{2}{c}{$\sigma=0.5$} & \multicolumn{2}{c}{$\sigma=1.0$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Policy & \shortstack[c]{Regret (\%) \\ {}[95\% range]} & \shortstack[c]{Worse than \\ {}uniform (\%)} & \shortstack[c]{Regret (\%) \\ {}[95\% range]} & \shortstack[c]{Worse than \\ {}uniform (\%)} & \shortstack[c]{Regret (\%) \\ {}[95\% range]} & \shortstack[c]{Worse than \\ {}uniform (\%)} \\
+\midrule
+Optimal (Thm.~1) & \shortstack[c]{0.35 \\ {}[0.21, 0.55]} & 0.0 & \shortstack[c]{1.36 \\ {}[0.82, 2.20]} & 67.7 & \shortstack[c]{4.84 \\ {}[2.82, 7.47]} & 100.0 \\
+Optimal, shrunk $\tau{=}0.25$ & \shortstack[c]{0.29 \\ {}[0.17, 0.45]} & 0.0 & \shortstack[c]{0.86 \\ {}[0.49, 1.39]} & 12.9 & \shortstack[c]{2.32 \\ {}[1.35, 3.46]} & 98.7 \\
+Optimal, shrunk $\tau{=}0.5$ & \shortstack[c]{0.39 \\ {}[0.26, 0.57]} & 0.0 & \shortstack[c]{0.71 \\ {}[0.42, 1.10]} & 1.4 & \shortstack[c]{1.50 \\ {}[0.88, 2.24]} & 83.3 \\
+Spending mix $\zeta{=}0.8$ & \shortstack[c]{1.40 \\ {}[1.05, 1.80]} & 88.8 & \shortstack[c]{1.53 \\ {}[1.11, 2.00]} & 94.7 & \shortstack[c]{1.80 \\ {}[1.25, 2.44]} & 98.8 \\
+Fixed sample weights & \shortstack[c]{16.35 \\ {}[11.94, 21.65]} & 100.0 & \shortstack[c]{23.55 \\ {}[16.85, 30.94]} & 100.0 & \shortstack[c]{28.27 \\ {}[20.31, 36.84]} & 100.0 \\
+\bottomrule
+\end{tabular}

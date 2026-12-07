@@ -1,0 +1,20 @@
+% Generated from results/*.json (amms-budget). Plain tabular body; wrap in table/caption in the manuscript.
+\begin{tabular}{lp{2.9cm}rrrrr}
+\toprule
+Subset & Policy & \shortstack[c]{Early alarms, \\ {}RUL$>$150 (engines)} & Detected & \shortstack[c]{Mean delay \\ {}(cycles)} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{Change vs \\ {}uniform (\%)} \\
+\midrule
+FD001 & Uniform & 47 (7) & 50/50 & 40.3 & 2238.3 & reference \\
+ & Spending mix $\zeta{=}0.8$ & 47 (7) & 50/50 & 40.3 & 2238.3 & 0.00\% \\
+ & Risk-proportional & 47 (7) & 50/50 & 40.3 & 2238.3 & 0.00\% \\
+ & Cost-proportional & 49 (7) & 50/50 & 40.9 & 2234.6 & $-$0.17\% \\
+ & Optimal (Thm.~1) & 49 (7) & 50/50 & 40.8 & 2233.2 & $-$0.23\% \\
+ & Optimal, shrunk $\tau{=}0.5$ & 48 (7) & 50/50 & 40.4 & 2227.2 & $-$0.50\% \\
+\midrule
+FD003 & Uniform & 76 (11) & 50/50 & 35.9 & 2259.3 & reference \\
+ & Spending mix $\zeta{=}0.8$ & 76 (11) & 50/50 & 35.9 & 2259.3 & 0.00\% \\
+ & Risk-proportional & 76 (11) & 50/50 & 35.9 & 2259.3 & 0.00\% \\
+ & Cost-proportional & 72 (10) & 50/50 & 36.0 & 2230.6 & $-$1.27\% \\
+ & Optimal (Thm.~1) & 73 (10) & 50/50 & 36.0 & 2234.4 & $-$1.10\% \\
+ & Optimal, shrunk $\tau{=}0.5$ & 75 (11) & 50/50 & 36.0 & 2249.6 & $-$0.43\% \\
+\bottomrule
+\end{tabular}

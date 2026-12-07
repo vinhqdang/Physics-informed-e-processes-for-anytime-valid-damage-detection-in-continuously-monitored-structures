@@ -1,0 +1,151 @@
+\section{Numerical study}\label{sec:sim}
+
+\subsection{Design}
+
+\paragraph{Fleet.} A fleet has $N=60$ assets in four classes of 15---pumps, motors, compressors and conveyors---monitored daily for five years (1{,}825 epochs). Faults start at Weibull-distributed times, with class shapes and scales chosen so that the five-year fault probabilities are about 0.10, 0.25, 0.40 and 0.60; within each class the scale and the cost rates vary by independent lognormal factors (standard deviation 0.3 on the log scale). A fault shifts the mean of a standardised health residual $Z_t$ from 0 to a class-specific $\Delta$, and the score is $X_t=\min(Z_t^+/3,1)$ with $\mu=\E[\min(Z^+/3,1)]=0.1329$ under $Z\sim N(0,1)$. Costs combine money and emissions at a carbon price of 0.1~USD/kg and a grid factor of 0.5~kg/kWh. The emission parameters deliberately do not follow the money parameters: pumps are expensive to repair but waste little energy when degraded, compressors the reverse (Table~\ref{tab:params}). All parameters are illustrative.
+
+\begin{table}[t]
+\centering\small
+\caption{Asset classes of the simulated fleet (15 assets each). $\pi$ is the five-year fault probability; $\Delta$ the post-fault mean shift of the standardised residual; $c_F$ the cost of a false inspection (money plus carbon at 0.1 USD/kg); $c_D$ the cost per day of undetected degradation, whose energy part enters through the energy penalty; $\gamma$ the log-growth rate of the best bet after the fault.}
+\label{tab:params}
+\resizebox{\textwidth}{!}{\input{tables/tab_params.tex}}
+\end{table}
+
+\paragraph{Monitor.} Every policy uses the same start-time e-process \eqref{eq:monitor}: twelve bets geometrically spaced between 0.05 and $0.9/\mu$, a new component every $R=90$ days with weights $w_k=1/((k+1)(k+2))$, alarm at $1/\alpha_i$, and a restart after each alarm. Only the split of the budget differs.
+
+\paragraph{Policies.} \emph{Uniform}: $\alpha_i=A/N$, the e-Bonferroni split \citep{dandapanthula2025multistream}. \emph{Spending mix} $(\zeta)$: $\alpha_i=A[(1-\zeta)/N+\zeta\pi_i/\sum_j\pi_j]$, a risk-weighted version of the allowance of \citet{spertus2026spending} without their graph, with $\zeta\in\{0.5,0.8\}$ (they use 0.8). \emph{Fixed-sample weights}: the split that maximises $\sum_i\pi_i\Phi(\sqrt{n_0}\Delta_i-z_{1-\alpha_i})$, the expected power of one test of $n_0$ observations, in the spirit of optimal weighted Bonferroni \citep{roeder2009weights,dobriban2015optimal}, with $n_0=90$ and a sensitivity analysis. \emph{Risk-} and \emph{cost-proportional} splits ($\alpha_i\propto\pi_i$ and $\propto c^D_i\pi_i$). \emph{Optimal}: Theorem~\ref{thm:alloc} with box $[10^{-8},0.5]$. \emph{Shrunk optimal} $(\tau)$: $(1-\tau)\alpha^\star_i+\tau A/N$ with $\tau\in\{0.25,0.5\}$. Classical charts calibrated to a horizon are reported in Appendix~\ref{app:charts}.
+
+\paragraph{Replications.} One thousand fleets per budget $A\in\{0.25,0.5,1,2,4\}$, with common random numbers across policies; differences are paired and reported with 95\% confidence intervals of the mean. Code and results are available as supplementary material.
+
+\subsection{The delay model}\label{sec:res-delay}
+
+Lemma~\ref{lem:delay} is the bridge between budget and cost, so we checked it first (Figure~\ref{fig:e1}). For abrupt shifts $\Delta\in\{0.5,0.75,1,1.5\}$ and $\alpha$ from $10^{-1}$ to $10^{-4}$ (2{,}000 runs each) the mean delay of the start-time monitor was between 0.67 and 0.90 of the bound in every cell, and it grew linearly in $\log(1/\alpha)$ with a slope 1.06--1.10 times $1/\gamma$ (correlation of slope with $1/\gamma$ above 0.9999). The start-time mixture matters: when the fault followed a healthy period of $m$ days, a single-start monitor took 26, 62, 93 and 157 days to detect a shift of 0.75 at $\alpha=0.01$ for $m=0,100,300,1000$, whereas the start-time monitor took 29, 41, 55 and 54 days, always below its bound (37, 52, 79 and 65 days). The price of the mixture is three days when the fault occurs at once. The single-start monitor, under the same allocation policies, cost more than twice as much as the start-time monitor in the fleet study (Appendix~\ref{app:charts}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_e1_delay.pdf}
+\caption{Delay model. Left: mean delay of the start-time monitor against $\log(1/\alpha)$ for four shift sizes, with the bound of Lemma~\ref{lem:delay}. Right: delay after a healthy warm-up of $m$ days, single-start against start-time monitor, with the start-time bound.}
+\label{fig:e1}
+\end{figure}
+
+\subsection{Fleet allocation}\label{sec:res-fleet}
+
+Table~\ref{tab:e2} reports the policies at $A=1$, one expected false first alarm over five years for the whole fleet. Every policy kept its false alarms below the budget: the mean number per fleet was between 0.38 and 0.48, below both $A$ and the restart bound $\sum_i\alpha_i/(1-\alpha_i)\approx1.02$ of Lemma~\ref{lem:fleet}. The optimal split was the cheapest policy at every budget. At $A=1$ it lowered expected total cost by 4{,}115~USD per fleet over five years (95\% CI 3{,}779--4{,}451), 2.4\% of the uniform cost, and was cheaper in 82\% of fleets. The saving was 2.2--2.4\% at every budget from 0.25 to 4. It came from detection, not from fewer alarms: at class-average inputs the optimal split gave compressors and pumps 0.028 and 0.021 against 0.0167 under the uniform split, and motors and conveyors 0.010 and 0.008: it raised the fleet's false alarms slightly (0.43 against 0.39 per fleet) and shortened the delay where delay is expensive and evidence slow.
+
+\begin{table}[t]
+\centering\small
+\caption{Fleet study, $A=1$ (one expected false first alarm per fleet over five years), 1{,}000 fleets of 60 assets, common random numbers. FA: false alarms per fleet (mean and 2.5--97.5 percentile range of the fleets). Change: paired difference from uniform in total cost (money plus carbon), with 95\% confidence interval. Lower block: change in total cost at $A=0.25$ and $A=4$.}
+\label{tab:e2}
+\resizebox{\textwidth}{!}{\begin{minipage}{1.08\textwidth}\centering\input{tables/tab_e2.tex}\end{minipage}}
+\end{table}
+
+The comparators fall into three groups. Cost-proportional splitting, which ignores detectability and inspection cost, recovered about three quarters of the optimal saving (1.9\%), and the half-way shrunk optimum about the same (1.8\%). Risk-weighted spending mixes changed cost by between $-0.2\%$ and $+0.2\%$ across budgets---indistinguishable from uniform at $\zeta=0.8$---because risk alone is a poor proxy for the value of evidence: conveyors, the riskiest class, are also the cheapest to leave undetected for a day and the fastest to detect. Fixed-sample optimal weights were the worst policy (16.6\% more expensive than uniform at $n_0=90$): at a fixed sample size the power of easily detected classes is already saturated, so the weights send almost the whole budget to the hardest-to-detect class (pumps) and leave conveyors, the class most likely to fail, with near-zero budgets and long delays once they do. That conclusion depends on $n_0$ (Table~\ref{tab:fsw}): with $n_0=20$ the weights were 1\% cheaper than uniform, with $n_0=30$ already 1.4\% more expensive. A fixed-sample criterion has no natural $n_0$ in continuous monitoring, which is the point.
+
+\begin{table}[t]
+\centering\small
+\caption{Fixed-sample optimal weights at $A=1$: dependence on the nominal sample size $n_0$ (paired with uniform, 1{,}000 fleets).}
+\label{tab:fsw}
+\resizebox{\textwidth}{!}{\input{tables/tab_fsw_n0.tex}}
+\end{table}
+
+The cost model ranks policies correctly but understates their differences: the bound \eqref{eq:cost} predicted a saving of 3{,}343~USD per fleet for the optimal split at $A=1$, against 4{,}115~USD realised. Both terms of \eqref{eq:cost} are upper bounds; the realised delays are 70--90\% of the bound, and false alarms about 40\% of the budget.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_e2_cost_fa.pdf}
+\caption{Fleet study: expected total cost against realised false alarms per fleet for each policy and budget $A\in\{0.25,0.5,1,2,4\}$.}
+\label{fig:e2}
+\end{figure}
+
+\subsection{When optimising pays: heterogeneity}\label{sec:res-het}
+
+Proposition~\ref{prop:kl} predicts that the saving equals $S\,\KL(p\|u)$ and therefore vanishes for identical assets. We varied the dispersion of the evidence weights by drawing $\log c^D_i$ and the log-hazard of each asset with standard deviation proportional to $s$, holding the mean fault probability and the mean delay cost fixed (500 fleets per $s$; Table~\ref{tab:e7}, Figure~\ref{fig:e7}). With $s=0.25$ (standard deviation of $\log a_i$ about 0.23) the realised saving was 251~USD per fleet, 0.16\% of cost, and the optimal split was cheaper in only 58\% of fleets. At $s=1$ (standard deviation about 0.9, a factor of 2.5) it was 3.1\%, and at $s=2$ (a factor of about 6) 10.6\%, cheaper in 95\% of fleets. The divergence law tracked the realised saving across the range, but for $s\ge0.5$ the realised saving was 1.36--1.46 times the prediction (1.28--1.38 times with the empirical delay slope $\gamma_{\mathrm{eff}}$ in place of $\gamma$), for the reason given above. In this design failure risk varies with the evidence weight, and the risk-weighted spending mix captured 66--77\% of the optimal saving.
+
+\begin{table}[t]
+\centering\small
+\caption{Heterogeneity sweep ($A=1$, 500 fleets per $s$). Realised saving of the optimal over the uniform split, paired, against the prediction $S\,\KL(p\|u)$ of Proposition~\ref{prop:kl} computed with $\gamma$ and with the empirical slope $\gamma_{\mathrm{eff}}$.}
+\label{tab:e7}
+\resizebox{\textwidth}{!}{\input{tables/tab_e7.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_e7_heterogeneity.pdf}
+\caption{Saving of the optimal split over the uniform split as heterogeneity grows: realised (with 95\% CI) and predicted by Proposition~\ref{prop:kl}.}
+\label{fig:e7}
+\end{figure}
+
+\subsection{Misestimated inputs}\label{sec:res-robust}
+
+The optimal split uses $\pi_i$, $c^D_i$ and $\gamma_i$, which in practice are estimated. We multiplied each by an independent lognormal error with log-scale standard deviation $\sigma$, computed each policy from the perturbed inputs and evaluated it under the true ones (200 fleets, 20 draws each; Table~\ref{tab:e3}). With $\sigma=0.25$ (errors of about 25\%) the plug-in optimum lost 0.35\% against the true optimum and was never worse than uniform. With $\sigma=0.5$ it was worse than uniform in 68\% of draws, whereas the half-way shrunk optimum was worse in 1.4\% and still saved 1{,}294~USD on average. With $\sigma=1$ (errors of a factor of about $e$) every plug-in rule, the spending mix included, was usually worse than uniform; the shrunk optimum lost least (1.5\% regret). The practical rule is therefore to shrink, and to fall back to the uniform split when the inputs are known only to within a factor of two or three.
+
+\begin{table}[t]
+\centering\small
+\caption{Robustness to misestimated $\pi$, $c^D$ and $\gamma$ (lognormal factors with log-scale standard deviation $\sigma$; fixed-sample weights also misestimate $\Delta$). Regret against the true optimum (mean) and share of draws in which the policy is worse than uniform.}
+\label{tab:e3}
+\resizebox{\textwidth}{!}{\input{tables/tab_e3.tex}}
+\end{table}
+
+\subsection{Operator tier}\label{sec:res-tier}
+
+The advisory tier was designed by Proposition~\ref{prop:tier} with a review cost of 50~USD and a mitigation value of half the delay cost, on top of the optimal alarm split at $A=1$. For operator capacities $H=1,2,5,10,20$ expected false advisories over five years, the realised mean was 0.43, 0.90, 2.39, 5.14 and 10.85 per fleet---within capacity in every case, as Proposition~\ref{prop:tier} guarantees---and the advisory preceded the alarm by 0, 2.2, 5.3, 7.7 and 10.0 days on average (Figure~\ref{fig:e4}). Doubling the capacity bought two to three days of warning, a trade-off that the operations manager can now read off directly.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_e4_advisory.pdf}
+\caption{Advisory tier: false advisories per fleet against operator capacity $H$ (with the guarantee), and lead time of the advisory over the alarm.}
+\label{fig:e4}
+\end{figure}
+
+\subsection{Time and adaptation}\label{sec:res-time}
+
+\paragraph{Re-commissioning cycles.} For a representative motor with a lifetime budget of 0.05 over ten cycles (Table~\ref{tab:e5}), the optimal schedule equalled the equal split without discounting and front-loaded the budget with discounting: at $\delta=0.8$ the first cycle received 0.0104 and the last 0.0017, and the discounted cost was 2.8\% below the equal split and 9.3\% below the harmonic schedule (simulated costs: 2.8 against 2.9 and 3.0~kUSD). The harmonic schedule, a common default, was the most expensive at every $\delta$.
+
+\begin{table}[t]
+\centering\small
+\caption{Budget over ten re-commissioning cycles for a representative motor (lifetime budget 0.05): optimal, equal and harmonic schedules, discounted model and simulated costs.}
+\label{tab:e5}
+\input{tables/tab_e5.tex}
+\end{table}
+
+\paragraph{Asset-by-year schedules and adaptation.} In the last experiment the budget was split over assets and years (Proposition~\ref{prop:time}), assets were repaired and renewed after detection, 20\% of the budget was held in reserve for restarts, and the adaptive schedule re-solved the problem at each year start (Proposition~\ref{prop:reserve}). Table~\ref{tab:e8} reports 500 fleets per budget. The expected number of false alarms per fleet stayed between 0.20 and 0.28 times the budget for every policy, and the committed budget never exceeded $A$ (largest 0.86 at $A=1$); the reserve was never exhausted. At $A=1$ the static optimal schedule was 6{,}356~USD cheaper than the uniform split (3.8\%) and the adaptive schedule 7{,}362~USD (4.4\%), 1{,}006~USD (95\% CI 821--1{,}191) better than the static one; the risk-weighted spending mix saved 702~USD (0.4\%). The pattern was the same at $A=0.1$ and $0.25$.
+
+\begin{table}[t]
+\centering\small
+\caption{Asset-by-year schedules with renewal and a fleet reserve (500 fleets per budget, five years). $E[\mathrm{FA}]$: false alarms per fleet (guarantee: at most $A$). Committed mass: largest total budget committed in any fleet.}
+\label{tab:e8}
+\resizebox{\textwidth}{!}{\input{tables/tab_e8.tex}}
+\end{table}
+
+\subsection{Cost and emissions}\label{sec:res-carbon}
+
+Because the energy penalty of late detection is not proportional to its money cost across classes, the allocation can trade money for emissions. Along the frontier of Section~\ref{sec:opt} (Figure~\ref{fig:pareto}), moving from the money-optimal to the emission-optimal split raised the model cost by 4.9\% (268.6 to 281.7~kUSD per fleet) and lowered the emissions of false inspections and late detection by 2.8\% (126.8 to 123.2~t CO$_2$). The uniform split (271.7~kUSD, 129.5~t) was dominated by the frontier. The implied carbon price rose from 0.11~USD/kg at the money-optimal end to about 2.6~USD/kg at the midpoint and much higher near the emission-optimal end, so at carbon prices near 0.1~USD/kg the cost-optimal split sits at the money-optimal end of the frontier; moving along it is worthwhile for organisations with internal emission targets that exceed what a market price would justify.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_e2_pareto.pdf}
+\caption{Money--emission frontier of the allocation (model values, $A=1$) with the uniform split, and the implied carbon price along the frontier.}
+\label{fig:pareto}
+\end{figure}
+
+\section{Case study: turbofan run-to-failure data}\label{sec:case}
+
+\paragraph{Data and score.} We used subsets FD001 and FD003 of the NASA C-MAPSS turbofan simulation \citep{saxena2008cmapss}: 100 engines each, run from a healthy state to failure, with one (FD001) or two (FD003) fault modes. Engines 1--50 of each subset were used to design the monitor and engines 51--100 to evaluate it. From 21 sensors we kept those whose trend over the last 100 cycles had the same sign in at least 90\% of the design engines of both subsets (sensors 2, 3, 4, 8, 11, 13 and 17); four sensors whose sign depends on the fault mode were dropped. For each engine the sensors were standardised by the median and scaled median absolute deviation of its first 30 cycles, averaged into a health index and turned into the score $X_t=\min(z_t^+/6,1)$, monitored from cycle 31 with the start-time e-process.
+
+\paragraph{What is and is not tested.} The engines degrade gradually, and the onset of degradation is not recorded. We take cycles with remaining useful life above 150 as nominally healthy, call alarms there early alarms, and measure delay from that point; alternatives of 125 and 200 cycles are reported. The healthy-score condition \eqref{eq:null} is an assumption that these data only approximate, so early alarms are not violations of the guarantee but evidence that the assumed healthy region already contains degradation in some engines. Because every engine fails, $\pi_i=1$ and the risk-weighted rules coincide with the uniform split; heterogeneity comes from the fault modes and from three illustrative criticality classes of cost.
+
+\paragraph{Results.} On the design engines the delay grew linearly in $\log(1/\alpha)$ but more slowly than the abrupt-change theory predicts: the effective rates were $\gamma_{\mathrm{eff}}=0.52$ (FD001) and 0.64 (FD003) per cycle against theoretical values of 1.65 and 1.89. With these calibrated rates, the mean delays of the evaluation engines were within 0.89--1.18 of the calibrated model at every $\alpha$, exceeding it in FD003 by up to 18\% (Figure~\ref{fig:e6}). The allocation results are in Table~\ref{tab:e6}. All 50 evaluation engines of each subset were detected under every policy. The optimal split lowered cost by 0.2\% (FD001) and 1.1\% (FD003) relative to uniform; it was not the best rule in either subset (the shrunk optimum was best in FD001, the cost-proportional split in FD003), and with the healthy threshold at 125 cycles it was 0.9--2.3\% more expensive than uniform. Early alarms affected 7 (FD001) and 10--11 (FD003) of 50 engines at the primary threshold. We read the case study as confirming that the delay model can be calibrated on degradation data, and as a warning that on a nearly homogeneous fleet with a poorly defined healthy state the choice of split matters little.
+
+\begin{table}[t]
+\centering\small
+\caption{C-MAPSS evaluation engines (51--100 of each subset), budget $A=1$ per subset. Early alarms: alarms with remaining useful life above 150 cycles (engines affected in parentheses). Costs use illustrative criticality classes; delays in cycles.}
+\label{tab:e6}
+\resizebox{\textwidth}{!}{\input{tables/tab_e6.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_e6_cmapss.pdf}
+\caption{C-MAPSS. Health index and log-evidence for three evaluation engines, and mean delay against $\log(1/\alpha)$ with the calibrated delay model.}
+\label{fig:e6}
+\end{figure}

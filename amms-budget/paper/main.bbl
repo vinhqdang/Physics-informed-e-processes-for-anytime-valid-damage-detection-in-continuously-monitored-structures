@@ -1,0 +1,273 @@
+\begin{thebibliography}{}
+
+\bibitem[Boyd and Vandenberghe, 2004]{boyd2004convex}
+Boyd, S. and Vandenberghe, L. (2004).
+\newblock {\em Convex Optimization}.
+\newblock Cambridge University Press.
+\newblock UNVERIFIED.
+
+\bibitem[Breque et~al., 2021]{breque2021industry50}
+Breque, M., De~Nul, L., and Petridis, A. (2021).
+\newblock Industry 5.0: Towards a sustainable, human-centric and resilient
+  european industry.
+\newblock Technical report, European Commission, Directorate-General for
+  Research and Innovation.
+\newblock UNVERIFIED.
+
+\bibitem[Dandapanthula and Ramdas, 2025]{dandapanthula2025multistream}
+Dandapanthula, S. and Ramdas, A. (2025).
+\newblock Multiple testing in multi-stream sequential change detection.
+\newblock arXiv preprint arXiv:2501.04130.
+
+\bibitem[de~Pater et~al., 2022]{depater2022alarm}
+de~Pater, I., Reijns, A., and Mitici, M. (2022).
+\newblock Alarm-based predictive maintenance scheduling for aircraft engines
+  with imperfect remaining useful life prognostics.
+\newblock {\em Reliability Engineering \& System Safety}, 221:108341.
+
+\bibitem[Demirci et~al., 2024]{demirci2024capacitated}
+Demirci, E.~Z., Arts, J.~J., and van Houtum, G.-J. (2024).
+\newblock A restless bandit approach for capacitated condition based
+  maintenance scheduling.
+\newblock {\em Flexible Services and Manufacturing Journal}, 37(1):179--207.
+
+\bibitem[Dobriban et~al., 2015]{dobriban2015optimal}
+Dobriban, E., Fortney, K., Kim, S.~K., and Owen, A.~B. (2015).
+\newblock Optimal multiple testing under a {G}aussian prior on the effect
+  sizes.
+\newblock {\em Biometrika}, 102(4):753--766.
+
+\bibitem[Dubey and Huo, 2026]{dubey2026boost}
+Dubey, P. and Huo, X. (2026).
+\newblock {BOOST}: Power-optimal strong-{FWER} testing for block-structured
+  multiplicity.
+\newblock arXiv preprint arXiv:2605.27664.
+
+\bibitem[Duncan, 1956]{duncan1956}
+Duncan, A.~J. (1956).
+\newblock The economic design of {$\bar{X}$} charts used to maintain current
+  control of a process.
+\newblock {\em Journal of the American Statistical Association},
+  51(274):228--242.
+
+\bibitem[{EEMUA}, 2024]{eemua191}
+{EEMUA} (2024).
+\newblock Alarm systems: A guide to design, management and procurement.
+\newblock EEMUA Publication 191, Edition 4.
+\newblock guidance.
+
+\bibitem[Foster and Stine, 2008]{foster2008alphainvesting}
+Foster, D.~P. and Stine, R.~A. (2008).
+\newblock {$\alpha$}-investing: a procedure for sequential control of expected
+  false discoveries.
+\newblock {\em Journal of the Royal Statistical Society Series B: Statistical
+  Methodology}, 70(2):429--444.
+
+\bibitem[Franciosi et~al., 2018]{franciosi2018sustainable}
+Franciosi, C., Iung, B., Miranda, S., and Riemma, S. (2018).
+\newblock Maintenance for sustainability in the industry 4.0 context: a scoping
+  literature review.
+\newblock {\em IFAC-PapersOnLine}, 51(11):903--908.
+
+\bibitem[Genovese et~al., 2006]{genovese2006weights}
+Genovese, C.~R., Roeder, K., and Wasserman, L. (2006).
+\newblock False discovery control with $p$-value weighting.
+\newblock {\em Biometrika}, 93(3):509--524.
+
+\bibitem[Gr{\"u}nwald et~al., 2024]{grunwald2024safe}
+Gr{\"u}nwald, P., de~Heide, R., and Koolen, W.~M. (2024).
+\newblock Safe testing.
+\newblock {\em Journal of the Royal Statistical Society Series B: Statistical
+  Methodology}, 86(5):1091--1128.
+
+\bibitem[Heydari and Nyarko, 2026]{heydari2026alarmbudget}
+Heydari, V. and Nyarko, K. (2026).
+\newblock Alarm-budgeted event-level evaluation of {ICS} anomaly detection:
+  Lessons from {SWaT} and {WaDi}.
+\newblock {\em IEEE Access}, 14:17585--17609.
+
+\bibitem[Holmberg and Erdemir, 2017]{holmberg2017}
+Holmberg, K. and Erdemir, A. (2017).
+\newblock Influence of tribology on global energy consumption, costs and
+  emissions.
+\newblock {\em Friction}, 5(3):263--284.
+
+\bibitem[{International Society of Automation}, 2016]{isa182}
+{International Society of Automation} (2016).
+\newblock Management of alarm systems for the process industries.
+\newblock ANSI/ISA-18.2-2016.
+\newblock standard.
+
+\bibitem[Ivanov, 2023]{ivanov2023industry50}
+Ivanov, D. (2023).
+\newblock The industry 5.0 framework: viability-based integration of the
+  resilience, sustainability, and human-centricity perspectives.
+\newblock {\em International Journal of Production Research}, 61(5):1683--1695.
+
+\bibitem[Javanmard and Montanari, 2018]{javanmard2018online}
+Javanmard, A. and Montanari, A. (2018).
+\newblock Online rules for control of false discovery rate and false discovery
+  exceedance.
+\newblock {\em The Annals of Statistics}, 46(2):526--554.
+
+\bibitem[Lee et~al., 2026]{lee2026fdr}
+Lee, S., Chen, Y., and Li, X. (2026).
+\newblock Sequential change-point detection with {FDR} control in
+  reconfigurable sensor networks.
+\newblock {\em IEEE Transactions on Information Theory}, 72(5):3312--3326.
+
+\bibitem[Leng et~al., 2022]{leng2022industry50}
+Leng, J., Sha, W., Wang, B., Zheng, P., Zhuang, C., Liu, Q., Wuest, T.,
+  Mourtzis, D., and Wang, L. (2022).
+\newblock Industry 5.0: Prospect and retrospect.
+\newblock {\em Journal of Manufacturing Systems}, 65:279--295.
+
+\bibitem[Lorden, 1971]{lorden1971}
+Lorden, G. (1971).
+\newblock Procedures for reacting to a change in distribution.
+\newblock {\em The Annals of Mathematical Statistics}, 42(6):1897--1908.
+
+\bibitem[Lorenzen and Vance, 1986]{lorenzen1986}
+Lorenzen, T.~J. and Vance, L.~C. (1986).
+\newblock The economic design of control charts: A unified approach.
+\newblock {\em Technometrics}, 28(1):3--10.
+
+\bibitem[Mancuso et~al., 2021]{mancuso2021budget}
+Mancuso, A., Compare, M., Salo, A.~A., and Zio, E. (2021).
+\newblock Optimal prognostics and health management-driven inspection and
+  maintenance strategies for industrial systems.
+\newblock {\em Reliability Engineering \& System Safety}, 210:107536.
+
+\bibitem[Mei, 2010]{mei2010streams}
+Mei, Y. (2010).
+\newblock Efficient scalable schemes for monitoring a large number of data
+  streams.
+\newblock {\em Biometrika}, 97(2):419--433.
+
+\bibitem[Page, 1954]{page1954}
+Page, E.~S. (1954).
+\newblock Continuous inspection schemes.
+\newblock {\em Biometrika}, 41(1--2):100--115.
+
+\bibitem[P{\'e}rez-Ortiz et~al., 2025]{perezortiz2025sparse}
+P{\'e}rez-Ortiz, M.~F., Castro, R.~M., and Stoepker, I.~V. (2025).
+\newblock Anytime-valid tests for sparse anomalies.
+\newblock arXiv preprint arXiv:2506.22588.
+
+\bibitem[Quddoos et~al., 2015]{quddoos2015amms}
+Quddoos, A., Ali, I., and Khalid, M.~M. (2015).
+\newblock Bi-objective fuzzy selective maintenance allocation problem.
+\newblock {\em American Journal of Mathematical and Management Sciences},
+  34(4):289--308.
+
+\bibitem[Ramdas et~al., 2023]{ramdas2023game}
+Ramdas, A., Gr{\"u}nwald, P., Vovk, V., and Shafer, G. (2023).
+\newblock Game-theoretic statistics and safe anytime-valid inference.
+\newblock {\em Statistical Science}, 38(4):576--601.
+
+\bibitem[Roeder and Wasserman, 2009]{roeder2009weights}
+Roeder, K. and Wasserman, L. (2009).
+\newblock Genome-wide significance levels and weighted hypothesis testing.
+\newblock {\em Statistical Science}, 24(4):398--413.
+
+\bibitem[Saha and Ramdas, 2026]{saha2026nonpartitioned}
+Saha, A. and Ramdas, A. (2026).
+\newblock Non-partitioned e-detectors for nonparametric sequential change
+  detection.
+\newblock arXiv preprint arXiv:2607.28322.
+
+\bibitem[Saidur, 2010]{saidur2010motors}
+Saidur, R. (2010).
+\newblock A review on electrical motors energy use and energy savings.
+\newblock {\em Renewable and Sustainable Energy Reviews}, 14(3):877--898.
+
+\bibitem[Saxena et~al., 2008]{saxena2008cmapss}
+Saxena, A., Goebel, K., Simon, D., and Eklund, N. H.~W. (2008).
+\newblock Damage propagation modeling for aircraft engine run-to-failure
+  simulation.
+\newblock In {\em International Conference on Prognostics and Health Management
+  (PHM)}, pages 1--9. IEEE.
+
+\bibitem[Shin et~al., 2023]{shin2023edetectors}
+Shin, J., Ramdas, A., and Rinaldo, A. (2023).
+\newblock {E-detectors}: A nonparametric framework for sequential change
+  detection.
+\newblock {\em The New England Journal of Statistics in Data Science}, pages
+  229--260.
+
+\bibitem[Song and Fellouris, 2019]{song2019multiple}
+Song, Y. and Fellouris, G. (2019).
+\newblock Sequential multiple testing with generalized error control: An
+  asymptotic optimality theory.
+\newblock {\em The Annals of Statistics}, 47(3):1776--1803.
+
+\bibitem[Spertus et~al., 2026]{spertus2026spending}
+Spertus, J., R{\'e}millard, B., Lyu, Y., and Nasri, B. (2026).
+\newblock Model-assisted betting for multistream sequential change-point
+  detection and localization.
+\newblock arXiv preprint arXiv:2612.02016.
+
+\bibitem[Tucker et~al., 2002]{tucker2002amms}
+Tucker, G.~R., Woodall, W.~H., and Tsui, K.-L. (2002).
+\newblock A control chart method for ordinal data.
+\newblock {\em American Journal of Mathematical and Management Sciences},
+  22(1--2):31--48.
+
+\bibitem[Usha and Balamurali, 2021]{usha2021amms}
+Usha, M. and Balamurali, S. (2021).
+\newblock Economic design of quick switching sampling system for resubmitted
+  lots under gamma-poisson distribution.
+\newblock {\em American Journal of Mathematical and Management Sciences},
+  41(1):24--37.
+
+\bibitem[Van~Horenbeek et~al., 2014]{vanhorenbeek2014}
+Van~Horenbeek, A., Kellens, K., Pintelon, L.~M., and Duflou, J.~R. (2014).
+\newblock Economic and environmental aware maintenance optimization.
+\newblock {\em Procedia CIRP}, 15:343--348.
+
+\bibitem[Ville, 1939]{ville1939}
+Ville, J. (1939).
+\newblock {\em {\'E}tude critique de la notion de collectif}.
+\newblock Monographies des Probabilit{\'e}s, Calcul des Probabilit{\'e}s et ses
+  applications, Fascicule III. Gauthier-Villars, Paris.
+
+\bibitem[Vovk and Wang, 2021]{vovk2021evalues}
+Vovk, V. and Wang, R. (2021).
+\newblock E-values: Calibration, combination and applications.
+\newblock {\em The Annals of Statistics}, 49(3):1736--1754.
+
+\bibitem[Vovk and Wang, 2024]{vovk2024merging}
+Vovk, V. and Wang, R. (2024).
+\newblock Merging sequential e-values via martingales.
+\newblock {\em Electronic Journal of Statistics}, 18(1):1185--1205.
+
+\bibitem[Wang et~al., 2016]{wang2016alarm}
+Wang, J., Yang, F., Chen, T., and Shah, S.~L. (2016).
+\newblock An overview of industrial alarm systems: Main causes for alarm
+  overloading, research status, and open problems.
+\newblock {\em IEEE Transactions on Automation Science and Engineering},
+  13(2):1045--1061.
+
+\bibitem[Waudby-Smith and Ramdas, 2024]{waudbysmith2024betting}
+Waudby-Smith, I. and Ramdas, A. (2024).
+\newblock Estimating means of bounded random variables by betting.
+\newblock {\em Journal of the Royal Statistical Society Series B: Statistical
+  Methodology}, 86(1):1--27.
+
+\bibitem[Xie and Siegmund, 2013]{xie2013sequential}
+Xie, Y. and Siegmund, D. (2013).
+\newblock Sequential multi-sensor change-point detection.
+\newblock {\em The Annals of Statistics}, 41(2):670--692.
+
+\bibitem[Xu et~al., 2021]{xu2021industry50}
+Xu, X.~W., Lu, Y., Vogel-Heuser, B., and Wang, L. (2021).
+\newblock Industry 4.0 and industry 5.0---inception, conception and perception.
+\newblock {\em Journal of Manufacturing Systems}, 61:530--535.
+
+\bibitem[Xu and Ramdas, 2024]{xu2024elond}
+Xu, Z. and Ramdas, A. (2024).
+\newblock Online multiple testing with e-values.
+\newblock In {\em International Conference on Artificial Intelligence and
+  Statistics (AISTATS)}.
+
+\end{thebibliography}

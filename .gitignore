@@ -221,3 +221,7 @@ __marimo__/
 
 # AMMS budget case study: downloaded NASA C-MAPSS data (not redistributed)
 amms-budget/data/
+amms-budget/paper/*.aux
+amms-budget/paper/*.log
+amms-budget/paper/*.blg
+amms-budget/paper/*.out

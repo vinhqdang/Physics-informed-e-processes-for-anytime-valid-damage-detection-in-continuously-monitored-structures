@@ -11,6 +11,7 @@
 \usepackage[hidelinks,pdftitle={Allocating lifetime false-alarm budgets in anytime-valid condition monitoring}]{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{graphicx}
 
 \bibliographystyle{apalike}
 \captionsetup{font=small,labelfont=bf}
@@ -39,7 +40,7 @@
 \maketitle
 
 \begin{abstract}
-\noindent Continuous condition monitoring makes a decision at every epoch for years, so error control designed for one test no longer bounds how often a fleet of healthy assets triggers inspections. Anytime-valid monitors based on e-processes bound the probability that a monitor ever raises a false alarm, for any horizon, and recent work shows that such guarantees survive when a fleet-level budget is split unevenly across assets. How the budget should be split has not been studied. This paper treats the split as a maintenance decision. Combining the logarithmic delay bound of e-detectors with the costs of false inspections and of late detection, including emissions, gives a separable convex programme whose solution is available in closed form; its value relative to the uniform split equals a weighted Kullback--Leibler divergence, which tells a manager in advance whether optimising pays. The same structure allocates an advisory tier under an operator-capacity constraint and spreads the budget over years and re-commissioning cycles; an adaptive version re-solves the problem each year from the unspent reserve and keeps the fleet guarantee. In simulated fleets of 60 assets the optimal split lowered expected cost by 2.4\% at moderate heterogeneity and by up to 10.7\% at high heterogeneity, in line with the divergence law; the adaptive schedule lowered cost by 4.4\%; a shrinkage rule was the most robust when inputs were misestimated; and a heuristic spending rule from the recent literature captured about three quarters of the attainable gain. On NASA turbofan run-to-failure data the method behaved as predicted on delay but the gains were small and not uniformly the best. The guarantees are conditional on a valid healthy-state score, which the turbofan data only approximate.
+\noindent Continuous condition monitoring makes a decision at every epoch for years, so error control designed for one test no longer bounds how often a fleet of healthy assets triggers inspections. Anytime-valid monitors based on e-processes bound the probability that a monitor ever raises a false alarm, for any horizon, and recent work shows that such guarantees survive when a fleet-level budget is split unevenly across assets. How the budget should be split has not been studied. This paper treats the split as a maintenance decision. Combining the logarithmic delay bound of e-detectors with the costs of false inspections and of late detection, including emissions, gives a separable convex programme whose solution is available in closed form; its value relative to the uniform split equals a weighted Kullback--Leibler divergence, which tells a manager in advance whether optimising pays. The same structure allocates an advisory tier under an operator-capacity constraint and spreads the budget over years and re-commissioning cycles; an adaptive version re-solves the problem each year from the unspent reserve and keeps the fleet guarantee. In simulated fleets of 60 assets the optimal split lowered expected cost by 2.4\% at moderate heterogeneity and by up to 10.6\% at high heterogeneity, in line with the divergence law; the adaptive schedule lowered cost by 4.4\%; a shrinkage rule was the most robust when inputs were misestimated; and a risk-weighted spending rule of the kind recently proposed captured between none and three quarters of the attainable gain, depending on how closely failure risk alone tracked the value of evidence. On NASA turbofan run-to-failure data the method behaved as predicted on delay but the gains were small and not uniformly the best. The guarantees are conditional on a valid healthy-state score, which the turbofan data only approximate.
 \end{abstract}
 
 \noindent\textbf{Keywords:} anytime-valid inference; e-process; condition-based maintenance; false alarms; resource allocation; convex optimisation; Industry 5.0; alarm management; sustainable operations
@@ -199,14 +200,15 @@ Write the cost of a split as money $M(\alpha)$ plus emissions $E(\alpha)$, both 
 \end{algorithmic}
 \end{algorithm}
 
-%%SIM%%
+\input{simulation.tex}
 
 \section{Discussion and conclusion}\label{sec:disc}
-%%DISC%%
+\input{discussion.tex}
 
 \bibliography{refs}
 
 \appendix
-%%APP%%
+\input{appendix.tex}
+\input{appendix_impl.tex}
 
 \end{document}

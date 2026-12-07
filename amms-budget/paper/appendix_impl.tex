@@ -1,0 +1,24 @@
+\section{Implementation details}\label{app:impl}
+
+\paragraph{Monitor.} Score $X=\min(Z^+/c,1)$ with $c=3$ (fleet) or $c=6$ (C-MAPSS); $\mu_0=\E[\min(Z^+/c,1)]$ by numerical integration ($0.1329$ for $c=3$). Twelve bets geometrically spaced from $0.05$ to $0.9/\mu$. Start-time components every $R=90$ epochs with weights $1/((k+1)(k+2))$; components that have not started are omitted. All computations in log space with log-sum-exp. Delay counted as alarm epoch minus fault epoch plus one; undetected faults are charged until the end of the horizon.
+
+\paragraph{Fleet generator.} Four classes of 15 assets; Weibull shapes 2.2, 1.8, 2.5 and 1.3 with scales set so that the five-year fault probabilities are about 0.10, 0.25, 0.40 and 0.60; per-asset lognormal factors (log-scale standard deviation 0.3) on the scale and on the cost rates; post-fault shifts 0.6, 1.0, 0.8 and 1.4; inspection costs 2{,}000, 1{,}500, 4{,}000 and 800~USD with mobilisation emissions 600, 100, 150 and 400~kg; degradation costs 300, 150, 200 and 80~USD per day with energy penalties 10, 40, 400 and 15~kWh per day; carbon price 0.1~USD/kg, grid factor 0.5~kg/kWh. Seeds are fixed for every experiment.
+
+\paragraph{Allocation.} Theorem~\ref{thm:alloc} by bisection on $\nu$ to a tolerance of $10^{-12}$, box $[10^{-8},0.5]$; the solution was checked against a general-purpose constrained optimiser on random instances (largest relative difference $10^{-11}$). Fixed-sample weights by the Lagrangian of the concave power objective. Proportional splits are capped at 0.5 with redistribution.
+
+\paragraph{Asset-by-year schedules.} Each asset starts a component chain at each year boundary with the cell budget, divided over the 90-day restarts inside the year by normalised weights $1/((k+1)(k+2))$. A restart after an alarm or a renewal after repair draws a fresh budget from the fleet reserve (20\% of $A$ held back at the start); a ledger checks at every step that reserve, spent, active and pending budget sum to $A$. The adaptive schedule re-solves Theorem~\ref{thm:alloc} at each year start over the cells that have not started, with the uncommitted budget and with fault probabilities conditional on survival since the last renewal.
+
+\paragraph{C-MAPSS.} Training files \texttt{train\_FD001} and \texttt{train\_FD003} (NASA, public). Engines 1--50 design, 51--100 evaluate. Sensor selection and signs, baseline statistics, $\gamma_{\mathrm{eff}}$ and $\kappa_{\mathrm{eff}}$ use design engines only; baselines use each engine's first 30 cycles. Criticality classes by engine number modulo 3 with inspection costs 5{,}000, 3{,}000 and 1{,}500~USD and delay costs 2{,}000, 800 and 300~USD per cycle.
+
+\paragraph{Software and data.} Python (NumPy, SciPy, Matplotlib). The code, results and figure scripts are provided as supplementary material; the C-MAPSS data are downloaded by script and not redistributed.
+
+\section{Horizon-calibrated charts}\label{app:charts}
+
+Table~\ref{tab:app} reports classical charts on the fleets of Section~\ref{sec:res-fleet}, each with per-asset thresholds calibrated by Monte Carlo on the known healthy distribution. Charts calibrated so that each asset has false-alarm probability $A/N$ over one year raised 4.4--4.7 times the budget over five years, as expected of a guarantee that holds only up to its calibration horizon. A CUSUM calibrated over the full five-year horizon stayed within budget over that horizon (0.83--0.92 of $A$) and, because it uses the known pre- and post-change distributions, detected faster (about 20 days against 41) and was about half as costly as the e-process. Its guarantee, however, ends at the calibration horizon and depends on the healthy distribution being known; the e-process needs neither. Applying Theorem~\ref{thm:alloc} to the CUSUM thresholds, with the Kullback--Leibler rate in place of $\gamma$ and $\log$ of the horizon in place of $\kappa$, lowered its cost by 2.7--3.6\%, so the allocation layer is not specific to e-processes. The single-start e-process, without start-time mixing, cost more than twice as much as the start-time monitor because of the evidence it loses during healthy periods.
+
+\begin{table}[h]
+\centering\small
+\caption{Classical charts and the single-start e-process on the fleets of the main study: false alarms per fleet (mean) over five years, by budget $A$.}
+\label{tab:app}
+\resizebox{\textwidth}{!}{\input{tables/tab_appendix.tex}}
+\end{table}
