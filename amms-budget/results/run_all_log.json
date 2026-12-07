@@ -4,45 +4,51 @@
       "step": "tests: allocation (Theorem 1, Prop 1, Prop 3)",
       "command": "python3 tests/test_alloc.py",
       "returncode": 0,
-      "runtime_s": 0.5
+      "runtime_s": 0.4
     },
     {
       "step": "tests: e-process (incl. start-time monitor)",
       "command": "python3 tests/test_eproc.py",
       "returncode": 0,
-      "runtime_s": 6.5
+      "runtime_s": 4.9
+    },
+    {
+      "step": "tests: fleet detection metrics",
+      "command": "python3 tests/test_fleet.py",
+      "returncode": 0,
+      "runtime_s": 0.6
     },
     {
       "step": "E1 delay model and deficit effect",
       "command": "python3 code/exp_delay.py",
       "returncode": 0,
-      "runtime_s": 158.9
+      "runtime_s": 151.1
     },
     {
       "step": "E2/E3 fleet allocation, comparators, frontier and robustness",
       "command": "python3 code/exp_fleet.py",
       "returncode": 0,
-      "runtime_s": 155.4
+      "runtime_s": 175.7
     },
     {
       "step": "E4 advisory tier",
       "command": "python3 code/exp_advisory.py",
       "returncode": 0,
-      "runtime_s": 39.8
+      "runtime_s": 35.7
     },
     {
       "step": "E5 re-commissioning schedule",
       "command": "python3 code/exp_restart.py",
       "returncode": 0,
-      "runtime_s": 66.5
+      "runtime_s": 68.3
     },
     {
       "step": "E6 C-MAPSS FD001 and FD003 case study (download if needed)",
       "command": "python3 code/cmapss_case.py",
       "returncode": 0,
-      "runtime_s": 2.3
+      "runtime_s": 2.9
     }
   ],
-  "total_runtime_s": 429.8,
+  "total_runtime_s": 439.4,
   "all_ok": true
 }

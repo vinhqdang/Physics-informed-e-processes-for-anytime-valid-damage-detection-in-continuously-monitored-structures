@@ -75,6 +75,10 @@ def h_rows(tables, alpha_rows, cls_rows):
     return h
 
 
+EXTRAP = {"total": 0, "below_grid_cu_thm1": 0, "below_grid_cu_uniform": 0}
+ALPHA_GRID_MIN = 1e-4
+
+
 def run_chunk(r0, r1, ct, cus1y_h, cus_tabs):
     fleets = [make_fleet(SEED0 + r, rho=RHO) for r in range(r0, r1)]
     R = len(fleets)
@@ -106,6 +110,10 @@ def run_chunk(r0, r1, ct, cus1y_h, cus_tabs):
         dets["ep_single_optimal"] = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows["ep_optimal"],
                                                         ct["lams"], R=None, logW0=lw_single, stop_at=f_f)
         k_row = DELTA[cls_f] / 2.0
+        for key_a in ("cu_thm1", "ep_uniform"):
+            EXTRAP["total"] += int(alpha_rows[key_a].size)
+        EXTRAP["below_grid_cu_thm1"] += int(np.sum(alpha_rows["cu_thm1"] < ALPHA_GRID_MIN))
+        EXTRAP["below_grid_cu_uniform"] += int(np.sum(cu_uni < ALPHA_GRID_MIN))
         dets["shewhart_1y"] = Zf > shewhart_threshold(A)
         dets["cusum_1y"] = cusum_alarm_matrix(Zf, k_row, cus1y_h[A][cls_f])
         dets["cusum_h_uniform"] = cusum_alarm_matrix(
@@ -186,7 +194,7 @@ def run_e2(ct):
     for A in A_LIST:
         hs, checks = [], []
         for c in range(F.N_CLASSES):
-            h, achieved = cusum_calibrate(DELTA[c] / 2.0, A / N_ASSETS, seed=500 + 10 * c + int(10 * A))
+            h, achieved = cusum_calibrate(DELTA[c] / 2.0, A / N_ASSETS, seed=500 + 100 * c + int(1000 * A))
             hs.append(h)
             checks.append({"class": CLASS_NAMES[c], "h": h, "achieved_rate_check": achieved})
         cus1y[A] = np.array(hs)
@@ -206,6 +214,12 @@ def run_e2(ct):
     agg = {key: _cat(lst) for key, lst in parts.items()}
 
     res = {}
+    res["_extrapolation_fraction"] = {
+        "horizon_cusum_table_grid_min_alpha": ALPHA_GRID_MIN,
+        "fraction_thm1_cusum_alphas_below_grid": EXTRAP["below_grid_cu_thm1"] / max(EXTRAP["total"] / 2, 1),
+        "fraction_uniform_cusum_alphas_below_grid": EXTRAP["below_grid_cu_uniform"] / max(EXTRAP["total"] / 2, 1),
+        "note": "fractions over all allocated (replication, asset, budget) combinations",
+    }
     for A in A_LIST:
         pols = {pol: summarise(agg[(A, pol)]) for pol in POLICIES}
         gains = {}
@@ -316,9 +330,8 @@ def plot_frontier(fr):
     E = [r["co2_kg"] for r in fr["weights"]]
     ax = axes[0]
     ax.plot(E, M, "o-", ms=4, label="optimal (Thm 1), $w$ = 0 to 1")
-    for w, x, y in zip(ws, E, M):
-        if w in (0.0, 0.5, 1.0):
-            ax.annotate(f"$w$={w:g}", (x, y), textcoords="offset points", xytext=(4, 4), fontsize=8)
+    ax.annotate("$w$=0", (E[0], M[0]), textcoords="offset points", xytext=(-14, 8), fontsize=8)
+    ax.annotate("$w$=1", (E[-1], M[-1]), textcoords="offset points", xytext=(-14, -14), fontsize=8)
     ax.plot([fr["uniform_co2_kg"]], [fr["uniform_money_usd"]], "s", color="C3", ms=4,
             label="uniform allocation")
     ax.set_xlabel("expected CO$_2$ over horizon (kg)")
@@ -338,41 +351,65 @@ def plot_frontier(fr):
 
 
 def run_e3(ct, n_fleets=200, n_draws=20, sigmas=(0.25, 0.5, 1.0)):
+    """Robustness of the plug-in Theorem 1 allocation for both families.
+
+    e-process family: gamma, pi and cD misestimated (lognormal). CUSUM family: Delta (so KL =
+    Delta^2/2), pi and cD misestimated. Evaluated under the true parameters with the model bounds.
+    """
     gam_c, kap_c = ct["gamma"], ct["kappa"]
-    out = {}
+    out = {"e_process": {}, "cusum_theorem1": {}}
+    lo, hi = np.full(N_ASSETS, 1e-8), np.full(N_ASSETS, 0.5)
     for si, sig in enumerate(sigmas):
-        reg_rel, gain_uni, worse = [], [], []
+        reg_ep, gain_ep, worse_ep = [], [], []
+        reg_cu, gain_cu, worse_cu = [], [], []
         for r in range(n_fleets):
             fl = make_fleet(SEED0 + r, rho=RHO)
             cF, cD, pi = fl["cF"], fl["cD"], fl["pi"]
             gam = gam_c[fl["cls"]]
             kap = kap_c[fl["cls"]]
-            opt, _ = solve_allocation(cD * pi / gam, cF, 1.0, np.full(N_ASSETS, 1e-8),
-                                      np.full(N_ASSETS, 0.5))
+            kl = ct["kl"][fl["cls"]]
+            kap_cu = ct["kappa_cusum"][fl["cls"]]
+            delta = fl["delta"]
             uni = np.full(N_ASSETS, 1.0 / N_ASSETS)
-            J_opt = float(np.sum(model_cost(opt, cF, cD, pi, gam, kap)))
-            J_uni = float(np.sum(model_cost(uni, cF, cD, pi, gam, kap)))
+            opt_ep, _ = solve_allocation(cD * pi / gam, cF, 1.0, lo, hi)
+            opt_cu, _ = solve_allocation(cD * pi / kl, cF, 1.0, lo, hi)
+            J_ep_opt = float(np.sum(model_cost(opt_ep, cF, cD, pi, gam, kap)))
+            J_ep_uni = float(np.sum(model_cost(uni, cF, cD, pi, gam, kap)))
+            J_cu_opt = float(np.sum(model_cost(opt_cu, cF, cD, pi, kl, kap_cu)))
+            J_cu_uni = float(np.sum(model_cost(uni, cF, cD, pi, kl, kap_cu)))
             rng = np.random.default_rng(9000 + 1000 * si + r)
             for _ in range(n_draws):
-                g_hat = gam * np.exp(sig * rng.standard_normal(N_ASSETS))
-                p_hat = np.minimum(pi * np.exp(sig * rng.standard_normal(N_ASSETS)), 1.0 - 1e-9)
-                c_hat = cD * np.exp(sig * rng.standard_normal(N_ASSETS))
-                al, _ = solve_allocation(c_hat * p_hat / g_hat, cF, 1.0, np.full(N_ASSETS, 1e-8),
-                                         np.full(N_ASSETS, 0.5))
+                eg = np.exp(sig * rng.standard_normal(N_ASSETS))
+                ep_ = np.exp(sig * rng.standard_normal(N_ASSETS))
+                ec = np.exp(sig * rng.standard_normal(N_ASSETS))
+                ed = np.exp(sig * rng.standard_normal(N_ASSETS))
+                p_hat = np.minimum(pi * ep_, 1.0 - 1e-9)
+                c_hat = cD * ec
+                # e-process family
+                al, _ = solve_allocation(c_hat * p_hat / (gam * eg), cF, 1.0, lo, hi)
                 J_hat = float(np.sum(model_cost(al, cF, cD, pi, gam, kap)))
-                reg_rel.append((J_hat - J_opt) / J_opt)
-                gain_uni.append(J_uni - J_hat)
-                worse.append(J_hat > J_uni)
-        reg_rel = np.array(reg_rel)
-        gain_uni = np.array(gain_uni)
-        out[str(sig)] = {
-            "sigma": sig, "n_fleets": n_fleets, "n_draws_per_fleet": n_draws,
-            "regret_vs_true_optimal_relative": ci(reg_rel),
-            "gain_vs_uniform_usd": ci(gain_uni),
-            "share_worse_than_uniform": float(np.mean(worse)),
-        }
-        print(f"  sigma={sig}: regret {100 * reg_rel.mean():.2f}%, gain vs uniform "
-              f"{gain_uni.mean():.0f} USD, worse than uniform {100 * np.mean(worse):.1f}%", flush=True)
+                reg_ep.append((J_hat - J_ep_opt) / J_ep_opt)
+                gain_ep.append(J_ep_uni - J_hat)
+                worse_ep.append(J_hat > J_ep_uni)
+                # CUSUM Theorem-1 family: Delta misestimated, KL = Delta^2 / 2
+                kl_hat = (delta * ed) ** 2 / 2.0
+                al, _ = solve_allocation(c_hat * p_hat / kl_hat, cF, 1.0, lo, hi)
+                J_hat = float(np.sum(model_cost(al, cF, cD, pi, kl, kap_cu)))
+                reg_cu.append((J_hat - J_cu_opt) / J_cu_opt)
+                gain_cu.append(J_cu_uni - J_hat)
+                worse_cu.append(J_hat > J_cu_uni)
+        for key, reg, gain, worse in (("e_process", reg_ep, gain_ep, worse_ep),
+                                      ("cusum_theorem1", reg_cu, gain_cu, worse_cu)):
+            reg = np.array(reg)
+            gain = np.array(gain)
+            out[key][str(sig)] = {
+                "sigma": sig, "n_fleets": n_fleets, "n_draws_per_fleet": n_draws,
+                "regret_vs_true_optimal_relative": ci(reg),
+                "gain_vs_uniform_usd": ci(gain),
+                "share_worse_than_uniform": float(np.mean(worse)),
+            }
+            print(f"  {key} sigma={sig}: regret {100 * reg.mean():.2f}%, gain vs uniform "
+                  f"{gain.mean():.0f} USD, worse than uniform {100 * np.mean(worse):.1f}%", flush=True)
     return out
 
 
@@ -381,6 +418,7 @@ def main():
     ct = class_table()
     print("gamma", np.round(ct["gamma"], 4), "kappa(restart)", np.round(ct["kappa"], 2), flush=True)
     e2, cus1y_check, tabs = run_e2(ct)
+    extrap_frac = e2.pop("_extrapolation_fraction")
     e2_out = {
         "experiment": "E2 fleet allocation (start-time e-process; detector-agnostic comparators)",
         "reps": REPS, "n_assets": N_ASSETS, "classes": CLASS_NAMES, "horizon_epochs": H,
@@ -402,6 +440,7 @@ def main():
         "policy_notes": ("all detectors restart after each alarm (inspection resets the monitor); "
                          "delay counted in epochs (t - f + 1); undetected faulted assets carry H - f"),
         "A": e2,
+        "horizon_cusum_extrapolation_usage": extrap_frac,
     }
     plot_e2(e2)
     print("E2 figure written", flush=True)
@@ -415,11 +454,13 @@ def main():
     t1 = time.time()
     e3 = run_e3(ct)
     save_json({
-        "experiment": "E3 robustness: plug-in optimal allocation under lognormal misestimation",
-        "perturbed_inputs": ["gamma", "pi", "cD (money and energy)"],
+        "experiment": "E3 robustness: plug-in Theorem 1 allocation under lognormal misestimation",
+        "perturbed_inputs": {"e_process": ["gamma", "pi", "cD (money and energy)"],
+                             "cusum_theorem1": ["Delta (KL = Delta^2/2)", "pi", "cD"]},
         "n_fleets": 200, "n_draws_per_fleet": 20,
         "evaluation": "expected model cost under true parameters (analytic, no simulation)",
-        "sigmas": e3,
+        "sigmas": e3["e_process"],
+        "cusum_theorem1_sigmas": e3["cusum_theorem1"],
         "runtime_s": round(time.time() - t1, 1),
     }, "e3_robust.json")
     print(f"E2/E3 done in {time.time() - t0:.1f}s", flush=True)

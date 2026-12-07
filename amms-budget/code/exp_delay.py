@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import save_json, save_fig, setup_style  # noqa: E402
 from eproc import (mu0, bet_grid, growth_rate, kappa, kappa_restart, score,  # noqa: E402
-                   delay_bound, start_logW_rows, first_hits)
+                   delay_bound, start_logW_rows, first_hits, eta_null)
 
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -105,6 +105,7 @@ def main():
 
     # deficit effect (panel b)
     gd, lsd = growth_rate(DEF_DELTA, m0, lams, c=3.0, n=200000, seed=77)
+    eta_d = eta_null(lsd, m0, c=3.0, n=400000, seed=78)
     rng = np.random.default_rng(SEED + 999)
     deficit = []
     for m in WARMUPS:
@@ -112,7 +113,11 @@ def main():
         Xh = score(rng.standard_normal((DEF_RUNS, m)))
         Xp = score(rng.normal(DEF_DELTA, 1.0, (DEF_RUNS, DEF_POST)))
         X = np.concatenate([Xh, Xp], axis=1)
-        entry = {"warmup_epochs": m}
+        k_m = m // R
+        kap_m = kappa_restart(lams, m0, lsd, R, eta=eta_d, k_star=k_m, deficit=eta_d * (m - k_m * R))
+        entry = {"warmup_epochs": m, "k_star": k_m, "deficit_eta_times_epochs": eta_d * (m - k_m * R),
+                 "log_inv_pi_kstar": float(np.log((k_m + 1.0) * (k_m + 2.0))),
+                 "bound_D_for_this_warmup": float(delay_bound(DEF_ALPHA, gd, kap_m))}
         for label, Rv in (("single_start", None), ("start_time", R)):
             lw = start_logW_rows(X, m0, lams, Rv)
             first = first_hits(lw, np.full(DEF_RUNS, -np.log(DEF_ALPHA)))
@@ -125,11 +130,12 @@ def main():
         deficit.append(entry)
         print(f"warm-up m={m}: single {entry['single_start']['mean_delay_from_fault']:.1f}, "
               f"start-time {entry['start_time']['mean_delay_from_fault']:.1f}", flush=True)
-    bound_def_start = float(delay_bound(DEF_ALPHA, gd, kappa_restart(lams, m0, lsd, R, eta=0.0,
-                                                                     fault_horizon=None, k_star=0)))
-    deficit_info = {"delta": DEF_DELTA, "alpha": DEF_ALPHA, "gamma": gd,
+    deficit_info = {"delta": DEF_DELTA, "alpha": DEF_ALPHA, "gamma": gd, "lambda_star": lsd,
+                    "eta_null": eta_d,
                     "n_runs": DEF_RUNS, "post_fault_cap": DEF_POST, "seed": SEED + 999,
-                    "rows": deficit, "reference_bound_start_time_k0": bound_def_start,
+                    "bound_note": ("per warm-up m: kappa = log|L| + B + log((k*+1)(k*+2)) + eta (m - k* R), "
+                                   "k* = floor(m / R); bound = (log(1/alpha) + kappa) / gamma"),
+                    "rows": deficit,
                     "reference_bound_single_start": float(delay_bound(
                         DEF_ALPHA, gd, kappa(lams, m0, lam_star=lsd)))}
 
@@ -182,7 +188,8 @@ def main():
             label="single start")
     ax.plot(xm, [e["start_time"]["mean_delay_from_fault"] for e in deficit], "o-", color="C0",
             label="start-time, R=90")
-    ax.axhline(deficit_info["reference_bound_start_time_k0"], color="C0", ls="--", lw=0.8)
+    ax.plot(xm, [e["bound_D_for_this_warmup"] for e in deficit], "--", color="C0", lw=0.9,
+            label="bound, start-time")
     ax.set_xlabel("healthy warm-up before fault (epochs)")
     ax.set_ylabel("mean delay from fault (epochs)")
     ax.set_title(f"(b) deficit, $\\Delta$={DEF_DELTA}, $\\alpha$={DEF_ALPHA:g}")

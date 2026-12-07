@@ -312,15 +312,17 @@ def eta_null(lam, mu, c=C_SCORE, n=400000, seed=0):
     return float(-np.mean(np.log1p(lam * (xs - mu))))
 
 
-def kappa_restart(lams, mu, lam_star, R, eta=0.0, fault_horizon=None, k_star=None):
-    """kappa = log|Lambda| + B + E[log(1/pi_{k*})] + eta R / 2   (DESIGN.md 7.1).
+def kappa_restart(lams, mu, lam_star, R, eta=0.0, fault_horizon=None, k_star=None, deficit=None):
+    """kappa = log|Lambda| + B + E[log(1/pi_{k*})] + d   (DESIGN.md 7.1).
 
     B = log(1 + lam_star (1 - mu)). Faults uniform on [0, fault_horizon) give k* = floor(tau / R);
-    pass k_star to use a deterministic start instead (then E[log 1/pi] = log pi^{-1}).
+    pass k_star to use a deterministic start instead (E[log 1/pi] = log((k*+1)(k*+2))).
+    The deficit d defaults to eta R / 2 (expected deficit of a uniformly placed start); pass
+    deficit explicitly for a known deficit eta (m - k* R) at a fixed fault epoch m.
     """
     lams = np.asarray(lams, dtype=float)
     B = float(np.log1p(lam_star * (1.0 - mu)))
-    d = eta * R / 2.0
+    d = eta * R / 2.0 if deficit is None else float(deficit)
     if k_star is not None:
         e_logpi = float(np.log((k_star + 1.0) * (k_star + 2.0)))
     else:

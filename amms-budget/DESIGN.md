@@ -192,3 +192,17 @@ heterogeneity in gamma. Score scale c = 6 to avoid saturation. Start-time mixtur
 at RUL > 125 and RUL > 200. Half the engines of each subset estimate gamma per fault mode; the
 other half evaluate. Report delay versus log(1/alpha) (slope vs 1/gamma) and the allocation
 comparison; state plainly if the gain is small.
+
+**7.5 Revision v3 (after independent review).** Clarifications and corrections that do not change
+the model:
+- Unstarted components are not counted: W^R_t sums only components started by epoch t, so the weight
+  sum_{k > floor(t/R)} pi_k of not-yet-started components is dropped. This is conservative; the
+  Ville bound still holds.
+- Lemma 2 for the start-time monitor: kappa = log|Lambda| + B + E[log(1/pi_{k*})] + deficit, where for
+  a fixed fault epoch m the deficit is eta (m - k* R) with k* = floor(m/R); for uniform fault times
+  the deficit is eta R/2 (as in 7.1).
+- The horizon CUSUM table extrapolation below alpha = 1e-4 is reported as the measured fraction of
+  allocated alphas that falls below the grid (not assumed to be negligible).
+- C-MAPSS: sensor set and signs use estimation engines only; the delay model (gamma_eff, kappa_eff) is
+  fitted on the evaluation window definition, and the theoretical gamma/kappa are reported alongside.
+- E3 covers the CUSUM Theorem 1 allocation as well as the e-process allocation.

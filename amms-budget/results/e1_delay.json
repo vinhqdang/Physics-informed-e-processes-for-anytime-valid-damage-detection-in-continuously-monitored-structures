@@ -128,7 +128,7 @@
         "fitted_intercept": 11.068500000000002,
         "slope_over_inv_gamma": 1.1191285633834562
       },
-      "runtime_s": 36.7
+      "runtime_s": 32.4
     },
     "0.75": {
       "delta": 0.75,
@@ -231,7 +231,7 @@
         "fitted_intercept": 5.536499999999997,
         "slope_over_inv_gamma": 1.110897736393476
       },
-      "runtime_s": 37.6
+      "runtime_s": 35.8
     },
     "1.0": {
       "delta": 1.0,
@@ -334,7 +334,7 @@
         "fitted_intercept": 3.8127499999999923,
         "slope_over_inv_gamma": 1.0760891335041092
       },
-      "runtime_s": 38.4
+      "runtime_s": 37.9
     },
     "1.5": {
       "delta": 1.5,
@@ -444,12 +444,19 @@
     "delta": 0.75,
     "alpha": 0.01,
     "gamma": 0.2521812507275977,
+    "lambda_star": 4.335716065242229,
+    "eta_null": 0.2778786707734035,
     "n_runs": 1000,
     "post_fault_cap": 3000,
     "seed": 21239,
+    "bound_note": "per warm-up m: kappa = log|L| + B + log((k*+1)(k*+2)) + eta (m - k* R), k* = floor(m / R); bound = (log(1/alpha) + kappa) / gamma",
     "rows": [
       {
         "warmup_epochs": 0,
+        "k_star": 0,
+        "deficit_eta_times_epochs": 0.0,
+        "log_inv_pi_kstar": 0.6931471805599453,
+        "bound_D_for_this_warmup": 37.050371335549485,
         "single_start": {
           "false_alarm_before_fault_fraction": 0.0,
           "mean_delay_from_fault": 26.468,
@@ -463,6 +470,10 @@
       },
       {
         "warmup_epochs": 100,
+        "k_star": 1,
+        "deficit_eta_times_epochs": 2.778786707734035,
+        "log_inv_pi_kstar": 1.791759469228055,
+        "bound_D_for_this_warmup": 52.425816517199614,
         "single_start": {
           "false_alarm_before_fault_fraction": 0.0,
           "mean_delay_from_fault": 61.872,
@@ -476,6 +487,10 @@
       },
       {
         "warmup_epochs": 300,
+        "k_star": 3,
+        "deficit_eta_times_epochs": 8.336360123202105,
+        "log_inv_pi_kstar": 2.995732273553991,
+        "bound_D_for_this_warmup": 79.23806445508349,
         "single_start": {
           "false_alarm_before_fault_fraction": 0.001,
           "mean_delay_from_fault": 93.14414414414415,
@@ -489,6 +504,10 @@
       },
       {
         "warmup_epochs": 1000,
+        "k_star": 11,
+        "deficit_eta_times_epochs": 2.778786707734035,
+        "log_inv_pi_kstar": 5.049856007249537,
+        "bound_D_for_this_warmup": 65.34547858018473,
         "single_start": {
           "false_alarm_before_fault_fraction": 0.007,
           "mean_delay_from_fault": 156.80261832829808,
@@ -501,7 +520,6 @@
         }
       }
     ],
-    "reference_bound_start_time_k0": 37.050371335549485,
     "reference_bound_single_start": 34.30176421840629
   },
   "summary": {
@@ -511,5 +529,5 @@
     "mean_ratio_slope_over_inv_gamma_single_start": 1.0972543185191932,
     "all_start_time_means_below_bound": true
   },
-  "runtime_s": 157.3
+  "runtime_s": 149.8
 }

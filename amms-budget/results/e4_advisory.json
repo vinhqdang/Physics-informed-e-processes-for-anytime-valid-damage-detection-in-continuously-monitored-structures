@@ -8,104 +8,104 @@
   "by_capacity": {
     "1": {
       "capacity_H": 1,
-      "planned_sum_u_mean": 0.9999999999998044,
+      "planned_sum_u_mean": 0.9999999999998833,
       "realised_false_advisories_fleet": {
-        "mean": 0.428,
-        "sd": 0.6657771843937424,
+        "mean": 0.429,
+        "sd": 0.6522149832565827,
         "p2_5": 0.0,
         "p97_5": 2.0
       },
-      "realised_false_advisories_nofault_assets_mean": 0.237,
-      "share_fleets_with_false_advisory": 0.339,
+      "realised_false_advisories_nofault_assets_mean": 0.284,
+      "share_fleets_with_false_advisory": 0.351,
       "within_capacity_mean": true,
       "ville_bound_H": 1,
-      "advisories_total_mean": 20.905,
+      "advisories_total_mean": 20.971,
       "mean_lead_time_epochs_days": 0.0,
       "detected_assets_with_true_advisory_share": 1.0,
-      "detected_assets_mean": 20.477,
+      "detected_assets_mean": 20.542,
       "faulted_assets_mean": 21.429,
-      "model_cost_advisory_design_usd": 335782.6453840802
+      "model_cost_advisory_design_usd": 139354.90994587258
     },
     "2": {
       "capacity_H": 2,
-      "planned_sum_u_mean": 1.9999999999993339,
+      "planned_sum_u_mean": 1.9999999999993503,
       "realised_false_advisories_fleet": {
-        "mean": 0.918,
-        "sd": 0.95193601790361,
+        "mean": 0.898,
+        "sd": 0.9646380287582107,
         "p2_5": 0.0,
         "p97_5": 3.0
       },
-      "realised_false_advisories_nofault_assets_mean": 0.499,
-      "share_fleets_with_false_advisory": 0.604,
+      "realised_false_advisories_nofault_assets_mean": 0.554,
+      "share_fleets_with_false_advisory": 0.586,
       "within_capacity_mean": true,
       "ville_bound_H": 2,
-      "advisories_total_mean": 21.213,
-      "mean_lead_time_epochs_days": 2.127221563981043,
-      "detected_assets_with_true_advisory_share": 0.9892074034282365,
-      "detected_assets_mean": 20.477,
+      "advisories_total_mean": 21.3,
+      "mean_lead_time_epochs_days": 2.176904176904177,
+      "detected_assets_with_true_advisory_share": 0.9906532956868854,
+      "detected_assets_mean": 20.542,
       "faulted_assets_mean": 21.429,
-      "model_cost_advisory_design_usd": 326278.77753826557
+      "model_cost_advisory_design_usd": 135513.56501371515
     },
     "5": {
       "capacity_H": 5,
-      "planned_sum_u_mean": 4.999999999998219,
+      "planned_sum_u_mean": 4.999999999998097,
       "realised_false_advisories_fleet": {
-        "mean": 2.538,
-        "sd": 1.5443253999533069,
+        "mean": 2.387,
+        "sd": 1.5024940893356247,
         "p2_5": 0.0,
         "p97_5": 6.0
       },
-      "realised_false_advisories_nofault_assets_mean": 1.35,
-      "share_fleets_with_false_advisory": 0.933,
+      "realised_false_advisories_nofault_assets_mean": 1.497,
+      "share_fleets_with_false_advisory": 0.912,
       "within_capacity_mean": true,
       "ville_bound_H": 5,
-      "advisories_total_mean": 22.175,
-      "mean_lead_time_epochs_days": 5.157204345152695,
-      "detected_assets_with_true_advisory_share": 0.9530692972603408,
-      "detected_assets_mean": 20.477,
+      "advisories_total_mean": 22.331,
+      "mean_lead_time_epochs_days": 5.300045392646391,
+      "detected_assets_with_true_advisory_share": 0.9651932625839743,
+      "detected_assets_mean": 20.542,
       "faulted_assets_mean": 21.429,
-      "model_cost_advisory_design_usd": 313812.55692929507
+      "model_cost_advisory_design_usd": 130561.77426961383
     },
     "10": {
       "capacity_H": 10,
-      "planned_sum_u_mean": 9.999999999996806,
+      "planned_sum_u_mean": 9.999999999996442,
       "realised_false_advisories_fleet": {
-        "mean": 5.442,
-        "sd": 1.9805450155345012,
-        "p2_5": 2.0,
+        "mean": 5.137,
+        "sd": 2.1593734956912605,
+        "p2_5": 1.9750000000000014,
         "p97_5": 10.0
       },
-      "realised_false_advisories_nofault_assets_mean": 2.962,
+      "realised_false_advisories_nofault_assets_mean": 3.19,
       "share_fleets_with_false_advisory": 0.999,
       "within_capacity_mean": true,
       "ville_bound_H": 10,
-      "advisories_total_mean": 23.876,
-      "mean_lead_time_epochs_days": 7.451203501094092,
-      "detected_assets_with_true_advisory_share": 0.892708892904234,
-      "detected_assets_mean": 20.477,
+      "advisories_total_mean": 24.115,
+      "mean_lead_time_epochs_days": 7.66409820384738,
+      "detected_assets_with_true_advisory_share": 0.9160743841884919,
+      "detected_assets_mean": 20.542,
       "faulted_assets_mean": 21.429,
-      "model_cost_advisory_design_usd": 304583.3363702005
+      "model_cost_advisory_design_usd": 126953.84970097366
     },
     "20": {
       "capacity_H": 20,
-      "planned_sum_u_mean": 19.99999999999718,
+      "planned_sum_u_mean": 19.999999999995747,
       "realised_false_advisories_fleet": {
-        "mean": 11.148,
-        "sd": 2.5955409518697317,
+        "mean": 10.846,
+        "sd": 2.7378421758347904,
         "p2_5": 6.0,
         "p97_5": 16.0
       },
-      "realised_false_advisories_nofault_assets_mean": 6.808,
+      "realised_false_advisories_nofault_assets_mean": 6.852,
       "share_fleets_with_false_advisory": 1.0,
       "within_capacity_mean": true,
       "ville_bound_H": 20,
-      "advisories_total_mean": 27.868,
-      "mean_lead_time_epochs_days": 10.212506047411708,
-      "detected_assets_with_true_advisory_share": 0.8075401670166529,
-      "detected_assets_mean": 20.477,
+      "advisories_total_mean": 27.898,
+      "mean_lead_time_epochs_days": 9.976718009478674,
+      "detected_assets_with_true_advisory_share": 0.8217310875279914,
+      "detected_assets_mean": 20.542,
       "faulted_assets_mean": 21.429,
-      "model_cost_advisory_design_usd": 296902.26112027874
+      "model_cost_advisory_design_usd": 123657.01693787059
     }
   },
-  "runtime_s": 38.2
+  "runtime_s": 34.3
 }

@@ -12,14 +12,15 @@ generators are seeded.
 | `code/alloc.py` | Theorem 1 solver `solve_allocation`, `total_cost`, `objective`, `kl_gain` (Prop. 1), `restart_schedule` (Prop. 3), `harmonic`, `equal`. |
 | `code/fleet.py` | Synthetic fleet (4 classes x 15 assets), class parameters (including the section 7.3 emission parameters), class table (gamma, kappa, eta, KL), Shewhart and CUSUM detectors, horizon-calibrated CUSUM table, detection metrics. |
 | `code/exp_delay.py` | E1: delay of the start-time monitor versus the Lemma 2 bound; deficit effect (warm-up before the fault) for single-start and start-time monitors. |
-| `code/exp_fleet.py` | E2: eight detector and allocation policies on common fleets (1000 replications); bi-objective money/CO2 frontier; E3 robustness. |
+| `code/exp_fleet.py` | E2: eight detector and allocation policies on common fleets (1000 replications); bi-objective money/CO2 frontier; E3 robustness for the e-process and CUSUM Theorem 1 allocations. |
 | `code/exp_advisory.py` | E4: advisory tier (Proposition 2), first-crossing semantics on the start-time monitor. |
 | `code/exp_restart.py` | E5: budgets over re-commissioning cycles (Proposition 3). |
-| `code/cmapss_case.py` | E6: NASA C-MAPSS FD001 and FD003 case study (c = 6, start-time monitor); `--download` fetches both training files. |
+| `code/cmapss_case.py` | E6: NASA C-MAPSS FD001 and FD003 case study (c = 6, start-time monitor). Sensor signs are chosen from estimation engines only; the delay model is calibrated on the evaluation window definition; `--download` fetches both training files. |
 | `code/common.py` | Paths, JSON writer, figure style (vector PDF, 7 in wide, fonts at least 8 pt, Type 42 fonts). |
 | `code/run_all.py` | Runs the tests and every experiment in order; writes `results/run_all_log.json`. |
-| `tests/test_alloc.py` | Allocation tests: SLSQP comparison on 20 random instances, KKT conditions, Proposition 1 identity, slack budget, Proposition 3 checks. |
-| `tests/test_eproc.py` | E-process tests: closed-form `mu0`; first crossings against brute force; start-time closed form against the direct component sum; restart chain against a sequential simulation; Ville validity of the start-time mixture under the null (Monte Carlo); `kappa_restart` components. |
+| `tests/test_alloc.py` | Allocation tests: SLSQP comparison on 20 random instances, KKT conditions, Proposition 1 identity, slack budget; Proposition 3 closed form alpha_k = delta^k a/(delta^k cF + nu) and geometric behaviour when cF << nu; equal split at delta = 1. |
+| `tests/test_eproc.py` | E-process tests: closed-form `mu0`; first crossings against brute force; start-time closed form against the direct component sum; restart chain against a sequential simulation; two-sided null bands for the single-start and start-time monitors (rate within 3 pooled SEs of a brute-force reference, Ville bound, and a lower bound so a non-alarming monitor fails); `kappa_restart` terms individually (E[log 1/pi_{k*}] by direct enumeration and Monte Carlo, the eta R/2 deficit, deterministic-start branch). |
+| `tests/test_fleet.py` | Hand-made checks of `detection_metrics`: false alarm before fault, detection, censoring at H - f, restart after an alarm, money/CO2/total formulas. |
 | `results/*.json` | `e1_delay`, `e2_fleet`, `e3_robust`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `run_all_log`. |
 | `figures/*.pdf` | `fig_e1_delay`, `fig_e2_cost_fa`, `fig_e2_pareto`, `fig_e4_advisory`, `fig_e5_restart`, `fig_e6_cmapss`. |
 | `data/` | Downloaded C-MAPSS files (`train_FD001.txt`, `train_FD003.txt`). Git-ignored by the repository `.gitignore`; not redistributed. |
@@ -60,6 +61,7 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
 
 ## Choices and deviations from the design text
 
+- Unstarted components: the start-time mixture sums only components that have started by epoch t, so the weight of not-yet-started components (sum of pi_k over k > floor(t/R)) is not counted in W^R_t. This is conservative: Ville's bound still holds, and the wealth is never overstated.
 - Restart `kappa` (section 7.1): `log|Lambda| + B + E[log 1/pi_{k*}] + eta R / 2`, with
   `B = log(1 + lam* (1 - mu))`, `eta = -E_null log(1 + lam* (X - mu))` (Monte Carlo), and k* uniform
   over the horizon for the fleet. For E1 and the fresh C-MAPSS windows the fault starts at the
@@ -70,9 +72,12 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
 - `crossing_times_levels` takes the bet grid as a fourth argument, because the mixture needs it.
 - E2 comparators: detector-agnostic allocation uses Theorem 1 with the e-process gamma for the
   e-process family and with `KL = Delta^2/2` for the CUSUM family. The horizon CUSUM thresholds are
-  Monte Carlo quantiles of the running maximum over 1825 epochs (600000 runs per class), with linear
-  extrapolation in `log(1/alpha)` below the simulated grid (alpha < 1e-4). Allocated alphas down to
-  1e-8 therefore rely on this extrapolation.
+  Monte Carlo quantiles of the running maximum over 1825 epochs (600000 runs per class). Below the
+  simulated grid (alpha < 1e-4) the table is extrapolated linearly in `log(1/alpha)`; the fraction of
+  allocated alphas that actually falls below the grid is recorded in `e2_fleet.json`
+  (`horizon_cusum_extrapolation_usage`) and reported in the results.
+- One-year CUSUM calibration: 50000 Monte Carlo runs per (class, A), a distinct seed per (class, A),
+  and the achieved rate is checked on 50000 independent runs.
 - The E2 policy list follows section 7.2. The earlier pi-proportional and cost-proportional
   allocations were dropped from E2 to keep the run time reasonable.
 - The E2 frontier (section 7.3) normalises each fleet's money and CO2 by its uniform-allocation
@@ -80,12 +85,22 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
 - E4 uses first-crossing semantics (no restart) for both the advisory and the alarm, so the Ville
   bound applies per asset.
 - E3 is evaluated analytically (expected model cost under the true parameters) over 200 fleets,
-  20 perturbation draws each.
+  20 perturbation draws each, for both families: the e-process (gamma, pi, cD misestimated) and the
+  CUSUM Theorem 1 allocation (Delta, pi, cD misestimated; KL = Delta^2/2).
 - C-MAPSS: bets are built per engine as `geometric(0.05, 0.9 / mu_e)`, because the allowance makes
-  `mu_e` exceed `mu0`; `lam * mu_e < 1` must hold. The class `gamma` is the mean of per-engine gammas
-  over engines 1 to 50 of each subset (RUL <= 100 windows).
-- C-MAPSS delay bound: the estimation-engine kappa uses each engine's monitored horizon; the window
-  delays use a fresh monitor at the window start (k* = 0).
+  `mu_e` exceed `mu0`; `lam * mu_e < 1` must hold.
+- C-MAPSS sensors and signs: a candidate sensor (of 12 trend candidates) is kept only if its trend sign
+  agrees across at least 90% of estimation engines (1-50) in BOTH subsets, with the same majority sign;
+  that sign is applied. Evaluation engines are not used. The kept set is in `e6_cmapss.json`.
+- C-MAPSS delay model: estimated on estimation engines with the window definition used for evaluation
+  (fresh monitor at the RUL = 150 window start, alpha in {1e-1..1e-4}). Least squares of delay on
+  log(1/alpha) gives `gamma_eff` and `kappa_eff`; the allocation uses `a_i = cD_i / gamma_eff`. The
+  theoretical gamma and kappa are kept, and `mean_over_bound` is reported for both bounds. Censored
+  delays use the remaining window length as a labelled lower bound; counts are reported.
+- C-MAPSS early alarms (RUL > 150) are reported per engine. The null bound does not apply there.
+- E5 drops the Bonferroni schedule because the Bonferroni split alpha_tot/K is identical to the equal split.
+- E1 deficit panel: the bound drawn for each warm-up m uses k* = floor(m/R), E[log 1/pi_{k*}] and the
+  deficit eta (m - k* R) at lambda*.
 - Fleet heterogeneity uses two independent lognormal(0, 0.3) draws per asset: one multiplies the
   Weibull scale, the other multiplies the cost rates (money and energy).
 - Weibull shapes (2.2, 1.8, 2.5, 1.3) and the post-fault shifts are illustrative choices.

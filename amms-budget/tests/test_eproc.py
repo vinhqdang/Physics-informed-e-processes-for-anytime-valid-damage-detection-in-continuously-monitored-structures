@@ -53,14 +53,31 @@ def test_linear_restart_consistent_with_log_crossing():
 
 
 def test_mixture_is_valid_under_null():
-    # Ville: P(ever alarm under the healthy null) <= alpha (checked loosely by Monte Carlo)
+    """Single-start mixture: two-sided band against a brute-force reference and Ville's bound."""
     rng = np.random.default_rng(13)
     m = mu0(3.0)
     lams = bet_grid(m, 12)
-    X = score(rng.normal(0.0, 1.0, (4000, 1000)))
-    t = alarm_times(X, m, [0.05], lams)[0]
-    rate = np.mean(t >= 0)
-    assert rate <= 0.05 + 3 * np.sqrt(0.05 * 0.95 / 4000), rate
+    alpha, T = 0.2, 150
+    n_fast, n_ref = 4000, 300
+    X = score(rng.normal(0.0, 1.0, (n_fast, T)))
+    rate_fast = float(np.mean(alarm_times(X, m, [alpha], lams)[0] >= 0))
+    Xr = score(rng.normal(0.0, 1.0, (n_ref, T)))
+    rate_ref = float(np.mean([
+        np.any(_brute_single_logW(Xr[r], m, lams) >= -np.log(alpha)) for r in range(n_ref)]))
+    p = 0.5 * (rate_fast + rate_ref)
+    se_pool = np.sqrt(max(p * (1 - p), 1e-12) * (1.0 / n_fast + 1.0 / n_ref))
+    assert abs(rate_fast - rate_ref) <= 3 * se_pool, (rate_fast, rate_ref)
+    assert rate_fast <= alpha + 3 * np.sqrt(alpha * (1 - alpha) / n_fast), rate_fast
+    assert rate_fast >= 0.03, rate_fast
+
+
+def _brute_single_logW(x, mu, lams):
+    """Direct single-start wealth: log of mean_l prod_{s<=t} (1 + lam (X_s - mu))."""
+    T = len(x)
+    out = np.zeros(T)
+    for t in range(T):
+        out[t] = np.log(np.mean(np.prod(1.0 + lams[:, None] * (x[None, :t + 1] - mu), axis=1)))
+    return out
 
 
 def test_growth_rate_positive_under_shift():
@@ -113,28 +130,71 @@ def test_start_time_restart_matches_sequential_simulation():
         assert np.array_equal(fast[r], slow), r
 
 
-def test_start_time_valid_under_null():
-    # Ville for the start-time mixture: P(ever alarm | healthy) <= alpha; checked by Monte Carlo
+def _brute_first_alarm(x, mu, lams, R, alpha):
+    """First alarm of the start-time monitor computed with the brute-force component sum."""
+    lw = _brute_start_logW(x, mu, lams, R)
+    hit = np.flatnonzero(lw >= -np.log(alpha))
+    return int(hit[0]) if hit.size else -1
+
+
+def test_start_time_null_two_sided_band():
+    """Two-sided check of the start-time monitor under the healthy null.
+
+    (a) the closed-form false-alarm rate must agree with a brute-force reference within 3 pooled
+        standard errors (a monitor with wrong weights or no alarms fails this band);
+    (b) it must satisfy Ville's bound rate <= alpha + 3 se;
+    (c) it must actually alarm (rate bounded below).
+    """
     rng = np.random.default_rng(31)
     m = mu0(3.0)
     lams = bet_grid(m, 12)
-    alpha = 0.05
-    n, T = 5000, 1000
-    X = score(rng.standard_normal((n, T)))
-    lw = start_logW_rows(X, m, lams, 90)
-    rate = np.mean(np.any(lw >= -np.log(alpha), axis=1))
-    se = np.sqrt(alpha * (1 - alpha) / n)
-    assert rate <= alpha + 3 * se, (rate, alpha)
+    alpha, T = 0.2, 150
+    n_fast, n_ref = 4000, 300
+    Xf = score(rng.standard_normal((n_fast, T)))
+    lw = start_logW_rows(Xf, m, lams, 90)
+    rate_fast = float(np.mean(np.any(lw >= -np.log(alpha), axis=1)))
+    Xr = score(rng.standard_normal((n_ref, T)))
+    rate_ref = float(np.mean([_brute_first_alarm(Xr[r], m, lams, 90, alpha) >= 0 for r in range(n_ref)]))
+    p = 0.5 * (rate_fast + rate_ref)
+    se_pool = np.sqrt(max(p * (1 - p), 1e-12) * (1.0 / n_fast + 1.0 / n_ref))
+    assert abs(rate_fast - rate_ref) <= 3 * se_pool, (rate_fast, rate_ref, se_pool)
+    assert rate_fast <= alpha + 3 * np.sqrt(alpha * (1 - alpha) / n_fast), rate_fast
+    assert rate_fast >= 0.03, rate_fast  # the monitor must alarm at all
 
 
-def test_kappa_restart_components():
+def test_kappa_restart_terms_individually():
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    lam_star = lams[5]
+    R, H, eta = 90, 1825, 0.3
+    # log|Lambda| and B separately
+    logL = np.log(lams.size)
+    B = np.log1p(lam_star * (1 - m))
+    # E[log(1/pi_{k*})] by direct enumeration over every integer fault epoch in the horizon
+    tau = np.arange(H)
+    kstar = tau // R
+    e_logpi_direct = float(np.mean(np.log((kstar + 1.0) * (kstar + 2.0))))
+    k = kappa_restart(lams, m, lam_star, R, eta=eta, fault_horizon=H)
+    assert abs(k - (logL + B + e_logpi_direct + eta * R / 2.0)) < 1e-10, (k, e_logpi_direct)
+    # the deficit term is exactly eta R / 2
+    k0 = kappa_restart(lams, m, lam_star, R, eta=0.0, fault_horizon=H)
+    assert abs((k - k0) - eta * R / 2.0) < 1e-12
+    assert abs(k0 - (logL + B + e_logpi_direct)) < 1e-10
+    # Monte Carlo check of E[log 1/pi_{k*}] with random fault times
+    rng = np.random.default_rng(3)
+    ks = np.floor(rng.uniform(0, H, 1_000_000) / R)
+    assert abs(np.mean(np.log((ks + 1) * (ks + 2))) - e_logpi_direct) < 0.02
+    # deterministic start and an explicit deficit
+    kk, d = 4, 0.7
+    kd = kappa_restart(lams, m, lam_star, R, k_star=kk, deficit=d)
+    assert abs(kd - (logL + B + np.log((kk + 1) * (kk + 2)) + d)) < 1e-12
+
+
+def test_kappa_restart_k0_reference():
     m = mu0(3.0)
     lams = bet_grid(m, 12)
     k0 = kappa_restart(lams, m, lams[5], 90, eta=0.0, k_star=0)
     assert abs(k0 - (np.log(12) + np.log1p(lams[5] * (1 - m)) + np.log(2.0))) < 1e-12
-    kh = kappa_restart(lams, m, lams[5], 90, eta=0.2, fault_horizon=1825)
-    assert kh > k0
-
 
 if __name__ == "__main__":
     tests = [v for k, v in dict(globals()).items() if k.startswith("test_")]

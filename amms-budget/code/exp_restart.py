@@ -2,9 +2,8 @@
 
 Representative asset: motor class (nominal parameters). Per-cycle model cost
 delta^k (cF alpha_k + a log(1/alpha_k)), with a = cD pi / gamma; lifetime budget alpha_tot = 0.05.
-Schedules: optimal (Proposition 3), equal split, harmonic 1/(k+1)^2, Bonferroni.
-Note: the Bonferroni split alpha_tot / K is the same allocation as the equal split; it is
-reported separately for completeness and is identical by construction.
+Schedules: optimal (Proposition 3), equal split alpha_tot / K (this is also the Bonferroni split;
+reported once), harmonic 1/(k+1)^2.
 
 Simulation check per cycle (cycle length 365 epochs, change at epoch 0 for the delay):
 healthy false-alarm probability within the cycle and mean detection delay, compared with
@@ -77,9 +76,8 @@ def main():
         opt, nu = restart_schedule(a, cF, ALPHA_TOT, K, delta)
         eq = equal(ALPHA_TOT, K)
         har = harmonic(ALPHA_TOT, K)
-        bon = np.full(K, ALPHA_TOT / K)
         disc = delta ** np.arange(K)
-        sch = {"optimal": opt, "equal": eq, "harmonic": har, "bonferroni": bon}
+        sch = {"optimal": opt, "equal": eq, "harmonic": har}
         schedules[str(delta)] = {k: v.tolist() for k, v in sch.items()}
         res = {}
         for name, al in sch.items():
@@ -131,7 +129,7 @@ def main():
         "representative_asset": {"class": "motor", "pi": pi, "cF_usd": cF, "cD_usd_per_epoch": cD,
                                  "gamma": gamma, "kappa": kap, "a": a},
         "K": K, "alpha_tot": ALPHA_TOT, "deltas": DELTAS,
-        "bonferroni_note": "identical to equal split by construction",
+        "equal_split_note": "the equal split alpha_tot/K is also the Bonferroni split (reported once)",
         "simulation": {"cycle_length_epochs": CYCLE_LEN, "n_fa_runs": N_FA,
                        "n_delay_runs": N_DELAY, "t_cap": T_CAP, "seed": SEED,
                        "distinct_levels": len(unique)},
@@ -151,11 +149,11 @@ def main():
     ax.set_title(r"(a) budgets, $\delta=0.9$")
     ax.legend(frameon=False)
     ax = axes[1]
-    width = 0.2
-    names = ["optimal", "equal", "harmonic", "bonferroni"]
+    width = 0.25
+    names = ["optimal", "equal", "harmonic"]
     for j, name in enumerate(names):
         vals = [results[str(d)]["schedules"][name]["discounted_objective"] for d in DELTAS]
-        ax.bar(np.arange(len(DELTAS)) + (j - 1.5) * width, vals, width=width, label=name)
+        ax.bar(np.arange(len(DELTAS)) + (j - 1) * width, vals, width=width, label=name)
     ax.set_xticks(np.arange(len(DELTAS)))
     ax.set_xticklabels([str(d) for d in DELTAS])
     ax.set_xlabel(r"discount $\delta$")

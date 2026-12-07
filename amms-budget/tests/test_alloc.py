@@ -134,6 +134,26 @@ def test_restart_schedule_properties():
     assert abs(h.sum() - tot) <= 1e-12
 
 
+def test_proposition3_closed_form():
+    """alpha_k = delta^k a / (delta^k cF + nu) with the returned multiplier nu."""
+    a, cF, tot, K = 1.7, 3.0, 0.05, 10
+    for delta in (1.0, 0.95, 0.9, 0.8):
+        alpha, nu = restart_schedule(a, cF, tot, K, delta)
+        k = np.arange(K)
+        closed = delta ** k * a / (delta ** k * cF + nu)
+        assert np.allclose(alpha, closed, rtol=1e-9, atol=0), delta
+        assert abs(alpha.sum() - tot) <= 1e-9 * tot
+
+
+def test_proposition3_geometric_when_cF_negligible():
+    """If cF << nu then alpha_k is approximately geometric with ratio delta."""
+    a, cF, tot, K, delta = 1.0, 1e-9, 0.05, 10, 0.8
+    alpha, nu = restart_schedule(a, cF, tot, K, delta)
+    assert nu > 1.0  # the budget multiplier dominates delta^k cF
+    ratios = alpha[1:] / alpha[:-1]
+    assert np.allclose(ratios, delta, rtol=1e-6), ratios
+
+
 if __name__ == "__main__":
     tests = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     failures = 0

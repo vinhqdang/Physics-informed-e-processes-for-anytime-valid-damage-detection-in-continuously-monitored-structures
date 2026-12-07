@@ -18,6 +18,7 @@ DATA_FILES = [os.path.join(ROOT, "data", f"train_{n}.txt") for n in ("FD001", "F
 STEPS = [
     ("tests: allocation (Theorem 1, Prop 1, Prop 3)", [sys.executable, "tests/test_alloc.py"]),
     ("tests: e-process (incl. start-time monitor)", [sys.executable, "tests/test_eproc.py"]),
+    ("tests: fleet detection metrics", [sys.executable, "tests/test_fleet.py"]),
     ("E1 delay model and deficit effect", [sys.executable, "code/exp_delay.py"]),
     ("E2/E3 fleet allocation, comparators, frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
     ("E4 advisory tier", [sys.executable, "code/exp_advisory.py"]),

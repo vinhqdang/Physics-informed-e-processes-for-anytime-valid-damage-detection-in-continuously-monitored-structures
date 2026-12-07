@@ -25,10 +25,10 @@ CLS = np.repeat(np.arange(N_CLASSES), N_PER_CLASS)
 PI5 = np.array([0.10, 0.25, 0.40, 0.60])          # fault probability within 5 years
 SHAPE = np.array([2.2, 1.8, 2.5, 1.3])            # Weibull shape (illustrative)
 DELTA = np.array([0.6, 1.0, 0.8, 1.4])            # post-fault mean shift of Z
-CF_MONEY = np.array([2000.0, 1500.0, 4000.0, 800.0])
-CO2_F = np.array([300.0, 150.0, 600.0, 150.0])   # mobilisation CO2 (kg), section 7.3
-CD_MONEY = np.array([300.0, 150.0, 900.0, 80.0])  # USD per day of undetected degradation
-ENERGY = np.array([60.0, 30.0, 300.0, 20.0])      # kWh per day of undetected degradation (7.3)
+CF_MONEY = np.array([2000.0, 1500.0, 4000.0, 800.0])   # false-inspection money (USD)
+CO2_F = np.array([600.0, 100.0, 150.0, 400.0])          # mobilisation CO2 (kg), v3 baseline
+CD_MONEY = np.array([300.0, 150.0, 200.0, 80.0])        # USD per day of undetected degradation
+ENERGY = np.array([10.0, 40.0, 400.0, 15.0])            # kWh per day of undetected degradation (v3)
 R_START = 90                                      # start-time mixture spacing (7.1)
 ALPHA_GRID = np.array([0.5, 0.3, 0.2, 0.1, 0.05, 0.03, 0.02, 0.01, 0.005, 0.003, 0.002,
                        0.001, 0.0005, 0.0002, 0.0001])
@@ -143,7 +143,7 @@ def cusum_alarm_matrix(Z, k_row, h_row):
     return out
 
 
-def cusum_calibrate(k, q, seed, n_cal=4000, n_check=4000):
+def cusum_calibrate(k, q, seed, n_cal=50000, n_check=50000):
     """Threshold h with P(alarm within one year | healthy) = q, from Monte Carlo (seeded).
 
     Returns (h, achieved_rate_on_independent_check_runs).
