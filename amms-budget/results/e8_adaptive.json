@@ -1,6 +1,11 @@
 {
-  "experiment": "E8 adaptive allocation with renewal after detection (DESIGN 8.2, 8.3)",
-  "A": 1.0,
+  "experiment": "E8 adaptive allocation with renewal after detection and fleet reserve (DESIGN 8.2, 8.3)",
+  "A_list": [
+    0.1,
+    0.25,
+    1.0
+  ],
+  "reserve_fraction": 0.2,
   "N": 60,
   "years": 5,
   "horizon_epochs": 1825,
@@ -13,265 +18,1114 @@
     "optimal_adaptive"
   ],
   "policy_definitions": {
-    "uniform": "A/N per asset, split equally over 5 years",
-    "spending_mix(0.8)": "per-asset spending mix with five-year pi, split equally over years",
-    "optimal": "Theorem 1 over asset x year cells, unconditional Weibull pi_iy, delta = 1",
-    "optimal_adaptive": "re-solve at each year start with unspent budget and conditional pi given survival in the current life (renewal age)"
+    "uniform": "(1-rho)A/N per asset, split equally over 5 years",
+    "spending_mix(0.8)": "per-asset spending mix on (1-rho)A with five-year pi, split equally over years",
+    "optimal": "Theorem 1 over asset x year cells on (1-rho)A, unconditional Weibull pi_iy, delta = 1",
+    "optimal_adaptive": "optimal at year 0; at each year start re-solve the pending mass of the fleet (ledger) over future cells with conditional pi given the renewal age"
   },
+  "reserve_accounting": "fleet budget A = reserve + spent + active + pending; restarts move active mass to spent and draw a fresh block mass from the fleet reserve; masses are never re-used; replan redistributes only the pending mass; slack returns to the reserve",
+  "guarantee": "E[false alarms per fleet] <= A (reserve supermartingale: each chain's alarm probability is at most its drawn mass, and total drawn mass <= A)",
   "renewal": "detection repairs the asset: new Weibull life from the next epoch; monitor restarts; false alarms restart the monitor without renewal; undetected faults carry H - f",
   "lives_per_asset": 6,
-  "summary": {
-    "uniform": {
-      "false_alarms_fleet": {
-        "mean": 0.354,
-        "sd": 0.5633104270955306,
-        "p2_5": 0.0,
-        "p97_5": 2.0
+  "results": {
+    "0.1": {
+      "summary": {
+        "uniform": {
+          "budget_A": 0.1,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.02,
+            "sd": 0.14014021035061358,
+            "se": 0.006267260734501832,
+            "ci95_low": 0.007716168960376409,
+            "ci95_high": 0.032283831039623595,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "E_FA_over_A": 0.19999999999999998,
+          "P_any_false_alarm": 0.02,
+          "committed_mass_max_over_fleets": 0.08362666666666671,
+          "committed_mass_mean": 0.08151089066666671,
+          "reserve_end_min": 0.016373333333333302,
+          "restart_draw_mass_mean": 0.0015108906666666665,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.284,
+            "sd": 4.69034568932512,
+            "se": 0.20975863598608158,
+            "ci95_low": 25.87287307346728,
+            "ci95_high": 26.69512692653272,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9559427788768833,
+          "undetected_faults_per_fleet": {
+            "mean": 1.158,
+            "sd": 1.0617394130210691,
+            "se": 0.04748243003811672,
+            "ci95_low": 1.0649344371252911,
+            "ci95_high": 1.2510655628747087,
+            "p2_5": 0.0,
+            "p97_5": 3.5249999999999773
+          },
+          "mean_delay_days_detected": 41.822255830613706,
+          "total_cost_usd": {
+            "mean": 197567.7144004742,
+            "sd": 52974.85152794574,
+            "se": 2369.1073822889057,
+            "ci95_low": 192924.26393118792,
+            "ci95_high": 202211.16486976045,
+            "p2_5": 110016.13946662417,
+            "p97_5": 315009.5278620533
+          },
+          "money_usd": {
+            "mean": 188581.95331448698,
+            "sd": 51192.65785024774,
+            "se": 2289.405258040844,
+            "ci95_low": 184094.7190087269,
+            "ci95_high": 193069.18762024704,
+            "p2_5": 106671.987646298,
+            "p97_5": 304411.22843602917
+          },
+          "co2_kg": {
+            "mean": 89857.6108598719,
+            "sd": 29084.20793879188,
+            "se": 1300.6853204575536,
+            "ci95_low": 87308.26763177509,
+            "ci95_high": 92406.95408796871,
+            "p2_5": 36408.11650047835,
+            "p97_5": 153034.41677912913
+          },
+          "ledger_max_abs_residual": 8.326672684688674e-17
+        },
+        "spending_mix(0.8)": {
+          "budget_A": 0.1,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.02,
+            "sd": 0.14014021035061358,
+            "se": 0.006267260734501832,
+            "ci95_low": 0.007716168960376409,
+            "ci95_high": 0.032283831039623595,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "E_FA_over_A": 0.19999999999999998,
+          "P_any_false_alarm": 0.02,
+          "committed_mass_max_over_fleets": 0.08552236407497465,
+          "committed_mass_mean": 0.08212835830462836,
+          "reserve_end_min": 0.014477635925025358,
+          "restart_draw_mass_mean": 0.002128358304628345,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.284,
+            "sd": 4.690772932193884,
+            "se": 0.20977774286803072,
+            "ci95_low": 25.87283562397866,
+            "ci95_high": 26.69516437602134,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9556384112007305,
+          "undetected_faults_per_fleet": {
+            "mean": 1.166,
+            "sd": 1.0661695150724109,
+            "se": 0.047680550224797946,
+            "ci95_low": 1.0725461215593959,
+            "ci95_high": 1.259453878440604,
+            "p2_5": 0.0,
+            "p97_5": 3.5249999999999773
+          },
+          "mean_delay_days_detected": 41.34763914324389,
+          "total_cost_usd": {
+            "mean": 197120.28085986208,
+            "sd": 53924.55662618133,
+            "se": 2411.5794854535634,
+            "ci95_low": 192393.5850683731,
+            "ci95_high": 201846.97665135105,
+            "p2_5": 109721.34360915075,
+            "p97_5": 317505.4325547162
+          },
+          "money_usd": {
+            "mean": 188287.92140539034,
+            "sd": 52210.53665793962,
+            "se": 2334.9261821779533,
+            "ci95_low": 183711.46608832155,
+            "ci95_high": 192864.37672245913,
+            "p2_5": 105214.39301186577,
+            "p97_5": 305085.0168023491
+          },
+          "co2_kg": {
+            "mean": 88323.5945447172,
+            "sd": 28593.228229218574,
+            "se": 1278.7280403339732,
+            "ci95_low": 85817.2875856626,
+            "ci95_high": 90829.90150377179,
+            "p2_5": 36286.46756240544,
+            "p97_5": 149787.22596891655
+          },
+          "ledger_max_abs_residual": 5.551115123125783e-17
+        },
+        "optimal": {
+          "budget_A": 0.1,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.02,
+            "sd": 0.14014021035061358,
+            "se": 0.006267260734501832,
+            "ci95_low": 0.007716168960376409,
+            "ci95_high": 0.032283831039623595,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "E_FA_over_A": 0.19999999999999998,
+          "P_any_false_alarm": 0.02,
+          "committed_mass_max_over_fleets": 0.08453679055556933,
+          "committed_mass_mean": 0.08198269250414787,
+          "reserve_end_min": 0.015463209444430673,
+          "restart_draw_mass_mean": 0.001982692504180165,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.276,
+            "sd": 4.680987854565442,
+            "se": 0.20934014089318456,
+            "ci95_low": 25.865693323849356,
+            "ci95_high": 26.686306676150643,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9566905160602831,
+          "undetected_faults_per_fleet": {
+            "mean": 1.138,
+            "sd": 1.0474494262737473,
+            "se": 0.04684336240282506,
+            "ci95_low": 1.0461870096904629,
+            "ci95_high": 1.229812990309537,
+            "p2_5": 0.0,
+            "p97_5": 3.5249999999999773
+          },
+          "mean_delay_days_detected": 41.7411886387143,
+          "total_cost_usd": {
+            "mean": 191775.9144887905,
+            "sd": 50957.5010541579,
+            "se": 2278.888726412285,
+            "ci95_low": 187309.29258502243,
+            "ci95_high": 196242.53639255857,
+            "p2_5": 108160.98646772357,
+            "p97_5": 305383.92040449247
+          },
+          "money_usd": {
+            "mean": 183311.39635901415,
+            "sd": 49281.022671098326,
+            "se": 2203.9143338656822,
+            "ci95_low": 178991.72426463742,
+            "ci95_high": 187631.06845339088,
+            "p2_5": 103357.97924741425,
+            "p97_5": 293912.5103908
+          },
+          "co2_kg": {
+            "mean": 84645.18129776341,
+            "sd": 27304.477451208644,
+            "se": 1221.0933534202545,
+            "ci95_low": 82251.83832505971,
+            "ci95_high": 87038.52427046711,
+            "p2_5": 35961.93869479066,
+            "p97_5": 141662.43505182758
+          },
+          "ledger_max_abs_residual": 8.326672684688674e-17
+        },
+        "optimal_adaptive": {
+          "budget_A": 0.1,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.022,
+            "sd": 0.14683023611120752,
+            "se": 0.006566447781940087,
+            "ci95_low": 0.009129762347397428,
+            "ci95_high": 0.03487023765260257,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "E_FA_over_A": 0.21999999999999997,
+          "P_any_false_alarm": 0.022,
+          "committed_mass_max_over_fleets": 0.08591473392434427,
+          "committed_mass_mean": 0.0824148353215373,
+          "reserve_end_min": 0.014085266075655732,
+          "restart_draw_mass_mean": 0.0024148353216534284,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.28,
+            "sd": 4.685456969605852,
+            "se": 0.20954000579377702,
+            "ci95_low": 25.8693015886442,
+            "ci95_high": 26.690698411355804,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9571537290715373,
+          "undetected_faults_per_fleet": {
+            "mean": 1.126,
+            "sd": 1.0489636072326805,
+            "se": 0.04691107863391327,
+            "ci95_low": 1.03405428587753,
+            "ci95_high": 1.2179457141224699,
+            "p2_5": 0.0,
+            "p97_5": 3.5249999999999773
+          },
+          "mean_delay_days_detected": 41.43007076409319,
+          "total_cost_usd": {
+            "mean": 190885.1887498296,
+            "sd": 50758.620338143366,
+            "se": 2269.9945104038384,
+            "ci95_low": 186435.9995094381,
+            "ci95_high": 195334.3779902211,
+            "p2_5": 107614.6348479769,
+            "p97_5": 304923.3350414469
+          },
+          "money_usd": {
+            "mean": 182472.44578603937,
+            "sd": 49097.895813492556,
+            "se": 2195.7246518234338,
+            "ci95_low": 178168.82546846545,
+            "ci95_high": 186776.0661036133,
+            "p2_5": 103168.70920578671,
+            "p97_5": 293405.5365206166
+          },
+          "co2_kg": {
+            "mean": 84127.42963790188,
+            "sd": 27228.727711822692,
+            "se": 1217.7057220893569,
+            "ci95_low": 81740.72642260673,
+            "ci95_high": 86514.13285319702,
+            "p2_5": 35719.25788613722,
+            "p97_5": 143232.06737116212
+          },
+          "ledger_max_abs_residual": 1.3877787807814457e-16
+        }
       },
-      "P_any_false_alarm": 0.31,
-      "false_alarm_mean_over_A": 0.354,
-      "faults_per_fleet": {
-        "mean": 26.33,
-        "sd": 4.698643901065289,
-        "p2_5": 18.0,
-        "p97_5": 35.0
-      },
-      "detection_rate": 0.9622483858716293,
-      "undetected_faults_per_fleet": {
-        "mean": 0.994,
-        "sd": 0.9756370920946691,
-        "p2_5": 0.0,
-        "p97_5": 3.0
-      },
-      "mean_delay_days_detected": 34.69734764761604,
-      "total_cost_usd": {
-        "mean": 164623.1248988579,
-        "sd": 44683.86131577617,
-        "p2_5": 90958.1775964333,
-        "p97_5": 267887.3477911203
-      },
-      "money_usd": {
-        "mean": 157156.6666435741,
-        "sd": 43177.63289762175,
-        "p2_5": 87192.810116814,
-        "p97_5": 256588.3949168879
-      },
-      "co2_kg": {
-        "mean": 74664.58255283785,
-        "sd": 24453.987261104015,
-        "p2_5": 31034.328446143787,
-        "p97_5": 127343.84726831826
-      },
-      "planned_budget_sum_alpha": {
-        "mean": 1.0000000000000002,
-        "sd": 0.0,
-        "p2_5": 1.0000000000000002,
-        "p97_5": 1.0000000000000002
+      "paired_vs_uniform_and_static": {
+        "spending_mix(0.8)": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -447.43354061208305,
+            "ci95_low": -813.8837976577884,
+            "ci95_high": -80.98328356637779,
+            "share_negative": 0.68
+          },
+          "false_alarms_minus_uniform": {
+            "mean": 0.0,
+            "ci95_low": -0.0055492692111263715,
+            "ci95_high": 0.0055492692111263715,
+            "share_negative": 0.002
+          }
+        },
+        "optimal": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -5791.799911683673,
+            "ci95_low": -6300.691652606775,
+            "ci95_high": -5282.90817076057,
+            "share_negative": 0.886
+          },
+          "false_alarms_minus_uniform": {
+            "mean": 0.0,
+            "ci95_low": -0.011098538422252743,
+            "ci95_high": 0.011098538422252743,
+            "share_negative": 0.008
+          }
+        },
+        "optimal_adaptive": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -6682.525650644583,
+            "ci95_low": -7194.632987429832,
+            "ci95_high": -6170.418313859334,
+            "share_negative": 0.924
+          },
+          "false_alarms_minus_uniform": {
+            "mean": 0.002,
+            "ci95_low": -0.008380248856971846,
+            "ci95_high": 0.012380248856971846,
+            "share_negative": 0.006
+          }
+        },
+        "adaptive_minus_static_optimal": {
+          "total_cost_usd": {
+            "mean": -890.725738960909,
+            "ci95_low": -1034.6661953418961,
+            "ci95_high": -746.7852825799218,
+            "share_negative": 0.828
+          },
+          "false_alarms": {
+            "mean": 0.002,
+            "ci95_low": -0.0019199999999999998,
+            "ci95_high": 0.00592,
+            "share_negative": 0.0
+          }
+        }
       }
     },
-    "spending_mix(0.8)": {
-      "false_alarms_fleet": {
-        "mean": 0.326,
-        "sd": 0.5552843247947177,
-        "p2_5": 0.0,
-        "p97_5": 2.0
+    "0.25": {
+      "summary": {
+        "uniform": {
+          "budget_A": 0.25,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.058,
+            "sd": 0.23397754375572866,
+            "se": 0.010463793860924815,
+            "ci95_low": 0.037490964032587365,
+            "ci95_high": 0.07850903596741264,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.232,
+          "P_any_false_alarm": 0.058,
+          "committed_mass_max_over_fleets": 0.20949333333333303,
+          "committed_mass_mean": 0.20380869333333304,
+          "reserve_end_min": 0.04050666666666697,
+          "restart_draw_mass_mean": 0.003808693333333334,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.296,
+            "sd": 4.691311202809211,
+            "se": 0.20980181506175397,
+            "ci95_low": 25.88478844247896,
+            "ci95_high": 26.70721155752104,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.957864313964101,
+          "undetected_faults_per_fleet": {
+            "mean": 1.108,
+            "sd": 1.030757450539984,
+            "se": 0.046096874554435625,
+            "ci95_low": 1.0176501258733062,
+            "ci95_high": 1.198349874126694,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 39.32904557725901,
+          "total_cost_usd": {
+            "mean": 185876.22374386224,
+            "sd": 50144.49841204057,
+            "se": 2242.5301429390593,
+            "ci95_low": 181480.86466370168,
+            "ci95_high": 190271.5828240228,
+            "p2_5": 103617.03397865732,
+            "p97_5": 298930.6313345228
+          },
+          "money_usd": {
+            "mean": 177433.57545779124,
+            "sd": 48454.90922334506,
+            "se": 2166.9694173396215,
+            "ci95_low": 173186.31539980558,
+            "ci95_high": 181680.8355157769,
+            "p2_5": 99535.23681933082,
+            "p97_5": 287371.3866543713
+          },
+          "co2_kg": {
+            "mean": 84426.48286070993,
+            "sd": 27456.437715562744,
+            "se": 1227.8892230397466,
+            "ci95_low": 82019.81998355204,
+            "ci95_high": 86833.14573786783,
+            "p2_5": 34759.00179885152,
+            "p97_5": 143654.505948863
+          },
+          "ledger_max_abs_residual": 2.7755575615628914e-16
+        },
+        "spending_mix(0.8)": {
+          "budget_A": 0.25,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.054,
+            "sd": 0.23493486071154937,
+            "se": 0.010506606376709379,
+            "ci95_low": 0.03340705150164962,
+            "ci95_high": 0.07459294849835038,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.216,
+          "P_any_false_alarm": 0.052,
+          "committed_mass_max_over_fleets": 0.21448762108212416,
+          "committed_mass_mean": 0.20536798761894726,
+          "reserve_end_min": 0.03551237891787584,
+          "restart_draw_mass_mean": 0.005367987618947258,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.308,
+            "sd": 4.70205856082406,
+            "se": 0.21028245152374855,
+            "ci95_low": 25.895846395013454,
+            "ci95_high": 26.720153604986546,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9579595560285845,
+          "undetected_faults_per_fleet": {
+            "mean": 1.106,
+            "sd": 1.0221808584662646,
+            "se": 0.04571331769659318,
+            "ci95_low": 1.0164018973146776,
+            "ci95_high": 1.1955981026853226,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 38.88310451551464,
+          "total_cost_usd": {
+            "mean": 185496.992456681,
+            "sd": 50874.47087726766,
+            "se": 2275.175504018077,
+            "ci95_low": 181037.64846880556,
+            "ci95_high": 189956.33644455645,
+            "p2_5": 103677.76409123832,
+            "p97_5": 299408.3320082573
+          },
+          "money_usd": {
+            "mean": 177209.20856067823,
+            "sd": 49259.136435324464,
+            "se": 2202.9355516464434,
+            "ci95_low": 172891.4548794512,
+            "ci95_high": 181526.96224190528,
+            "p2_5": 98712.75876037183,
+            "p97_5": 287238.21265485714
+          },
+          "co2_kg": {
+            "mean": 82877.83896002793,
+            "sd": 26947.250462678163,
+            "se": 1205.1176768252205,
+            "ci95_low": 80515.8083134505,
+            "ci95_high": 85239.86960660537,
+            "p2_5": 34679.06598202495,
+            "p97_5": 139244.6294305707
+          },
+          "ledger_max_abs_residual": 1.6653345369377348e-16
+        },
+        "optimal": {
+          "budget_A": 0.25,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.054,
+            "sd": 0.2262440557130529,
+            "se": 0.010117941761592718,
+            "ci95_low": 0.03416883414727827,
+            "ci95_high": 0.07383116585272173,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.216,
+          "P_any_false_alarm": 0.054,
+          "committed_mass_max_over_fleets": 0.21117258391986507,
+          "committed_mass_mean": 0.20499619799317761,
+          "reserve_end_min": 0.03882741608013494,
+          "restart_draw_mass_mean": 0.004996197993237112,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.298,
+            "sd": 4.690543507611201,
+            "se": 0.20976748268877893,
+            "ci95_low": 25.88685573392999,
+            "ci95_high": 26.709144266070005,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9583998783177428,
+          "undetected_faults_per_fleet": {
+            "mean": 1.094,
+            "sd": 1.0465919498156087,
+            "se": 0.04680501488983499,
+            "ci95_low": 1.0022621708159236,
+            "ci95_high": 1.1857378291840766,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 39.232344072369465,
+          "total_cost_usd": {
+            "mean": 179954.9829448755,
+            "sd": 48114.59447048445,
+            "se": 2151.7500789167743,
+            "ci95_low": 175737.55279019862,
+            "ci95_high": 184172.41309955236,
+            "p2_5": 101304.16164205856,
+            "p97_5": 290418.4079622399
+          },
+          "money_usd": {
+            "mean": 172023.59838972765,
+            "sd": 46526.11270659034,
+            "se": 2080.7110148150546,
+            "ci95_low": 167945.40480069013,
+            "ci95_high": 176101.79197876516,
+            "p2_5": 96299.38237146707,
+            "p97_5": 278265.35983719636
+          },
+          "co2_kg": {
+            "mean": 79313.8455514783,
+            "sd": 25640.046232078115,
+            "se": 1146.6577264232803,
+            "ci95_low": 77066.39640768866,
+            "ci95_high": 81561.29469526793,
+            "p2_5": 33950.85786871005,
+            "p97_5": 134211.69461099498
+          },
+          "ledger_max_abs_residual": 1.6653345369377348e-16
+        },
+        "optimal_adaptive": {
+          "budget_A": 0.25,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.06,
+            "sd": 0.2377246854075197,
+            "se": 0.010631371130019326,
+            "ci95_low": 0.03916251258516212,
+            "ci95_high": 0.08083748741483787,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.24,
+          "P_any_false_alarm": 0.06,
+          "committed_mass_max_over_fleets": 0.21491223145231672,
+          "committed_mass_mean": 0.2060925898175383,
+          "reserve_end_min": 0.03508776854768328,
+          "restart_draw_mass_mean": 0.006092589817767731,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.302,
+            "sd": 4.693277074646115,
+            "se": 0.20988973152300136,
+            "ci95_low": 25.890616126214915,
+            "ci95_high": 26.713383873785084,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9590145236103719,
+          "undetected_faults_per_fleet": {
+            "mean": 1.078,
+            "sd": 1.0383025302331574,
+            "se": 0.04643430077622741,
+            "ci95_low": 0.9869887704785943,
+            "ci95_high": 1.1690112295214057,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 38.90524896923565,
+          "total_cost_usd": {
+            "mean": 178972.7884123711,
+            "sd": 48022.39473596704,
+            "se": 2147.626781439007,
+            "ci95_low": 174763.43992075065,
+            "ci95_high": 183182.13690399154,
+            "p2_5": 100304.14722170746,
+            "p97_5": 289208.02865667513
+          },
+          "money_usd": {
+            "mean": 171103.2778420561,
+            "sd": 46448.20996772425,
+            "se": 2077.2270984202946,
+            "ci95_low": 167031.9127291523,
+            "ci95_high": 175174.64295495988,
+            "p2_5": 95067.87326640134,
+            "p97_5": 278557.5129788898
+          },
+          "co2_kg": {
+            "mean": 78695.10570314991,
+            "sd": 25540.68439794741,
+            "se": 1142.214130113574,
+            "ci95_low": 76456.3660081273,
+            "ci95_high": 80933.84539817252,
+            "p2_5": 33561.768750713265,
+            "p97_5": 133933.83727734978
+          },
+          "ledger_max_abs_residual": 2.7755575615628914e-16
+        }
       },
-      "P_any_false_alarm": 0.282,
-      "false_alarm_mean_over_A": 0.326,
-      "faults_per_fleet": {
-        "mean": 26.346,
-        "sd": 4.699196622593653,
-        "p2_5": 18.0,
-        "p97_5": 35.0
-      },
-      "detection_rate": 0.9623472253852577,
-      "undetected_faults_per_fleet": {
-        "mean": 0.992,
-        "sd": 0.9704739250894674,
-        "p2_5": 0.0,
-        "p97_5": 3.0
-      },
-      "mean_delay_days_detected": 34.23302043070127,
-      "total_cost_usd": {
-        "mean": 164136.80629853395,
-        "sd": 45507.03478425369,
-        "p2_5": 91893.93638998058,
-        "p97_5": 270795.7977142542
-      },
-      "money_usd": {
-        "mean": 156841.37152986968,
-        "sd": 44087.59298307556,
-        "p2_5": 87349.1776137355,
-        "p97_5": 260880.2406649338
-      },
-      "co2_kg": {
-        "mean": 72954.34768664297,
-        "sd": 23828.47347819054,
-        "p2_5": 30393.037939664187,
-        "p97_5": 125198.44840319945
-      },
-      "planned_budget_sum_alpha": {
-        "mean": 1.0,
-        "sd": 1.2988838258162395e-16,
-        "p2_5": 0.9999999999999998,
-        "p97_5": 1.0000000000000002
+      "paired_vs_uniform_and_static": {
+        "spending_mix(0.8)": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -379.23128718121734,
+            "ci95_low": -707.5748860363442,
+            "ci95_high": -50.88768832609048,
+            "share_negative": 0.622
+          },
+          "false_alarms_minus_uniform": {
+            "mean": -0.004,
+            "ci95_low": -0.015092987765030224,
+            "ci95_high": 0.0070929877650302234,
+            "share_negative": 0.01
+          }
+        },
+        "optimal": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -5921.240798986759,
+            "ci95_low": -6429.029776761544,
+            "ci95_high": -5413.451821211974,
+            "share_negative": 0.878
+          },
+          "false_alarms_minus_uniform": {
+            "mean": -0.004,
+            "ci95_low": -0.02476049771394369,
+            "ci95_high": 0.01676049771394369,
+            "share_negative": 0.03
+          }
+        },
+        "optimal_adaptive": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -6903.435331491131,
+            "ci95_low": -7423.697302553353,
+            "ci95_high": -6383.173360428909,
+            "share_negative": 0.912
+          },
+          "false_alarms_minus_uniform": {
+            "mean": 0.002,
+            "ci95_low": -0.017618844648211604,
+            "ci95_high": 0.021618844648211608,
+            "share_negative": 0.024
+          }
+        },
+        "adaptive_minus_static_optimal": {
+          "total_cost_usd": {
+            "mean": -982.1945325043721,
+            "ci95_low": -1152.5280545185583,
+            "ci95_high": -811.8610104901859,
+            "share_negative": 0.796
+          },
+          "false_alarms": {
+            "mean": 0.006,
+            "ci95_low": -0.0007760190132064032,
+            "ci95_high": 0.012776019013206404,
+            "share_negative": 0.0
+          }
+        }
       }
     },
-    "optimal": {
-      "false_alarms_fleet": {
-        "mean": 0.322,
-        "sd": 0.5430523102089213,
-        "p2_5": 0.0,
-        "p97_5": 2.0
+    "1.0": {
+      "summary": {
+        "uniform": {
+          "budget_A": 1.0,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.278,
+            "sd": 0.4951832113729739,
+            "se": 0.02214526643893233,
+            "ci95_low": 0.23459527777969266,
+            "ci95_high": 0.3214047222203074,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.278,
+          "P_any_false_alarm": 0.256,
+          "committed_mass_max_over_fleets": 0.8363733333333321,
+          "committed_mass_mean": 0.8155882666666656,
+          "reserve_end_min": 0.1636266666666679,
+          "restart_draw_mass_mean": 0.01558826666666667,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.324,
+            "sd": 4.696289414903757,
+            "se": 0.21002444747475027,
+            "ci95_low": 25.91235208294949,
+            "ci95_high": 26.735647917050514,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9617839234158942,
+          "undetected_faults_per_fleet": {
+            "mean": 1.006,
+            "sd": 0.9817799058684864,
+            "se": 0.0439065321693056,
+            "ci95_low": 0.9199431969481611,
+            "ci95_high": 1.092056803051839,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 35.3729362508887,
+          "total_cost_usd": {
+            "mean": 167761.50763372617,
+            "sd": 45413.6028818787,
+            "se": 2030.9580629412226,
+            "ci95_low": 163780.82983036138,
+            "ci95_high": 171742.18543709096,
+            "p2_5": 92768.93281036403,
+            "p97_5": 271348.8391638394
+          },
+          "money_usd": {
+            "mean": 160150.45631028403,
+            "sd": 43886.60979368494,
+            "se": 1962.6688560137509,
+            "ci95_low": 156303.6253524971,
+            "ci95_high": 163997.28726807097,
+            "p2_5": 88424.5498263751,
+            "p97_5": 260050.55333861924
+          },
+          "co2_kg": {
+            "mean": 76110.51323442203,
+            "sd": 24855.908549358963,
+            "se": 1111.5900231776966,
+            "ci95_low": 73931.79678899374,
+            "ci95_high": 78289.22967985032,
+            "p2_5": 31396.259005420692,
+            "p97_5": 128845.15812177761
+          },
+          "ledger_max_abs_residual": 1.1102230246251565e-15
+        },
+        "spending_mix(0.8)": {
+          "budget_A": 1.0,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.26,
+            "sd": 0.49079706959909014,
+            "se": 0.02194911221562522,
+            "ci95_low": 0.21697974005737458,
+            "ci95_high": 0.30302025994262544,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.26,
+          "P_any_false_alarm": 0.236,
+          "committed_mass_max_over_fleets": 0.8560929058462909,
+          "committed_mass_mean": 0.8218560327577183,
+          "reserve_end_min": 0.14390709415370911,
+          "restart_draw_mass_mean": 0.021856032757718354,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.344,
+            "sd": 4.69955696543224,
+            "se": 0.21017057677678236,
+            "ci95_low": 25.932065669517506,
+            "ci95_high": 26.755934330482496,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9614333434558153,
+          "undetected_faults_per_fleet": {
+            "mean": 1.016,
+            "sd": 0.9887868318285774,
+            "se": 0.04421989142450703,
+            "ci95_low": 0.9293290128079662,
+            "ci95_high": 1.1026709871920337,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 34.888818698673404,
+          "total_cost_usd": {
+            "mean": 167059.04453260888,
+            "sd": 46261.07721031564,
+            "se": 2068.858267092642,
+            "ci95_low": 163004.0823291073,
+            "ci95_high": 171114.00673611046,
+            "p2_5": 93243.71893256792,
+            "p97_5": 273236.36346516415
+          },
+          "money_usd": {
+            "mean": 159623.72955214317,
+            "sd": 44804.10003848147,
+            "se": 2003.70026713491,
+            "ci95_low": 155696.47702855873,
+            "ci95_high": 163550.9820757276,
+            "p2_5": 88610.01257582889,
+            "p97_5": 264028.18793369574
+          },
+          "co2_kg": {
+            "mean": 74353.149804657,
+            "sd": 24300.859350833485,
+            "se": 1086.7674684025017,
+            "ci95_low": 72223.0855665881,
+            "ci95_high": 76483.21404272591,
+            "p2_5": 31116.529735982174,
+            "p97_5": 126530.26062056287
+          },
+          "ledger_max_abs_residual": 4.440892098500626e-16
+        },
+        "optimal": {
+          "budget_A": 1.0,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.252,
+            "sd": 0.49089505590484783,
+            "se": 0.021953494296435984,
+            "ci95_low": 0.20897115117898546,
+            "ci95_high": 0.29502884882101454,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.252,
+          "P_any_false_alarm": 0.228,
+          "committed_mass_max_over_fleets": 0.844255059268405,
+          "committed_mass_mean": 0.8204596465757734,
+          "reserve_end_min": 0.1557449407315949,
+          "restart_draw_mass_mean": 0.020459646575999094,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.328,
+            "sd": 4.703686355472835,
+            "se": 0.21035524871351,
+            "ci95_low": 25.91570371252152,
+            "ci95_high": 26.74029628747848,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9614099058037071,
+          "undetected_faults_per_fleet": {
+            "mean": 1.016,
+            "sd": 1.0068622264670437,
+            "se": 0.04502824764714195,
+            "ci95_low": 0.9277446346116018,
+            "ci95_high": 1.1042553653883982,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 35.20638432364096,
+          "total_cost_usd": {
+            "mean": 161405.9251927042,
+            "sd": 42844.73290840847,
+            "se": 1916.0747052204722,
+            "ci95_low": 157650.41877047205,
+            "ci95_high": 165161.43161493633,
+            "p2_5": 90253.24978571407,
+            "p97_5": 256141.79970717247
+          },
+          "money_usd": {
+            "mean": 154319.69672225375,
+            "sd": 41420.75101569483,
+            "se": 1852.3922990037418,
+            "ci95_low": 150689.0078162064,
+            "ci95_high": 157950.3856283011,
+            "p2_5": 86940.78836616685,
+            "p97_5": 246033.16539005697
+          },
+          "co2_kg": {
+            "mean": 70862.2847045047,
+            "sd": 23092.07195495113,
+            "se": 1032.7088526517437,
+            "ci95_low": 68838.17535330728,
+            "ci95_high": 72886.39405570211,
+            "p2_5": 30046.613345797305,
+            "p97_5": 122513.95180345903
+          },
+          "ledger_max_abs_residual": 6.661338147750939e-16
+        },
+        "optimal_adaptive": {
+          "budget_A": 1.0,
+          "expected_false_alarms_per_fleet": {
+            "mean": 0.232,
+            "sd": 0.4500901713264236,
+            "se": 0.020128644381808197,
+            "ci95_low": 0.19254785701165594,
+            "ci95_high": 0.2714521429883441,
+            "p2_5": 0.0,
+            "p97_5": 1.0
+          },
+          "E_FA_over_A": 0.232,
+          "P_any_false_alarm": 0.22,
+          "committed_mass_max_over_fleets": 0.8604028168276048,
+          "committed_mass_mean": 0.8248074403557696,
+          "reserve_end_min": 0.13959718317239525,
+          "restart_draw_mass_mean": 0.024807440356560805,
+          "unmonitored_restart_events_per_fleet": {
+            "mean": 0.0,
+            "sd": 0.0,
+            "se": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0,
+            "p2_5": 0.0,
+            "p97_5": 0.0
+          },
+          "unmonitored_restart_events_total": 0,
+          "faults_per_fleet": {
+            "mean": 26.33,
+            "sd": 4.702907044513922,
+            "se": 0.21032039686791518,
+            "ci95_low": 25.917772022138884,
+            "ci95_high": 26.742227977861113,
+            "p2_5": 18.0,
+            "p97_5": 35.0
+          },
+          "detection_rate": 0.9625522218002279,
+          "undetected_faults_per_fleet": {
+            "mean": 0.986,
+            "sd": 0.9796547590318682,
+            "se": 0.04381149271352866,
+            "ci95_low": 0.9001294742814838,
+            "ci95_high": 1.0718705257185162,
+            "p2_5": 0.0,
+            "p97_5": 3.0
+          },
+          "mean_delay_days_detected": 34.88375946969697,
+          "total_cost_usd": {
+            "mean": 160399.76368158907,
+            "sd": 42885.59214960951,
+            "se": 1917.9019860371639,
+            "ci95_low": 156640.67578895623,
+            "ci95_high": 164158.85157422192,
+            "p2_5": 89254.44713106762,
+            "p97_5": 257750.37557701167
+          },
+          "money_usd": {
+            "mean": 153376.8234470017,
+            "sd": 41472.81445947723,
+            "se": 1854.7206469925457,
+            "ci95_low": 149741.5709788963,
+            "ci95_high": 157012.07591510707,
+            "p2_5": 85395.06908631929,
+            "p97_5": 247585.10981528347
+          },
+          "co2_kg": {
+            "mean": 70229.40234587404,
+            "sd": 23068.075239669142,
+            "se": 1031.635686919599,
+            "ci95_low": 68207.39639951162,
+            "ci95_high": 72251.40829223646,
+            "p2_5": 29798.746957194493,
+            "p97_5": 121685.25086069258
+          },
+          "ledger_max_abs_residual": 1.3322676295501878e-15
+        }
       },
-      "P_any_false_alarm": 0.286,
-      "false_alarm_mean_over_A": 0.322,
-      "faults_per_fleet": {
-        "mean": 26.33,
-        "sd": 4.701202251042856,
-        "p2_5": 18.0,
-        "p97_5": 35.0
-      },
-      "detection_rate": 0.9627041397645272,
-      "undetected_faults_per_fleet": {
-        "mean": 0.982,
-        "sd": 0.9754891892361663,
-        "p2_5": 0.0,
-        "p97_5": 3.0
-      },
-      "mean_delay_days_detected": 34.51783178160013,
-      "total_cost_usd": {
-        "mean": 158242.08500563353,
-        "sd": 41885.52760514932,
-        "p2_5": 88967.95058693438,
-        "p97_5": 250751.33877989746
-      },
-      "money_usd": {
-        "mean": 151286.65153106244,
-        "sd": 40478.9926484925,
-        "p2_5": 85317.96037689583,
-        "p97_5": 240824.79655326574
-      },
-      "co2_kg": {
-        "mean": 69554.33474571082,
-        "sd": 22744.41696841298,
-        "p2_5": 28970.560022943246,
-        "p97_5": 121122.91880665069
-      },
-      "planned_budget_sum_alpha": {
-        "mean": 0.9999999999996979,
-        "sd": 1.9152569022807198e-13,
-        "p2_5": 0.9999999999993328,
-        "p97_5": 0.9999999999999886
-      }
-    },
-    "optimal_adaptive": {
-      "false_alarms_fleet": {
-        "mean": 0.302,
-        "sd": 0.5209017924280059,
-        "p2_5": 0.0,
-        "p97_5": 2.0
-      },
-      "P_any_false_alarm": 0.272,
-      "false_alarm_mean_over_A": 0.302,
-      "faults_per_fleet": {
-        "mean": 26.336,
-        "sd": 4.699710475881917,
-        "p2_5": 18.0,
-        "p97_5": 35.0
-      },
-      "detection_rate": 0.9630164034021871,
-      "undetected_faults_per_fleet": {
-        "mean": 0.974,
-        "sd": 0.9691245558800061,
-        "p2_5": 0.0,
-        "p97_5": 3.0
-      },
-      "mean_delay_days_detected": 34.167258102673294,
-      "total_cost_usd": {
-        "mean": 157088.97669638277,
-        "sd": 41833.97746334631,
-        "p2_5": 88012.51852214133,
-        "p97_5": 250883.34406872824
-      },
-      "money_usd": {
-        "mean": 150205.02893024808,
-        "sd": 40444.17530441665,
-        "p2_5": 84638.68381167551,
-        "p97_5": 240954.6215069259
-      },
-      "co2_kg": {
-        "mean": 68839.4776613467,
-        "sd": 22598.863692525807,
-        "p2_5": 27663.202139066885,
-        "p97_5": 119973.70963474257
-      },
-      "planned_budget_sum_alpha": {
-        "mean": 0.999999999999911,
-        "sd": 5.428471013701286e-14,
-        "p2_5": 0.9999999999998136,
-        "p97_5": 0.9999999999999954
+      "paired_vs_uniform_and_static": {
+        "spending_mix(0.8)": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -702.4631011173241,
+            "ci95_low": -1045.676675247242,
+            "ci95_high": -359.2495269874061,
+            "share_negative": 0.66
+          },
+          "false_alarms_minus_uniform": {
+            "mean": -0.018,
+            "ci95_low": -0.04705772437565928,
+            "ci95_high": 0.01105772437565928,
+            "share_negative": 0.062
+          }
+        },
+        "optimal": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -6355.582441021999,
+            "ci95_low": -6922.254211156931,
+            "ci95_high": -5788.910670887068,
+            "share_negative": 0.876
+          },
+          "false_alarms_minus_uniform": {
+            "mean": -0.026,
+            "ci95_low": -0.06981147163579177,
+            "ci95_high": 0.017811471635791772,
+            "share_negative": 0.126
+          }
+        },
+        "optimal_adaptive": {
+          "total_cost_minus_uniform_usd": {
+            "mean": -7361.743952137116,
+            "ci95_low": -7927.540327417379,
+            "ci95_high": -6795.947576856854,
+            "share_negative": 0.908
+          },
+          "false_alarms_minus_uniform": {
+            "mean": -0.046,
+            "ci95_low": -0.08751617436937725,
+            "ci95_high": -0.004483825630622745,
+            "share_negative": 0.128
+          }
+        },
+        "adaptive_minus_static_optimal": {
+          "total_cost_usd": {
+            "mean": -1006.1615111151174,
+            "ci95_low": -1191.3322185121121,
+            "ci95_high": -820.9908037181226,
+            "share_negative": 0.812
+          },
+          "false_alarms": {
+            "mean": -0.02,
+            "ci95_low": -0.041420466679920186,
+            "ci95_high": 0.0014204666799201848,
+            "share_negative": 0.036
+          }
+        }
       }
     }
   },
-  "paired_vs_uniform_and_static": {
-    "spending_mix(0.8)": {
-      "total_cost_minus_uniform_usd": {
-        "mean": -486.31860032394513,
-        "ci95_low": -875.5495057061536,
-        "ci95_high": -97.08769494173669,
-        "share_negative": 0.644
-      },
-      "false_alarms_minus_uniform": {
-        "mean": -0.028,
-        "ci95_low": -0.06430596393479271,
-        "ci95_high": 0.008305963934792705,
-        "share_negative": 0.092
-      }
-    },
-    "optimal": {
-      "total_cost_minus_uniform_usd": {
-        "mean": -6381.039893224377,
-        "ci95_low": -6982.552510739289,
-        "ci95_high": -5779.527275709465,
-        "share_negative": 0.862
-      },
-      "false_alarms_minus_uniform": {
-        "mean": -0.032,
-        "ci95_low": -0.07997599185831991,
-        "ci95_high": 0.015975991858319917,
-        "share_negative": 0.136
-      }
-    },
-    "optimal_adaptive": {
-      "total_cost_minus_uniform_usd": {
-        "mean": -7534.14820247515,
-        "ci95_low": -8158.927756840802,
-        "ci95_high": -6909.368648109498,
-        "share_negative": 0.906
-      },
-      "false_alarms_minus_uniform": {
-        "mean": -0.052,
-        "ci95_low": -0.09853584206171394,
-        "ci95_high": -0.005464157938286057,
-        "share_negative": 0.146
-      }
-    },
-    "adaptive_minus_static_optimal": {
-      "total_cost_usd": {
-        "mean": -1153.1083092507738,
-        "ci95_low": -1348.1229458993528,
-        "ci95_high": -958.0936726021949,
-        "share_negative": 0.826
-      },
-      "false_alarms": {
-        "mean": -0.02,
-        "ci95_low": -0.04347806548926543,
-        "ci95_high": 0.003478065489265429,
-        "share_negative": 0.042
-      }
-    }
-  },
-  "replans_per_fleet_run": 4,
-  "runtime_s": 100.9
+  "runtime_s": 289.3
 }

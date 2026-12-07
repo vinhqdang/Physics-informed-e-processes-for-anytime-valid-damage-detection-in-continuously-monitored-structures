@@ -380,9 +380,20 @@ def cell_slot_weights(alpha_year):
 
 
 class CellMonitor:
-    """Vectorised sequential calendar-cell monitor over R rows (assets)."""
+    """Vectorised sequential calendar-cell monitor over R rows (assets) with fleet reserve accounting.
 
-    def __init__(self, R, mu, lams, years, alpha_year):
+    Mass accounting (no mass is ever re-used). For every fleet f with budget B_f the ledger is
+        reserve_f + spent_f + active_f + pending_f = B_f                       (exact, checked by ledger())
+    where spent is the mass of chains that have been restarted, active the mass of started slots and
+    pending the mass of calendar slots not yet started. At a restart (false alarm or renewal after a
+    detection) the active slots' mass moves to spent; the restarted block slot then draws a FRESH mass
+    from the fleet reserve, equal to the plan mass of its block, granted in row order as far as the
+    reserve allows (a row with no grant has no active slot until the next calendar block start).
+    The fleet-level supermartingale Y = reserve + pending + active + spent + (consumed S at alarms)
+    starts at B_f, so E[number of alarms in the fleet] <= B_f (DESIGN 8.2 reserve argument).
+    """
+
+    def __init__(self, R, mu, lams, years, alpha_year, fleet_of_row=None, fleet_budget=None):
         self.R = int(R)
         self.mu = np.broadcast_to(np.asarray(mu, dtype=float), (self.R,)).astype(float)
         self.lams = _check_bets(lams, float(self.mu.max()))
@@ -390,25 +401,58 @@ class CellMonitor:
         self.years = int(years)
         self.J = N_BLOCK * self.years
         self.g, _, _ = cell_slot_starts(self.years)
-        self.c = cell_slot_weights(alpha_year)
+        self.alpha_year = np.array(alpha_year, dtype=float).reshape(self.R, self.years)
+        self.c = cell_slot_weights(self.alpha_year)
         self.W = np.ones((self.R, self.J, self.L))
         self.act = np.zeros((self.R, self.J), dtype=bool)
         self.pend = np.ones((self.R, self.J), dtype=bool)
         self.origin = np.zeros(self.R, dtype=np.int64)
+        self.spent = np.zeros(self.R)
+        self.draws = np.zeros(self.R)
+        self.unmonitored = np.zeros(self.R, dtype=np.int64)
         self._lam = self.lams[None, None, :]
+        self.fleet = np.zeros(self.R, dtype=np.int64) if fleet_of_row is None \
+            else np.asarray(fleet_of_row, dtype=np.int64)
+        self.nf = int(self.fleet.max()) + 1
+        if fleet_budget is None:
+            self.budget = np.full(self.nf, np.inf)
+        else:
+            self.budget = np.asarray(fleet_budget, dtype=float).reshape(self.nf)
+        planned = np.bincount(self.fleet, weights=self.c.sum(1), minlength=self.nf)
+        self.reserve = self.budget - planned
+        if np.any(self.reserve < -1e-12 * np.maximum(1.0, np.abs(self.budget))):
+            raise ValueError("planned mass exceeds the fleet budget")
+        self.reserve = np.maximum(self.reserve, 0.0)
+
+    def _fleet_sum(self, per_row):
+        return np.bincount(self.fleet, weights=per_row, minlength=self.nf)
+
+    def pending_mass(self):
+        """Pending mass per fleet (budget still uncommitted to started chains)."""
+        return self._fleet_sum((self.c * self.pend).sum(1))
+
+    def active_mass(self):
+        return self._fleet_sum((self.c * self.act).sum(1))
+
+    def spent_mass(self):
+        return self._fleet_sum(self.spent)
+
+    def ledger(self):
+        """Residual reserve + spent + active + pending - budget per fleet (should be ~0)."""
+        tot = self.reserve + self.spent_mass() + self.active_mass() + self.pending_mass()
+        return tot - self.budget
 
     def set_pending_weights(self, rows, year_start, alpha_year):
-        """Replace the weights of pending slots of the given years (predictable re-allocation).
-        rows: index array; alpha_year: (len(rows), Y) for all years (only years >= year_start used)."""
+        """Replace the weights of PENDING slots of years >= year_start (predictable re-allocation).
+
+        Started and spent slots are not touched. rows: index array; alpha_year: (len(rows), Y)."""
+        rows = np.asarray(rows, dtype=np.int64)
+        alpha_year = np.asarray(alpha_year, dtype=float).reshape(rows.size, self.years)
+        self.alpha_year[rows] = alpha_year
         new = cell_slot_weights(alpha_year)
         sl = np.flatnonzero(self.g >= year_start)
         sub = np.ix_(rows, sl)
-        pend = self.pend[sub]
-        self.c[sub] = np.where(pend, new[:, sl], self.c[sub])
-
-    def slot_mass(self):
-        """Pending plus active mass per row (the pre-charge of the current chain)."""
-        return (self.c * (self.act | self.pend)).sum(axis=1)
+        self.c[sub] = np.where(self.pend[sub], new[:, sl], self.c[sub])
 
     def step(self, t, x):
         """Process epoch t for all rows with scores x (R,). Returns the boolean alarm vector."""
@@ -421,19 +465,39 @@ class CellMonitor:
         S = np.einsum("rj,rjl->r", self.c * self.act, self.W) / self.L
         return S >= 1.0
 
+    def _grant(self, rows, request):
+        """Grant fresh mass from the fleet reserves, in row order (never more than the reserve)."""
+        out = np.zeros(rows.size)
+        f = self.fleet[rows]
+        for fl in np.unique(f):
+            idx = np.flatnonzero(f == fl)
+            m = request[idx]
+            prefix = np.cumsum(m) - m
+            g = np.clip(self.reserve[fl] - prefix, 0.0, m)
+            out[idx] = g
+            self.reserve[fl] -= g.sum()
+        return out
+
     def restart(self, rows, t):
         """Restart the chains of the given rows at origin t + 1 (after an alarm or a repair)."""
         rows = np.asarray(rows, dtype=np.int64)
         if rows.size == 0:
             return
         o = t + 1
+        self.spent[rows] += (self.c * self.act)[rows].sum(1)
         self.act[rows] = False
         self.W[rows] = 1.0
         self.pend[rows] = (self.g >= o)[None, :]
         jb = cell_slot_of(o)
         if jb < self.J and self.g[jb] < o:
-            self.act[rows, jb] = True
+            y, k = divmod(jb, N_BLOCK)
+            request = self.alpha_year[rows, y] * W_BLOCK[k]
+            grant = self._grant(rows, request)
+            self.c[rows, jb] = grant
+            self.act[rows, jb] = grant > 0
             self.pend[rows, jb] = False
+            self.draws[rows] += grant
+            self.unmonitored[rows] += (grant <= 0).astype(np.int64)
         self.origin[rows] = o
 
 

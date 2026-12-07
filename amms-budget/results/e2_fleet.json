@@ -202,6 +202,13 @@
             "p2_5": 0.25,
             "p97_5": 0.25
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.25104602510460255,
+            "sd": 0.0,
+            "p2_5": 0.25104602510460255,
+            "p97_5": 0.25104602510460255
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.094
         },
         "spending_mix(0.5)": {
@@ -279,6 +286,13 @@
             "p2_5": 0.24999999999999994,
             "p97_5": 0.25000000000000006
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.2511562607290639,
+            "sd": 1.261190781288303e-05,
+            "p2_5": 0.25113206478420463,
+            "p97_5": 0.25118132890659917
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.099
         },
         "spending_mix(0.8)": {
@@ -356,6 +370,13 @@
             "p2_5": 0.24999999999999994,
             "p97_5": 0.25000000000000006
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.2513283427020094,
+            "sd": 3.2324037788114486e-05,
+            "p2_5": 0.25126634586932883,
+            "p97_5": 0.25139253999274547
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.097
         },
         "fixed_sample_weights": {
@@ -433,6 +454,13 @@
             "p2_5": 0.2499999999999954,
             "p97_5": 0.2500000000000047
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.2540239444659859,
+            "sd": 0.00010671997595780607,
+            "p2_5": 0.25384557139426195,
+            "p97_5": 0.25426396511410476
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.107
         },
         "risk_prop": {
@@ -510,6 +538,13 @@
             "p2_5": 0.24999999999999994,
             "p97_5": 0.25000000000000006
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.2514872662284863,
+            "sd": 5.0545623398998504e-05,
+            "p2_5": 0.2513903383879391,
+            "p97_5": 0.2515875983483869
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.094
         },
         "cost_prop": {
@@ -587,6 +622,13 @@
             "p2_5": 0.24999999999999994,
             "p97_5": 0.25000000000000006
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.251629838756471,
+            "sd": 0.0001621699928866114,
+            "p2_5": 0.25136565199248906,
+            "p97_5": 0.25197729356442405
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.091
         },
         "optimal": {
@@ -664,6 +706,13 @@
             "p2_5": 0.2499999999998259,
             "p97_5": 0.24999999999999536
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.2519520756037989,
+            "sd": 0.00022743989456613028,
+            "p2_5": 0.2516129652777235,
+            "p97_5": 0.25246803110105404
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.087
         },
         "optimal_shrunk(0.25)": {
@@ -741,6 +790,13 @@
             "p2_5": 0.2499999999998694,
             "p97_5": 0.2499999999999965
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.25155465221493295,
+            "sd": 0.00012708006291035475,
+            "p2_5": 0.2513645516091813,
+            "p97_5": 0.2518434803920855
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.09
         },
         "optimal_shrunk(0.5)": {
@@ -818,6 +874,13 @@
             "p2_5": 0.24999999999991293,
             "p97_5": 0.24999999999999767
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.25127162931510455,
+            "sd": 5.610692036046637e-05,
+            "p2_5": 0.2511874256066134,
+            "p97_5": 0.25139938362905373
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.095
         }
       },
@@ -1105,6 +1168,13 @@
             "p2_5": 0.5,
             "p97_5": 0.5
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5042016806722689,
+            "sd": 0.0,
+            "p2_5": 0.5042016806722689,
+            "p97_5": 0.5042016806722689
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.17
         },
         "spending_mix(0.5)": {
@@ -1182,6 +1252,13 @@
             "p2_5": 0.4999999999999999,
             "p97_5": 0.5000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5046485096174846,
+            "sd": 5.1186271963501484e-05,
+            "p2_5": 0.5045503536248886,
+            "p97_5": 0.5047501122579915
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.172
         },
         "spending_mix(0.8)": {
@@ -1259,6 +1336,13 @@
             "p2_5": 0.4999999999999999,
             "p97_5": 0.5000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5053465080645778,
+            "sd": 0.00013134639331554543,
+            "p2_5": 0.5050947738893833,
+            "p97_5": 0.505606798997123
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.176
         },
         "fixed_sample_weights": {
@@ -1336,6 +1420,13 @@
             "p2_5": 0.4999999999999917,
             "p97_5": 0.5000000000000084
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5161326308887736,
+            "sd": 0.0003632414322442568,
+            "p2_5": 0.5155219935575303,
+            "p97_5": 0.5169394428971112
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.211
         },
         "risk_prop": {
@@ -1413,6 +1504,13 @@
             "p2_5": 0.4999999999999999,
             "p97_5": 0.5000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5059914698858912,
+            "sd": 0.00020555441659907394,
+            "p2_5": 0.5055976569017683,
+            "p97_5": 0.5063983729082856
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.171
         },
         "cost_prop": {
@@ -1490,6 +1588,13 @@
             "p2_5": 0.4999999999999999,
             "p97_5": 0.5000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5065826979929103,
+            "sd": 0.0006687492001619819,
+            "p2_5": 0.505499461716739,
+            "p97_5": 0.5080236456423993
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.176
         },
         "optimal": {
@@ -1567,6 +1672,13 @@
             "p2_5": 0.49999999999966527,
             "p97_5": 0.49999999999998984
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5077592968451957,
+            "sd": 0.0009457396875150213,
+            "p2_5": 0.5063893048306818,
+            "p97_5": 0.5099562062915837
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.177
         },
         "optimal_shrunk(0.25)": {
@@ -1644,6 +1756,13 @@
             "p2_5": 0.499999999999749,
             "p97_5": 0.49999999999999234
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5061946693188919,
+            "sd": 0.0005244796138777093,
+            "p2_5": 0.5054293587978546,
+            "p97_5": 0.5074120142449642
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.179
         },
         "optimal_shrunk(0.5)": {
@@ -1721,6 +1840,13 @@
             "p2_5": 0.49999999999983263,
             "p97_5": 0.49999999999999495
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 0.5050838846906532,
+            "sd": 0.00022989683558853266,
+            "p2_5": 0.5047460569669622,
+            "p97_5": 0.5056169493487876
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.175
         }
       },
@@ -2008,6 +2134,13 @@
             "p2_5": 1.0,
             "p97_5": 1.0
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0169491525423724,
+            "sd": 2.221557105636704e-16,
+            "p2_5": 1.0169491525423726,
+            "p97_5": 1.0169491525423726
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.329
         },
         "spending_mix(0.5)": {
@@ -2085,6 +2218,13 @@
             "p2_5": 0.9999999999999998,
             "p97_5": 1.0000000000000002
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0187848750973234,
+            "sd": 0.00021083900204956204,
+            "p2_5": 1.0183809439588756,
+            "p97_5": 1.019202219696924
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.316
         },
         "spending_mix(0.8)": {
@@ -2162,6 +2302,13 @@
             "p2_5": 0.9999999999999998,
             "p97_5": 1.0000000000000002
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0216566718746316,
+            "sd": 0.0005423778187789994,
+            "p2_5": 1.0206187482866729,
+            "p97_5": 1.0227316122744943
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.318
         },
         "fixed_sample_weights": {
@@ -2239,6 +2386,13 @@
             "p2_5": 0.9999999999999855,
             "p97_5": 1.0000000000000149
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0655125214184822,
+            "sd": 0.0012497525646500865,
+            "p2_5": 1.0633604537298058,
+            "p97_5": 1.068205974022324
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.387
         },
         "risk_prop": {
@@ -2316,6 +2470,13 @@
             "p2_5": 0.9999999999999998,
             "p97_5": 1.0000000000000002
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0243132563482826,
+            "sd": 0.0008502605223154779,
+            "p2_5": 1.0226874021652101,
+            "p97_5": 1.0259999326554876
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.313
         },
         "cost_prop": {
@@ -2393,6 +2554,13 @@
             "p2_5": 0.9999999999999998,
             "p97_5": 1.0000000000000002
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.026858172070456,
+            "sd": 0.0028496272070868143,
+            "p2_5": 1.0222997522986477,
+            "p97_5": 1.0330369402343835
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.328
         },
         "optimal": {
@@ -2470,6 +2638,13 @@
             "p2_5": 0.999999999999339,
             "p97_5": 0.9999999999999831
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0306908919736257,
+            "sd": 0.004153515635563828,
+            "p2_5": 1.0250512389589077,
+            "p97_5": 1.0411062892608034
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.351
         },
         "optimal_shrunk(0.25)": {
@@ -2547,6 +2722,13 @@
             "p2_5": 0.9999999999995044,
             "p97_5": 0.9999999999999876
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0246131733944848,
+            "sd": 0.002261399452431716,
+            "p2_5": 1.0214884184664679,
+            "p97_5": 1.030293387049202
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.349
         },
         "optimal_shrunk(0.5)": {
@@ -2624,6 +2806,13 @@
             "p2_5": 0.9999999999996696,
             "p97_5": 0.9999999999999917
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 1.0203272505966905,
+            "sd": 0.0009746693691384671,
+            "p2_5": 1.0189582752953328,
+            "p97_5": 1.0227690767321043
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.338
         }
       },
@@ -2911,6 +3100,13 @@
             "p2_5": 2.0,
             "p97_5": 2.0
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.0689655172413794,
+            "sd": 0.0,
+            "p2_5": 2.0689655172413794,
+            "p97_5": 2.0689655172413794
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.559
         },
         "spending_mix(0.5)": {
@@ -2988,6 +3184,13 @@
             "p2_5": 1.9999999999999996,
             "p97_5": 2.0000000000000004
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.0767179167220293,
+            "sd": 0.0008952579951805521,
+            "p2_5": 2.075006133347185,
+            "p97_5": 2.078493995991427
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.548
         },
         "spending_mix(0.8)": {
@@ -3065,6 +3268,13 @@
             "p2_5": 1.9999999999999996,
             "p97_5": 2.0000000000000004
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.088885232958744,
+            "sd": 0.002315641077686665,
+            "p2_5": 2.0844682531887733,
+            "p97_5": 2.09348097755062
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.539
         },
         "fixed_sample_weights": {
@@ -3142,6 +3352,13 @@
             "p2_5": 1.999999999999976,
             "p97_5": 2.000000000000025
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.2737878832420746,
+            "sd": 0.00451191047944307,
+            "p2_5": 2.265738740681288,
+            "p97_5": 2.283297095869466
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.633
         },
         "risk_prop": {
@@ -3219,6 +3436,13 @@
             "p2_5": 1.9999999999999996,
             "p97_5": 2.0000000000000004
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.100170303231491,
+            "sd": 0.0036439882744501804,
+            "p2_5": 2.0932310758090766,
+            "p97_5": 2.1073834264650624
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.546
         },
         "cost_prop": {
@@ -3296,6 +3520,13 @@
             "p2_5": 1.9999999999999996,
             "p97_5": 2.0000000000000004
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.112025058150949,
+            "sd": 0.013077200811716622,
+            "p2_5": 2.0917971562766606,
+            "p97_5": 2.1405501091303734
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.58
         },
         "optimal": {
@@ -3373,6 +3604,13 @@
             "p2_5": 1.9999999999990992,
             "p97_5": 1.999999999999986
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.1208571569661108,
+            "sd": 0.021461900007325212,
+            "p2_5": 2.0969328064994506,
+            "p97_5": 2.1679775333651934
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.585
         },
         "optimal_shrunk(0.25)": {
@@ -3450,6 +3688,13 @@
             "p2_5": 1.9999999999993243,
             "p97_5": 1.9999999999999896
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.0975833734471654,
+            "sd": 0.010979736158272404,
+            "p2_5": 2.084554447896567,
+            "p97_5": 2.122211785549651
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.578
         },
         "optimal_shrunk(0.5)": {
@@ -3527,6 +3772,13 @@
             "p2_5": 1.99999999999955,
             "p97_5": 1.9999999999999931
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 2.0814535246263395,
+            "sd": 0.004507533821082522,
+            "p2_5": 2.0758534574143215,
+            "p97_5": 2.0916635291692027
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.57
         }
       },
@@ -3814,6 +4066,13 @@
             "p2_5": 4.0,
             "p97_5": 4.0
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.285714285714285,
+            "sd": 8.886228422546815e-16,
+            "p2_5": 4.285714285714284,
+            "p97_5": 4.285714285714284
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.824
         },
         "spending_mix(0.5)": {
@@ -3891,6 +4150,13 @@
             "p2_5": 3.999999999999999,
             "p97_5": 4.000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.320399528033805,
+            "sd": 0.004053742619398453,
+            "p2_5": 4.312682326580229,
+            "p97_5": 4.328419960925383
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.824
         },
         "spending_mix(0.8)": {
@@ -3968,6 +4234,13 @@
             "p2_5": 3.999999999999999,
             "p97_5": 4.000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.375276345782438,
+            "sd": 0.010622813331394245,
+            "p2_5": 4.355035300244019,
+            "p97_5": 4.396343129262832
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.822
         },
         "fixed_sample_weights": {
@@ -4045,6 +4318,13 @@
             "p2_5": 3.9999999999999614,
             "p97_5": 4.00000000000004
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 5.222278975026844,
+            "sd": 0.018709514596797535,
+            "p2_5": 5.187813286802779,
+            "p97_5": 5.26041397130978
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.883
         },
         "risk_prop": {
@@ -4122,6 +4402,13 @@
             "p2_5": 3.999999999999999,
             "p97_5": 4.000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.4265290781504065,
+            "sd": 0.016875948513373616,
+            "p2_5": 4.39444494627524,
+            "p97_5": 4.460073701069697
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.817
         },
         "cost_prop": {
@@ -4199,6 +4486,13 @@
             "p2_5": 3.999999999999999,
             "p97_5": 4.000000000000001
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.492329049179716,
+            "sd": 0.07083824462512203,
+            "p2_5": 4.38969763476978,
+            "p97_5": 4.65771766294146
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.836
         },
         "optimal": {
@@ -4276,6 +4570,13 @@
             "p2_5": 3.99999999999924,
             "p97_5": 3.999999999999987
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.474246028055189,
+            "sd": 0.09197785454829654,
+            "p2_5": 4.371285409639012,
+            "p97_5": 4.781701662912404
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.845
         },
         "optimal_shrunk(0.25)": {
@@ -4353,6 +4654,13 @@
             "p2_5": 3.99999999999943,
             "p97_5": 3.9999999999999907
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.386819896764919,
+            "sd": 0.04488875710487509,
+            "p2_5": 4.333127833199506,
+            "p97_5": 4.530051752895452
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.837
         },
         "optimal_shrunk(0.5)": {
@@ -4430,6 +4738,13 @@
             "p2_5": 3.99999999999962,
             "p97_5": 3.999999999999994
           },
+          "FA_bound_sum_alpha_over_1_minus_alpha": {
+            "mean": 4.328822971320837,
+            "sd": 0.017800611764736664,
+            "p2_5": 4.306360895771594,
+            "p97_5": 4.383914612577411
+          },
+          "mean_FA_within_restart_bound": true,
           "prob_any_false_alarm_in_fleet": 0.832
         }
       },
@@ -4640,6 +4955,133 @@
       }
     }
   },
+  "n0_sensitivity_A1": {
+    "n0_list": [
+      20,
+      30,
+      60,
+      90
+    ],
+    "results": {
+      "20": {
+        "n0": 20,
+        "total_cost_usd": {
+          "mean": 167657.68954984332,
+          "sd": 47128.53716906636,
+          "p2_5": 88653.11418859808,
+          "p97_5": 268598.54095686297
+        },
+        "total_cost_minus_uniform_usd": {
+          "mean": -1618.387272919625,
+          "sd": 5253.897100859528,
+          "ci95_low": -1944.0271889647065,
+          "ci95_high": -1292.7473568745436,
+          "share_negative": 0.616
+        },
+        "false_alarms_fleet": {
+          "mean": 0.445,
+          "sd": 0.6996173700419855,
+          "p2_5": 0.0,
+          "p97_5": 2.0
+        },
+        "max_alpha_per_asset": {
+          "mean": 0.057690795307329026,
+          "sd": 0.009863461044623543,
+          "p2_5": 0.04547955363557526,
+          "p97_5": 0.08291647706532146
+        },
+        "detection_rate": 0.9649540342526483
+      },
+      "30": {
+        "n0": 30,
+        "total_cost_usd": {
+          "mean": 171602.16022569162,
+          "sd": 46903.02961109682,
+          "p2_5": 93829.4828151069,
+          "p97_5": 271548.2246465506
+        },
+        "total_cost_minus_uniform_usd": {
+          "mean": 2326.0834029287344,
+          "sd": 5923.37034244318,
+          "ci95_low": 1958.9491054752193,
+          "ci95_high": 2693.2177003822494,
+          "share_negative": 0.265
+        },
+        "false_alarms_fleet": {
+          "mean": 0.45,
+          "sd": 0.6870021630038525,
+          "p2_5": 0.0,
+          "p97_5": 2.0
+        },
+        "max_alpha_per_asset": {
+          "mean": 0.0700273607385374,
+          "sd": 0.010559849997754014,
+          "p2_5": 0.053698418564455556,
+          "p97_5": 0.09434747728113735
+        },
+        "detection_rate": 0.9635540622520883
+      },
+      "60": {
+        "n0": 60,
+        "total_cost_usd": {
+          "mean": 185624.87724089707,
+          "sd": 48176.44170889847,
+          "p2_5": 103506.13173414207,
+          "p97_5": 286063.7295942098
+        },
+        "total_cost_minus_uniform_usd": {
+          "mean": 16348.80041813415,
+          "sd": 7798.156379042004,
+          "ci95_low": 15865.465678258446,
+          "ci95_high": 16832.135158009853,
+          "share_negative": 0.032
+        },
+        "false_alarms_fleet": {
+          "mean": 0.469,
+          "sd": 0.6822789052172905,
+          "p2_5": 0.0,
+          "p97_5": 2.0
+        },
+        "max_alpha_per_asset": {
+          "mean": 0.08439307655014579,
+          "sd": 0.008480453565646764,
+          "p2_5": 0.07103408030143457,
+          "p97_5": 0.10378296969235974
+        },
+        "detection_rate": 0.9588874889168884
+      },
+      "90": {
+        "n0": 90,
+        "total_cost_usd": {
+          "mean": 197387.7831430677,
+          "sd": 49692.83250768826,
+          "p2_5": 113617.67112125308,
+          "p97_5": 301717.9326817268
+        },
+        "total_cost_minus_uniform_usd": {
+          "mean": 28111.706320304802,
+          "sd": 9841.842140874747,
+          "ci95_low": 27501.70262457976,
+          "ci95_high": 28721.710016029843,
+          "share_negative": 0.008
+        },
+        "false_alarms_fleet": {
+          "mean": 0.484,
+          "sd": 0.6886350399291473,
+          "p2_5": 0.0,
+          "p97_5": 2.0
+        },
+        "max_alpha_per_asset": {
+          "mean": 0.08672548331918403,
+          "sd": 0.007091502600824295,
+          "p2_5": 0.0752834883296732,
+          "p97_5": 0.10262388368376345
+        },
+        "detection_rate": 0.9548742358486164
+      }
+    }
+  },
+  "restart_guarantee": "these static start-time monitors restart with the full alpha_i after each alarm (no fleet reserve); each restarted chain has P(alarm | start) <= alpha_i, so the expected false alarms of asset i are at most alpha_i/(1-alpha_i). The per-fleet bound sum_i alpha_i/(1-alpha_i) is reported as FA_bound_sum_alpha_over_1_minus_alpha for every policy and A; the reserve accounting of E8 is not applied here.",
   "frontier_bi_objective": {
     "weights": [
       {
@@ -4714,5 +5156,5 @@
     "normalisation": "per-fleet M0, E0 at the uniform allocation, averaged over fleets",
     "implied_price_definition": "(M_{w+1}-M_w)/(E_w-E_{w+1}): money increase per kg saved"
   },
-  "runtime_s_so_far": 103.8
+  "runtime_s_so_far": 285.6
 }

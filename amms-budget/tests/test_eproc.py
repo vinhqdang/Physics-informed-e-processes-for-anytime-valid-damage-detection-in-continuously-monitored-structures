@@ -199,24 +199,52 @@ def test_kappa_restart_k0_reference():
     assert abs(k0 - (np.log(12) + np.log1p(lams[5] * (1 - m)) + np.log(2.0))) < 1e-12
 
 
-def _brute_cell_S(x, c_slot, lams, mu, origin=0, restart_slot=None):
-    """Brute-force S_t for one path: explicit slots, each the bet mixture from its start epoch.
-    Slots with start >= origin are used at their calendar epoch; a restart slot (block containing
-    the origin, if it started earlier) starts at the origin with its own weight."""
+def _brute_cell_S(x, c_slot, lams, mu, origin=0, restart_mass=None):
+    """Brute-force S_t for one path (no sequential state): each slot is the bet mixture from its start.
+
+    Slots with start >= origin are used at their calendar epoch with their plan mass. The restart slot
+    (block containing the origin, if it started before the origin) starts at the origin with
+    restart_mass (the fresh mass granted from the reserve)."""
     T = x.size
     g, _, _ = cell_slot_starts(-(-T // 365))
+    jb = cell_slot_of(origin)
     S = np.zeros(T)
     for j in range(c_slot.size):
-        start = g[j]
-        if start < origin:
-            if j != restart_slot:
-                continue
-            start = origin
-        if start >= T:
+        if g[j] >= origin:
+            start, mass = g[j], c_slot[j]
+        elif j == jb and restart_mass is not None and origin < T:
+            start, mass = origin, restart_mass
+        else:
+            continue
+        if start >= T or mass == 0.0:
             continue
         f = 1.0 + lams[None, :] * (x[start:, None] - mu)
-        S[start:] += c_slot[j] * np.cumprod(f, axis=0).mean(axis=1)
+        S[start:] += mass * np.cumprod(f, axis=0).mean(axis=1)
     return S
+
+
+def _brute_chain(x, alpha_row, lams, mu, budget):
+    """Brute-force restart chain with the reserve rule: every restart draws min(plan mass of the
+    restart block, remaining reserve); masses are never re-used. Returns the alarm epochs."""
+    T = x.size
+    c = cell_slot_weights(np.asarray(alpha_row, dtype=float)[None, :])[0]
+    reserve = budget - c.sum()
+    origin, alarms = 0, []
+    while origin < T:
+        jb = cell_slot_of(origin)
+        restart_mass = None
+        if origin > 0 and jb < c.size:
+            g_jb = cell_slot_starts(len(alpha_row))[0][jb]
+            if g_jb < origin:
+                restart_mass = min(c[jb], reserve)
+                reserve -= restart_mass
+        S = _brute_cell_S(x, c, lams, mu, origin=origin, restart_mass=restart_mass)
+        hit = np.flatnonzero(S >= 1.0)
+        if hit.size == 0:
+            break
+        alarms.append(int(hit[0]))
+        origin = int(hit[0]) + 1
+    return alarms
 
 
 def test_cell_monitor_matches_brute_force_first_alarms():
@@ -239,88 +267,139 @@ def test_cell_monitor_matches_brute_force_first_alarms():
     assert n_alarm >= 4, "test needs alarms to be informative"
 
 
-def test_cell_monitor_restart_matches_brute_force():
-    """After an alarm at t the chain restarts at t+1 (pending slots kept; the block slot of t+1 is
-    re-started at t+1 with its weight). The sequential monitor must agree with the brute force."""
-    rng = np.random.default_rng(78)
+def test_cell_monitor_restart_matches_brute_force_with_reserve():
+    """Restart rule with a fleet reserve: the sequential monitor and the brute-force chain give the
+    same alarm epochs, with a budget tight enough that the reserve is exhausted during the path."""
     m = mu0(3.0)
     lams = bet_grid(m, 12)
     T = 800
-    x = score(rng.standard_normal(T) + (np.arange(T) >= 200) * 1.0)
-    ay = np.array([[0.15, 0.15, 0.15]])
-    mon = CellMonitor(1, m, lams, 3, ay)
-    alarms = []
-    t = 0
-    while t < T:
-        hit = mon.step(t, x[t:t + 1])[0]
-        if hit:
-            alarms.append(t)
-            mon.restart(np.array([0]), t)
-        t += 1
-    # brute force chain
-    c = cell_slot_weights(ay)[0]
-    g, _, _ = cell_slot_starts(3)
-    ref = []
-    origin = 0
-    while True:
-        jb = cell_slot_of(origin)
-        restart_slot = jb if g[jb] < origin else None
-        # weight of the restart slot is its own (block) weight; pending slots keep theirs
-        S = _brute_cell_S(x, c, lams, m, origin=origin, restart_slot=restart_slot)
-        S[:origin] = 0.0
-        hit = np.flatnonzero(S >= 1.0)
-        if hit.size == 0:
-            break
-        ref.append(int(hit[0]))
-        origin = int(hit[0]) + 1
-        if origin >= T:
-            break
-    assert alarms == ref, (alarms, ref)
-    assert len(alarms) >= 1
+    n_checked = 0
+    for seed in (78, 79, 80):
+        rng = np.random.default_rng(seed)
+        x = score(rng.standard_normal(T) + (np.arange(T) >= 200) * 1.0)
+        ay = np.array([[0.15, 0.15, 0.15]])
+        block_mass = cell_slot_weights(ay)[0][cell_slot_of(200)]
+        budget = ay.sum() + 1.5 * block_mass            # reserve covers one full restart mass
+        mon = CellMonitor(1, m, lams, 3, ay, fleet_budget=[budget])
+        alarms = []
+        for t in range(T):
+            if mon.step(t, x[t:t + 1])[0]:
+                alarms.append(t)
+                mon.restart(np.array([0]), t)
+        ref = _brute_chain(x, ay[0], lams, m, budget)
+        assert alarms == ref, (seed, alarms, ref)
+        assert np.allclose(mon.ledger(), 0.0, atol=1e-12), mon.ledger()
+        n_checked += len(alarms)
+    assert n_checked >= 2, "test needs restarts to be informative"
 
 
-def test_cell_monitor_null_band_and_pre_charge():
-    """Under the healthy null the alarm rate lies in [lower, Ville + 3 se]; initial mass = sum alpha."""
-    rng = np.random.default_rng(91)
+def test_cell_monitor_ledger_and_reserve_exhaustion():
+    """With a budget equal to the plan, the first restart cannot draw and the asset is unmonitored
+    until the next block start; the ledger balances exactly."""
     m = mu0(3.0)
     lams = bet_grid(m, 12)
-    R, T = 4000, 730
-    ay = np.tile(np.array([0.05, 0.03]), (R, 1))
-    total = ay.sum(axis=1)[0]
-    mon = CellMonitor(R, m, lams, 2, ay)
-    assert abs(mon.slot_mass()[0] - total) <= 1e-12
-    alarm = np.zeros(R, dtype=bool)
-    for t in range(T):
-        x = score(rng.standard_normal(R))
-        alarm |= mon.step(t, x)
-    p = alarm.mean()
-    se = np.sqrt(total * (1 - total) / R)
-    assert p <= total + 3 * se, (p, total)
-    assert p >= 0.2 * total, f"monitor too conservative to be informative: {p} vs {total}"
-    print(f"  cell monitor null: rate {p:.4f} vs budget {total:.2f} (3 se = {3 * se:.4f})")
+    ay = np.array([[0.1, 0.1]])
+    mon = CellMonitor(1, m, lams, 2, ay, fleet_budget=[ay.sum()])
+    assert abs(mon.reserve[0]) <= 1e-15
+    rng = np.random.default_rng(5)
+    x = score(rng.standard_normal(730) + 3.0)              # strong signal: alarms quickly
+    for t in range(730):
+        if mon.step(t, x[t:t + 1])[0]:
+            mon.restart(np.array([0]), t)
+    assert mon.unmonitored[0] >= 1
+    assert np.allclose(mon.ledger(), 0.0, atol=1e-12)
 
 
-def test_restarted_false_alarm_count_bound():
-    """Healthy asset with restarts: E[alarms] <= a / (1 - a) for lifetime mass a (fresh chains)."""
+def test_set_pending_weights_leaves_started_and_spent_cells_unchanged():
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    ay = np.array([[0.05, 0.05, 0.05]])
+    mon = CellMonitor(1, m, lams, 3, ay, fleet_budget=[0.3])
+    rng = np.random.default_rng(9)
+    for t in range(200):
+        mon.step(t, score(rng.standard_normal(1)))
+    c_before = mon.c.copy()
+    act_before = mon.act.copy()
+    pend_before = mon.pend.copy()
+    tot_before = mon.pending_mass()[0]
+    raw = np.array([[0.0, 0.3, 0.1]])                       # new split of the pending years
+    pending_slots = pend_before[0]
+    scale = tot_before / cell_slot_weights(raw)[0, pending_slots].sum()
+    mon.set_pending_weights(np.array([0]), 200, raw * scale)
+    # started and spent slots keep their weights and activity
+    fixed = ~pend_before[0]
+    assert np.array_equal(mon.c[0, fixed], c_before[0, fixed])
+    assert np.array_equal(mon.act, act_before)
+    # pending slots now carry the new weights and the same total
+    assert np.allclose(mon.c[0, pending_slots], cell_slot_weights(raw * scale)[0, pending_slots])
+    assert abs(mon.pending_mass()[0] - tot_before) <= 1e-12
+    assert np.allclose(mon.ledger(), 0.0, atol=1e-12)
+
+
+def test_cell_monitor_path_total_mass_within_budget():
+    """Simulated fleets with restarts (alarms) and a predictable re-split of the year-1 pending mass
+    at the year start (same fleet total). Committed mass never exceeds the fleet budget and the
+    ledger balances at every epoch."""
+    rng = np.random.default_rng(2024)
+    m = mu0(3.0)
+    lams = bet_grid(m, 12)
+    nf, n_per = 3, 5
+    R = nf * n_per
+    budget = np.array([0.4, 0.25, 0.6])
+    fleet_of_row = np.repeat(np.arange(nf), n_per)
+    plan = np.zeros((R, 2))
+    for f in range(nf):
+        plan[fleet_of_row == f] = 0.8 * budget[f] / (2 * n_per)     # 80% planned, 20% reserve
+    mon = CellMonitor(R, m, lams, 2, plan, fleet_of_row=fleet_of_row, fleet_budget=budget)
+    for t in range(730):
+        if t == 365:
+            pend_tot = mon.pending_mass()                          # year-1 pending mass per fleet
+            w = rng.uniform(0.5, 1.5, R)
+            new = mon.alpha_year.copy()
+            for f in range(nf):
+                rows = fleet_of_row == f
+                new[rows, 1] = pend_tot[f] * w[rows] / w[rows].sum()
+            mon.set_pending_weights(np.arange(R), 365, new)
+            assert np.allclose(mon.pending_mass(), pend_tot, atol=1e-12)
+        x = score(rng.standard_normal(R) + (rng.uniform(size=R) < 0.3) * 2.0)
+        hit = mon.step(t, x)
+        rows = np.flatnonzero(hit)
+        if rows.size:
+            mon.restart(rows, t)
+        assert np.max(np.abs(mon.ledger())) <= 1e-12
+        assert np.all(mon.reserve >= -1e-15)
+    committed = budget - mon.reserve
+    assert np.all(committed <= budget + 1e-12)
+    assert mon.draws.sum() > 0
+
+
+def test_restarted_null_fleet_expected_false_alarms_within_budget():
+    """Two-sided null check of the fleet-level bound E[FA] <= B with reserve accounting.
+
+    Each replication is a one-asset fleet with budget A and plan (1 - rho) A (rho = 0.2 reserve).
+    Expected false alarms over 730 epochs with restarts must be <= A + 3 se, and not implausibly
+    small (>= 0.05 A). The overshoot detectable at 3 se is reported."""
     rng = np.random.default_rng(92)
     m = mu0(3.0)
     lams = bet_grid(m, 12)
-    R, T = 3000, 730
-    a_tot = 0.2
-    ay = np.tile(np.array([0.1, 0.1]), (R, 1))
-    mon = CellMonitor(R, m, lams, 2, ay)
+    R, T, A = 40000, 730, 0.2
+    plan = np.tile(np.array([0.8 * A / 2, 0.8 * A / 2]), (R, 1))
+    mon = CellMonitor(R, m, lams, 2, plan, fleet_of_row=np.arange(R), fleet_budget=np.full(R, A))
     count = np.zeros(R)
     for t in range(T):
-        x = score(rng.standard_normal(R))
-        hit = mon.step(t, x)
+        hit = mon.step(t, score(rng.standard_normal(R)))
         count += hit
         rows = np.flatnonzero(hit)
         if rows.size:
             mon.restart(rows, t)
     mean = count.mean()
     se = count.std(ddof=1) / np.sqrt(R)
-    assert mean <= a_tot / (1 - a_tot) + 3 * se, (mean, a_tot / (1 - a_tot), se)
-    print(f"  restarted healthy count: mean {mean:.4f}, bound {a_tot / (1 - a_tot):.4f}")
+    assert mean <= A + 3 * se, (mean, A, se)
+    assert mean >= 0.05 * A, f"monitor too conservative to be informative: {mean} vs {A}"
+    print(f"  null fleet E[FA] {mean:.4f} vs budget {A} (3 se = {3 * se:.4f}; "
+          f"detectable overshoot at 3 se = {100 * 3 * se / A:.1f}% of A)")
+    assert np.allclose(mon.ledger(), 0.0, atol=1e-12)
+
 
 
 if __name__ == "__main__":

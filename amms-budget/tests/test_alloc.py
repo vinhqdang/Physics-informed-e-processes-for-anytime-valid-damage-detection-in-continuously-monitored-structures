@@ -168,15 +168,14 @@ def _pi_delta(rng, N):
 def test_uniform_and_spending_mix_identities():
     rng = np.random.default_rng(3)
     for A, N in ((0.25, 5), (1.0, 5), (0.25, 60), (1.0, 60), (4.0, 60)):   # A <= N/2 (box)
-        if True:
-            pi, _ = _pi_delta(rng, N)
-            u = uniform(N, A)
-            assert abs(u.sum() - A) <= 1e-12 * A and np.allclose(u, A / N)
-            assert np.allclose(spending_mix(0.0, pi, A), u, rtol=0, atol=1e-15)   # zeta=0 is uniform
-            s8 = spending_mix(0.8, pi, A)
-            assert abs(s8.sum() - A) <= 1e-12 * A
-            assert np.allclose(spending_mix(1.0, pi, A), risk_prop(pi, A), rtol=1e-12)
-            assert np.all(s8 > 0) and np.all(s8 <= 0.5)
+        pi, _ = _pi_delta(rng, N)
+        u = uniform(N, A)
+        assert abs(u.sum() - A) <= 1e-12 * A and np.allclose(u, A / N)
+        assert np.allclose(spending_mix(0.0, pi, A), u, rtol=0, atol=1e-15)   # zeta=0 is uniform
+        s8 = spending_mix(0.8, pi, A)
+        assert abs(s8.sum() - A) <= 1e-12 * A
+        assert np.allclose(spending_mix(1.0, pi, A), risk_prop(pi, A), rtol=1e-12)
+        assert np.all(s8 > 0) and np.all(s8 <= 0.5)
 
 
 def test_risk_and_cost_prop_sum_and_bounds():

@@ -18,14 +18,15 @@ generators are seeded.
 | `code/exp_restart.py` | E5: budgets over re-commissioning cycles (Proposition 3). |
 | `code/cmapss_case.py` | E6: NASA C-MAPSS FD001 and FD003 case study (c = 6, start-time monitor), policies uniform, spending mix 0.8, risk/cost proportional, optimal, optimal shrunk 0.5. Sensor signs use estimation engines only; `--download` fetches both training files. |
 | `code/exp_heterogeneity.py` | E7: realised gain of optimal over uniform and spending mix versus S KL(p‖u), s in {0, 0.25, 0.5, 1, 1.5, 2}, 500 fleets each. |
-| `code/exp_adaptive.py` | E8: five-year fleets with renewal after detection; uniform, spending mix 0.8, static optimal (cells), adaptive optimal (re-solved at each year start); 500 fleets. |
-| `code/eproc.py` (section 8.2) | Also `CellMonitor` and `cell_alarm_first`: calendar-cell start-time monitor with predictable weights and restarts. |
+| `code/exp_adaptive.py` | E8: five-year fleets with renewal after detection; uniform, spending mix 0.8, static optimal (cells), adaptive optimal (re-solved at each year start); fleet reserve of 20% of A for restart draws; A in {0.1, 0.25, 1}; 500 fleets. |
+| `code/eproc.py` (section 8.2) | Also `CellMonitor` and `cell_alarm_first`: calendar-cell start-time monitor with predictable weights, restarts and fleet reserve accounting (restart masses drawn from a reserve, never re-used; ledger reserve + spent + active + pending = budget). |
 | `code/common.py` | Paths, JSON writer, figure style (vector PDF, 7 in wide, fonts at least 8 pt, Type 42 fonts). |
 | `code/run_all.py` | Runs the tests and every experiment in order; writes `results/run_all_log.json`. |
 | `tests/test_alloc.py` | Allocation tests: SLSQP comparison, KKT conditions, Proposition 1 identity, slack budget, Proposition 3; section 8.1 identities (spending_mix(0)=uniform, spending_mix(1)=risk_prop, shrink(0)=optimal, shrink(1)=uniform, sums and bounds, capping), fixed-sample weights against multi-start SLSQP, cell schedule reduction to Theorem 1 and discounting closed form, Weibull year probabilities, adaptive budget. |
 | `tests/test_eproc.py` | E-process tests: closed-form `mu0`; first crossings and restarts against brute force; start-time closed form; two-sided null bands; `kappa_restart` terms; calendar-cell monitor against brute-force slots (first alarms and restart chain), null band with pre-charged mass, and the restarted false-alarm bound alpha/(1-alpha). |
 | `tests/test_fleet.py` | Hand-made checks of `detection_metrics`. |
-| `results/*.json` | `e1_delay`, `e2_fleet`, `e3_robust`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `e7_heterogeneity`, `e8_adaptive`, `appendix_charts`, `run_all_log`. |
+| `tests/test_adaptive.py` | Adaptive re-solve (E8): the year-1 plan does not depend on future onsets or future renewal lives; pending total and past cells are preserved. |
+| `results/*.json` | `e1_delay`, `e2_fleet` (includes the n0 sensitivity), `e3_robust`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `e7_heterogeneity` (gamma and gamma_eff predictors), `e8_adaptive` (A in {0.1, 0.25, 1}), `appendix_charts`, `run_all_log`. |
 | `figures/*.pdf` | `fig_e1_delay`, `fig_e2_cost_fa`, `fig_e2_pareto`, `fig_e4_advisory`, `fig_e5_restart`, `fig_e6_cmapss`, `fig_e7_heterogeneity`, `fig_e8_adaptive`, `fig_appendix_charts`. |
 | `data/` | Downloaded C-MAPSS files (`train_FD001.txt`, `train_FD003.txt`). Git-ignored by the repository `.gitignore`; not redistributed. |
 
@@ -126,15 +127,26 @@ Requirements: numpy, scipy and matplotlib. pytest is optional.
   the normalised 1/((k+1)(k+2)) weight. Unstarted slots are not counted in S_t, which is conservative. A
   restart at origin o uses the pending slots plus the slot whose block contains o, so the chain mass never
   exceeds the remaining calendar budget.
-- Validity of the restart chain: each chain is a supermartingale with initial mass at most the asset's
-  lifetime budget, so E[alarms] <= alpha/(1 - alpha) for a healthy asset (tested).
+- Restart accounting differs by experiment. E8 (CellMonitor) uses a fleet reserve: 20% of A is held back,
+  each restart draws a fresh block mass from the reserve and active mass is moved to a spent ledger, so the
+  total committed mass never exceeds A and E[FA] <= A (reserve supermartingale; tested and reported with the
+  ledger maximum). E2, E7 and the appendix use the static start-time monitor, which restarts with the full
+  alpha_i after each alarm: there the expected false alarms of asset i are at most alpha_i/(1-alpha_i) and
+  the fleet bound sum_i alpha_i/(1-alpha_i) is reported in the JSON (`FA_bound_sum_alpha_over_1_minus_alpha`,
+  `restart_bound_*_mean`). E4 uses first-crossing semantics (no restarts), so Lemma 1 applies directly.
+- Null validity test of the reserve monitor: one-asset fleets, 40000 replications; the overshoot detectable at
+  3 standard errors is reported in the test output (about 2% of A).
 - `optimal_adaptive` re-solves at fleet level, so an individual asset's remaining mass can increase. The
   per-asset Ville argument does not cover this; expected false alarms are checked by simulation (E8).
 - E6: every evaluation engine fails inside its window, so pi_i = 1 and spending_mix(0.8), risk_prop and
   uniform coincide. The risk heuristics cannot be separated in this case study.
 - E7: heterogeneity is built through both risk and cost (log a_i approximately s times N(0,1)): cD_i =
-  cD_bar exp(s e^c_i), pi_i = 1 - (1 - pi_bar)^{exp(s e^p_i)}. A pure cost heterogeneity would make
-  spending_mix identical to uniform. Fault onsets are Bernoulli(pi_i) with uniform onset time (the
-  Weibull shape is not used in E7).
+  cD_bar exp(s e^c_i)/mean, pi_i = 1 - exp(-q exp(s e^p_i)) with q solved per fleet so that the mean pi equals
+  the base value (mean cD and mean pi are held fixed across s). A pure cost heterogeneity would make
+  spending_mix identical to uniform. Fault onsets are Bernoulli(pi_i) with uniform onset time (the Weibull
+  shape is not used in E7). Predicted gain is reported with the theoretical gamma and with gamma_eff (fitted
+  from the simulated first-crossing delay against log(1/alpha)); the OLS slope of realised on predicted gain
+  is `ols_slope_realised_on_predicted_gamma` (not a ratio).
 - E8: cells use an equal split over years for uniform and spending mix; delta = 1 (undiscounted).
-  Renewal after detection restarts the monitor with the remaining calendar budget, not a fresh budget.
+  Renewal after detection restarts the monitor; the restart block draws its mass from the fleet reserve.
+  Replanning redistributes only the pending mass; slack from the re-solve returns to the reserve.

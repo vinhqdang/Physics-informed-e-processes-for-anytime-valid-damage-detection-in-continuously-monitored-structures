@@ -47,22 +47,23 @@ POLICY_LABEL = {
 }
 
 
-def policy_alphas(fl, A, ct):
-    """All section 8.1 policies for one fleet at budget A (dict name -> alpha, length N)."""
+def policy_alphas(fl, A, ct, n0=90, names=None):
+    """Section 8.1 policies for one fleet at budget A (dict name -> alpha, length N); names selects a subset."""
     pi, cF, cD, Delta = fl["pi"], fl["cF"], fl["cD"], fl["delta"]
     gam = ct["gamma"][fl["cls"]]
     a = cD * pi / gam                               # Theorem 1 evidence weights a_i = cD pi / gamma
-    out = {
-        "uniform": uniform(N_ASSETS, A),
-        "spending_mix(0.5)": spending_mix(0.5, pi, A),
-        "spending_mix(0.8)": spending_mix(0.8, pi, A),
-        "fixed_sample_weights": fixed_sample_weights(pi, Delta, A),
-        "risk_prop": risk_prop(pi, A),
-        "cost_prop": cost_prop(cD, pi, A),
-        "optimal": optimal(a, cF, A),
-        "optimal_shrunk(0.25)": optimal_shrunk(a, cF, A, 0.25),
-        "optimal_shrunk(0.5)": optimal_shrunk(a, cF, A, 0.5),
+    builders = {
+        "uniform": lambda: uniform(N_ASSETS, A),
+        "spending_mix(0.5)": lambda: spending_mix(0.5, pi, A),
+        "spending_mix(0.8)": lambda: spending_mix(0.8, pi, A),
+        "fixed_sample_weights": lambda: fixed_sample_weights(pi, Delta, A, n0=n0),
+        "risk_prop": lambda: risk_prop(pi, A),
+        "cost_prop": lambda: cost_prop(cD, pi, A),
+        "optimal": lambda: optimal(a, cF, A),
+        "optimal_shrunk(0.25)": lambda: optimal_shrunk(a, cF, A, 0.25),
+        "optimal_shrunk(0.5)": lambda: optimal_shrunk(a, cF, A, 0.5),
     }
+    out = {k: builders[k]() for k in (names or builders.keys())}
     binding = {"uniform", "spending_mix(0.5)", "spending_mix(0.8)", "fixed_sample_weights",
                "risk_prop", "cost_prop"}
     for k, v in out.items():
@@ -80,7 +81,9 @@ def model_J(fl, alpha, ct, key="kappa"):
     return float(np.sum(model_cost(alpha, fl["cF"], fl["cD"], fl["pi"], gam, kap)))
 
 
-def run_chunk(r0, r1, ct):
+def run_chunk(r0, r1, ct, A_list=None, names=None, n0=90):
+    A_list = A_LIST if A_list is None else A_list
+    names = POLICIES if names is None else names
     fleets = [make_fleet(SEED0 + r, rho=RHO) for r in range(r0, r1)]
     R = len(fleets)
     Z = np.stack([fleet_Z(fl) for fl in fleets])                  # (R, N, H), common random numbers
@@ -90,9 +93,9 @@ def run_chunk(r0, r1, ct):
     cDm, en, cFm, co2 = cat("cD_money"), cat("energy"), cat("cF_money"), cat("co2F")
     lw_start = start_logW_rows(Xf, ct["mu0"], ct["lams"], R_START)
     out = {}
-    for A in A_LIST:
-        pol_alpha = [policy_alphas(fl, A, ct) for fl in fleets]
-        for pol in POLICIES:
+    for A in A_list:
+        pol_alpha = [policy_alphas(fl, A, ct, n0=n0, names=names) for fl in fleets]
+        for pol in names:
             alpha_rows = np.stack([p[pol] for p in pol_alpha]).reshape(-1)
             dets = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows, ct["lams"], R=R_START,
                                        logW0=lw_start, stop_at=f_f)
@@ -109,6 +112,8 @@ def run_chunk(r0, r1, ct):
             agg["FA_nofault"] = (m["FA"] * ~m["faulted"]).reshape(R, N_ASSETS).sum(axis=1).astype(float)
             agg["J_model"] = np.array([model_J(fl, p[pol], ct) for fl, p in zip(fleets, pol_alpha)])
             agg["alpha_max"] = np.array([p[pol].max() for p in pol_alpha])
+            # restart bound: each restarted chain has P(alarm | start) <= alpha_i, so E[FA_i] <= alpha_i/(1-alpha_i)
+            agg["FA_bound"] = np.array([np.sum(p[pol] / (1.0 - p[pol])) for p in pol_alpha])
             agg["alpha_sum"] = np.array([p[pol].sum() for p in pol_alpha])
             out.setdefault((A, pol), []).append(agg)
         print(f"  A={A} done ({len(POLICIES)} policies)", flush=True)
@@ -158,6 +163,8 @@ def summarise(agg):
         "model_J_bound": ci(agg["J_model"]),
         "max_alpha_per_asset": ci(agg["alpha_max"]),
         "budget_spent_sum_alpha": ci(agg["alpha_sum"]),
+        "FA_bound_sum_alpha_over_1_minus_alpha": ci(agg["FA_bound"]),
+        "mean_FA_within_restart_bound": bool(np.mean(agg["FA"]) <= np.mean(agg["FA_bound"]) + 3 * np.std(agg["FA"], ddof=1) / np.sqrt(agg["FA"].size)),
         "prob_any_false_alarm_in_fleet": float(np.mean(fa > 0)),
     }
 
@@ -239,6 +246,35 @@ def plot_e2(res):
     fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=8)
     fig.subplots_adjust(left=0.1, right=0.98, top=0.93, bottom=0.30, wspace=0.3)
     save_fig(fig, "fig_e2_cost_fa.pdf", layout=False)
+
+
+N0_LIST = [20, 30, 60, 90]
+
+
+def run_n0(ct):
+    """Sensitivity of the fixed-sample weights to the nominal window n0 at A = 1 (uniform as reference)."""
+    res = {}
+    for n0 in N0_LIST:
+        parts = {}
+        for r0 in range(0, REPS, CHUNK):
+            chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct, A_list=[1.0],
+                              names=["uniform", "fixed_sample_weights"], n0=n0)
+            for key, lst in chunk.items():
+                parts.setdefault(key, []).extend(lst)
+        agg = {key: _cat(lst) for key, lst in parts.items()}
+        u = agg[(1.0, "uniform")]
+        f = agg[(1.0, "fixed_sample_weights")]
+        res[str(n0)] = {
+            "n0": n0,
+            "total_cost_usd": ci(f["total"]),
+            "total_cost_minus_uniform_usd": paired_ci(f["total"] - u["total"]),
+            "false_alarms_fleet": ci(f["FA"]),
+            "max_alpha_per_asset": ci(f["alpha_max"]),
+            "detection_rate": float(f["det"].sum() / max(f["faulted"].sum(), 1)),
+        }
+        print(f"  n0={n0}: cost vs uniform {paired_ci(f['total'] - u['total'])['mean']:.0f} USD "
+              f"({100 * paired_ci(f['total'] - u['total'])['mean'] / u['total'].mean():.2f}%)", flush=True)
+    return res
 
 
 def run_frontier(ct, n_fleets=REPS):
@@ -384,6 +420,7 @@ def main():
     ct = class_table()
     print("gamma", np.round(ct["gamma"], 4), "kappa(restart)", np.round(ct["kappa"], 2), flush=True)
     e2 = run_e2(ct)
+    n0_res = run_n0(ct)
     fr = run_frontier(ct)
     plot_e2(e2)
     plot_frontier(fr)
@@ -410,6 +447,12 @@ def main():
                          "delay counted in epochs (t - f + 1); undetected faulted assets carry H - f; "
                          "false alarms count every inspection (including repeats after restarts)"),
         "A": e2,
+        "n0_sensitivity_A1": {"n0_list": N0_LIST, "results": n0_res},
+        "restart_guarantee": ("these static start-time monitors restart with the full alpha_i after each alarm "
+                              "(no fleet reserve); each restarted chain has P(alarm | start) <= alpha_i, so the "
+                              "expected false alarms of asset i are at most alpha_i/(1-alpha_i). The per-fleet "
+                              "bound sum_i alpha_i/(1-alpha_i) is reported as FA_bound_sum_alpha_over_1_minus_alpha "
+                              "for every policy and A; the reserve accounting of E8 is not applied here."),
         "frontier_bi_objective": fr,
     }
     e2_out["runtime_s_so_far"] = round(time.time() - t0, 1)

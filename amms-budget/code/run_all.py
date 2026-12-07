@@ -19,6 +19,7 @@ STEPS = [
     ("tests: allocation (Theorem 1, Prop 1, Prop 3, section 8.1 and 8.2 policies)", [sys.executable, "tests/test_alloc.py"]),
     ("tests: e-process (incl. start-time and calendar-cell monitors)", [sys.executable, "tests/test_eproc.py"]),
     ("tests: fleet detection metrics", [sys.executable, "tests/test_fleet.py"]),
+    ("tests: adaptive re-solve uses only past information (E8)", [sys.executable, "tests/test_adaptive.py"]),
     ("E1 delay model and deficit effect", [sys.executable, "code/exp_delay.py"]),
     ("E2/E3 fleet allocation with section 8.1 comparators, frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
     ("Appendix: Shewhart and CUSUM charts, single-start ablation, CUSUM robustness", [sys.executable, "code/exp_appendix_charts.py"]),
