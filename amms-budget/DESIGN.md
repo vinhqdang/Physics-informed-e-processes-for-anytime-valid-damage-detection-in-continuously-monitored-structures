@@ -206,3 +206,39 @@ the model:
 - C-MAPSS: sensor set and signs use estimation engines only; the delay model (gamma_eff, kappa_eff) is
   fitted on the evaluation window definition, and the theoretical gamma/kappa are reported alongside.
 - E3 covers the CUSUM Theorem 1 allocation as well as the e-process allocation.
+
+## 8. Revision v4 (after the literature review, December 2026)
+
+See `literature/SYNTHESIS_AND_GAP.md`. The headline comparison is no longer CUSUM. Changes:
+
+**8.1 Comparators (all PFA-valid splits of the same fleet budget A, same start-time e-process
+monitor, common random numbers).**
+- `uniform`: alpha_i = A/N (e-Bonferroni; Dandapanthula & Ramdas 2025).
+- `spending_mix(zeta)`: Spertus et al. (2026)-type allowance with risk weights and no graph:
+  alpha_i = A[(1-zeta)/N + zeta * pi_i / sum pi], zeta in {0.5, 0.8} (their simulations use 0.8).
+- `fixed_sample_weights`: Roeder-Wasserman / Dobriban-type optimal weights transplanted to
+  monitoring: maximise sum_i pi_i * Phi(sqrt(n0) Delta_i - z_{1-alpha_i}) s.t. sum alpha_i = A,
+  n0 = 90 epochs (nominal window), solved numerically.
+- `risk_prop` (alpha proportional to pi_i) and `cost_prop` (proportional to cD_i pi_i).
+- `optimal`: Theorem 1. `optimal_shrunk(tau)`: (1-tau) alpha* + tau A/N, tau in {0.25, 0.5}.
+- CUSUM/Shewhart move to an appendix experiment (horizon-calibrated charts lose control beyond the
+  calibration horizon); not in the headline tables.
+
+**8.2 Joint asset x time schedule (link to spending schedules).** Split the lifetime budget over
+cells (asset i, year y): component started at the beginning of year y for asset i receives
+alpha_{iy}; validity holds because each cell's component contributes at most alpha_{iy} (a joint
+spending schedule in the sense of Spertus et al., Def. 2). Optimal static schedule = Theorem 1 over
+cells with a_{iy} = cD_i * pi_{iy} / gamma_i (pi_{iy} = probability the fault starts in year y,
+Weibull) and discount delta^y. Adaptive variant `optimal_adaptive`: at the start of each year
+re-solve Theorem 1 over the future cells with the unspent budget A - sum of past cells, using
+conditional fault probabilities given the observed history (an asset detected and repaired is
+renewed: its hazard restarts at age 0). Predictable, hence valid.
+
+**8.3 New experiments.**
+- E7 heterogeneity: a_i = abar * exp(s * eps_i), eps_i ~ N(0,1), s in {0, 0.25, 0.5, 1, 1.5, 2};
+  realised gain of optimal over uniform vs S x KL(p||u); gain in % of cost. Shows when optimisation
+  pays off.
+- E8 adaptive: static optimal vs optimal_adaptive vs uniform vs spending_mix over 5 years with
+  renewals.
+- E3 extended: robustness of optimal vs optimal_shrunk vs spending_mix under misestimation.
+- E6 C-MAPSS: rerun with the new comparator set.
