@@ -23,6 +23,7 @@ generators are seeded.
 | `code/make_tables.py` | Writes `paper/tables/tab_e2.tex`, `tab_e2_agrapa.tex`, `tab_fsw_n0.tex`, `tab_e8.tex`, `tab_e3_het.tex`, `tab_e5.tex`, `tab_e6.tex` from the JSON results. |
 | `code/exp_heterogeneity.py` | E7: realised gain of optimal over uniform and risk-weighted mix versus S KL(p‖u), s in {0, 0.25, 0.5, 1, 1.5, 2}, 500 fleets each. |
 | `code/exp_adaptive.py` | E8: five-year fleets with renewal after detection and a fleet reserve of 20% of A for restart draws; A in {0.1, 0.25, 1}; 500 fleets. Policies: uniform, risk-weighted mix 0.8, proximity allowance (`spertus_adaptive`), Lan-DeMets spending `spend_rho0.5`, `spend_rho1` (equal, a check), `spend_rho3`, static optimal, adaptive optimal. `--agrapa`: A = 1 with the aGRAPA monitor (`results/e8_agrapa.json`). |
+| `code/exp_common_cause.py` | E9: the E8 fleets (A = 1, 500 fleets) with class-level common-cause shocks: per class a shock with probability 0.5 at a uniform time; each class-mate becomes faulty with probability q in {0, 0.3, 0.6} after an exponential lag (mean 60 days). No policy knows the shocks. q = 0 reproduces E8. `--slow`: mean lag 180 days, q = 0.6 (`results/e9_common_cause_slow.json`). |
 | `code/eproc.py` (section 8.2) | Also `CellMonitor` and `cell_alarm_first`: calendar-cell start-time monitor with predictable weights, restarts and fleet reserve accounting (restart masses drawn from a reserve, never re-used; ledger reserve + spent + active + pending = budget). |
 | `code/common.py` | Paths, JSON writer, figure style (vector PDF, 7 in wide, fonts at least 8 pt, Type 42 fonts). |
 | `code/run_all.py` | Runs the tests and every experiment in order; writes `results/run_all_log.json`. |
@@ -53,6 +54,7 @@ python code/cmapss_case.py              # E6
 python code/exp_heterogeneity.py        # E7
 python code/exp_adaptive.py             # E8 (also the time and proximity baselines)
 python code/exp_adaptive.py --agrapa    # E8 at A = 1 with the aGRAPA monitor
+python code/exp_common_cause.py         # E9 common-cause faults (and --slow)
 python code/exp_fleet.py --agrapa       # E2 at A = 1 with the aGRAPA monitor
 python code/exp_e3_highhet.py           # E3 at high heterogeneity (E7 fleets)
 python code/exp_e6_bootstrap.py         # E6 engine bootstrap

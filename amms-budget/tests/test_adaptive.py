@@ -125,3 +125,18 @@ if __name__ == "__main__":
             print(f"FAIL {t.__name__}: {exc}")
     print(f"{len(tests) - failures}/{len(tests)} tests passed")
     sys.exit(1 if failures else 0)
+
+
+def test_common_cause_shocks_class_level_and_nested():
+    import exp_common_cause as E9
+    from fleet import CLS, H
+    s3 = E9.make_shocks(123, 0.3)
+    s6 = E9.make_shocks(123, 0.6)
+    s0 = E9.make_shocks(123, 0.0)
+    assert np.all(s0 == E9.E8.BIG)
+    hit3, hit6 = s3 < H, s6 < H
+    assert np.all(hit6[hit3])                      # affected sets are nested in q
+    assert np.array_equal(s3[hit3], s6[hit3])     # same onset for an asset affected at both levels
+    for c in np.unique(CLS[hit6]):                 # onsets of one class follow one shock time
+        on = s6[hit6 & (CLS == c)]
+        assert on.max() - on.min() < H

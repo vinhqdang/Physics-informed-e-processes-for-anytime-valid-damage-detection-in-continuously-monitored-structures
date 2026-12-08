@@ -32,8 +32,10 @@ STEPS = [
     ("E3 robustness at high heterogeneity (E7 fleets, s = 1, 2)", [sys.executable, "code/exp_e3_highhet.py"]),
     ("E8 adaptive allocation with renewals and time/proximity baselines", [sys.executable, "code/exp_adaptive.py"]),
     ("E8 robustness with the aGRAPA monitor (A = 1)", [sys.executable, "code/exp_adaptive.py", "--agrapa"]),
+    ("E9 common-cause faults (class-level shocks), q = 0, 0.3, 0.6", [sys.executable, "code/exp_common_cause.py"]),
+    ("E9 common-cause faults, slow propagation (mean lag 180 days)", [sys.executable, "code/exp_common_cause.py", "--slow"]),
     ("Beyond-horizon test: 5-year CUSUM and e-process over 20 healthy years", [sys.executable, "code/exp_beyond_horizon.py"]),
-    ("Manuscript tables from results (tab_e2, tab_e2_agrapa, tab_fsw_n0, tab_e8, tab_e3_het, tab_e5, tab_e6)", [sys.executable, "code/make_tables.py"]),
+    ("Manuscript tables from results (tab_e2, tab_e2_agrapa, tab_fsw_n0, tab_e8, tab_e9, tab_e3_het, tab_e5, tab_e6)", [sys.executable, "code/make_tables.py"]),
 ]
 
 

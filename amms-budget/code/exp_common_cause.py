@@ -14,7 +14,7 @@ probabilities and do not know the shock model (neither does the proximity allowa
 detections only). A = 1, 500 fleets, common random numbers across policies (same fleets, shocks and
 score noise). Scenarios: q in Q_LIST.
 
-Output: results/e9_common_cause.json.
+Output: results/e9_common_cause.json; with --slow (mean lag 180 days, q = 0.6) results/e9_common_cause_slow.json.
 """
 import os
 import sys
@@ -52,7 +52,8 @@ def make_shocks(seed, q):
 
 
 def run_task(task):
-    policy, q = task
+    global LAG_MEAN
+    policy, q, LAG_MEAN = task
     t0 = time.time()
     parts = {}
     shocks_total = 0
@@ -72,10 +73,14 @@ def run_task(task):
     return policy, q, res
 
 
-def main():
+def main(argv=()):
+    global LAG_MEAN, Q_LIST
     t0 = time.time()
+    fname = "e9_common_cause.json"
+    if "--slow" in argv:                    # slower propagation: mean lag 180 days, q = 0.6 only
+        LAG_MEAN, Q_LIST, fname = 180.0, [0.6], "e9_common_cause_slow.json"
     ct = class_table()
-    tasks = [(p, q) for q in Q_LIST for p in POLICIES]
+    tasks = [(p, q, LAG_MEAN) for q in Q_LIST for p in POLICIES]
     parts = {}
     with ProcessPoolExecutor(max_workers=4, initializer=E8.init_worker, initargs=(ct,)) as ex:
         for policy, q, res in ex.map(run_task, tasks):
@@ -107,9 +112,9 @@ def main():
         "policy_inputs": "Weibull onset probabilities only; no policy knows the shock model",
         "results": out,
         "runtime_s": round(time.time() - t0, 1),
-    }, "e9_common_cause.json")
+    }, fname)
     print(f"E9 done in {time.time() - t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

@@ -349,11 +349,42 @@ def table_e8():
     write("tab_e8.tex", lines)
 
 
+def table_e9():
+    """Common-cause faults: cost change vs uniform (%) per scenario, A = 1."""
+    e9 = load("e9_common_cause.json")
+    slow = load("e9_common_cause_slow.json")
+    scen = [("none (E8)", e9["results"]["0.0"]), ("$q{=}0.3$, 60 d", e9["results"]["0.3"]),
+            ("$q{=}0.6$, 60 d", e9["results"]["0.6"]), ("$q{=}0.6$, 180 d", slow["results"]["0.6"])]
+    cols = ["spertus_adaptive", "risk_weighted_mix(0.8)", "optimal", "optimal_adaptive"]
+    lines = [
+        "\\begin{tabular}{lrrrrrr}",
+        "\\toprule",
+        "\\shortstack[l]{Common-cause \\\\ {}shock} & \\shortstack[c]{Faults \\\\ {}per fleet} & "
+        "\\shortstack[c]{Uniform \\\\ {}(k USD)} & \\shortstack[c]{Proximity \\\\ {}(Spertus)} & "
+        "\\shortstack[c]{Risk-weighted \\\\ {}mix $\\zeta{=}0.8$} & \\shortstack[c]{Optimal, \\\\ {}static} & "
+        "\\shortstack[c]{Optimal, \\\\ {}adaptive} \\\\",
+        "\\midrule",
+    ]
+    for label, blk in scen:
+        summ, pair = blk["summary"], blk["paired"]
+        base = summ["uniform"]["total_cost_usd"]["mean"]
+        cells = []
+        for pol in cols:
+            d = pair[pol]["total_cost_minus_uniform_usd"]
+            cells.append(f"{num(100 * d['mean'] / base, 2, sign=True)} [{num(100 * d['ci95_low'] / base, 2, sign=True)}, "
+                         f"{num(100 * d['ci95_high'] / base, 2, sign=True)}]")
+        lines.append(f"{label} & {num(summ['uniform']['faults_per_fleet']['mean'], 1)} & {num(base / 1000.0, 1)} & "
+                     + " & ".join(cells) + " \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write("tab_e9.tex", lines)
+
+
 def main():
     table_e2()
     table_e2_agrapa()
     table_fsw_n0()
     table_e8()
+    table_e9()
     table_e6()
     table_e5()
     table_e3_het()
