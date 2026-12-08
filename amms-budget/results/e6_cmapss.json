@@ -263,7 +263,7 @@
   "bound_note": "theoretical bound: (log(1/alpha) + kappa_theoretical) / gamma_theoretical; fitted bound uses gamma_eff, kappa_eff. The Lemma 2 form is an empirical calibration target for gradual degradation; mean_over_bound > 1 shows where it fails.",
   "subsets": {
     "FD001": {
-      "subset": "optimal_shrunk(0.5)",
+      "subset": "FD001",
       "engines_evaluated": 50,
       "gamma_theoretical": 1.6512151358496256,
       "kappa_theoretical": 59.94481058295575,
@@ -3641,7 +3641,7 @@
       }
     },
     "FD003": {
-      "subset": "optimal_shrunk(0.5)",
+      "subset": "FD003",
       "engines_evaluated": 50,
       "gamma_theoretical": 1.8874968954843223,
       "kappa_theoretical": 59.919283982256786,
@@ -7019,5 +7019,5 @@
       }
     }
   },
-  "runtime_s": 3.1
+  "runtime_s": 5.5
 }

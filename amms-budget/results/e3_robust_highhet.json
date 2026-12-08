@@ -1,0 +1,453 @@
+{
+  "experiment": "E3 robustness at high heterogeneity (section 8.3), E7 construction, A = 1",
+  "A": 1.0,
+  "N_assets": 60,
+  "fleets_per_s": 500,
+  "draws_per_fleet": 20,
+  "s_values": [
+    1.0,
+    2.0
+  ],
+  "sigmas": [
+    0.25,
+    0.5,
+    1.0
+  ],
+  "policies": [
+    "optimal",
+    "optimal_shrunk(0.25)",
+    "optimal_shrunk(0.5)",
+    "spending_mix(0.8)"
+  ],
+  "perturbed_inputs": [
+    "gamma",
+    "pi",
+    "cD (multiplicative lognormal exp(sigma eps), independent)"
+  ],
+  "base_parameters_fleet_means": {
+    "cF": 2106.25,
+    "cD": 197.46438886882567,
+    "pi": 0.3549458805292342,
+    "gamma": 0.43586939461257995,
+    "delta": 1.0
+  },
+  "kappa_restart_motor": 20.95055139652621,
+  "evaluation": "expected model cost under the true inputs (analytic); regret relative to the true optimum; gain versus the uniform split in % of the uniform cost; ranges are the 2.5 and 97.5 percentiles over fleets and draws",
+  "oracle_gain_vs_uniform_pct_of_uniform_cost": {
+    "1.0": {
+      "mean": 1.4423278246420577,
+      "sd": 0.37179381033529507,
+      "p2_5": 0.8747312432205844,
+      "p97_5": 2.2819417256823633
+    },
+    "2.0": {
+      "mean": 4.591084317566745,
+      "sd": 1.360782170705532,
+      "p2_5": 2.6950387016283535,
+      "p97_5": 7.985519046761645
+    }
+  },
+  "results": {
+    "1.0": {
+      "s": 1.0,
+      "sigmas": {
+        "0.25": {
+          "sigma": 0.25,
+          "policies": {
+            "optimal": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.3573113044431997,
+                "sd": 0.09145005938730785,
+                "p2_5": 0.21174728802942547,
+                "p97_5": 0.5692834578182562
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 1.0901632892343671,
+                "sd": 0.38525642061294124,
+                "p2_5": 0.49382245336825886,
+                "p97_5": 1.9611399606042335
+              }
+            },
+            "optimal_shrunk(0.25)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.32203710604120284,
+                "sd": 0.07787713024365651,
+                "p2_5": 0.19861912213479807,
+                "p97_5": 0.4994434110687573
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 1.1250146359099118,
+                "sd": 0.35938094069803256,
+                "p2_5": 0.580730504532378,
+                "p97_5": 1.9511532960827576
+              }
+            },
+            "optimal_shrunk(0.5)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.4789778596143408,
+                "sd": 0.10453679762580151,
+                "p2_5": 0.3106625600912288,
+                "p97_5": 0.7102922596206473
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.9705229363684044,
+                "sd": 0.3125173545319979,
+                "p2_5": 0.515203834812476,
+                "p97_5": 1.6962900385847741
+              }
+            },
+            "spending_mix(0.8)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.0610253167884915,
+                "sd": 0.30075955554411077,
+                "p2_5": 0.6408391388475635,
+                "p97_5": 1.7449867525574043
+              },
+              "share_draws_worse_than_uniform_pct": 1.06,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.39756003505665916,
+                "sd": 0.19728580009150332,
+                "p2_5": 0.049750197547684984,
+                "p97_5": 0.8131188456909171
+              }
+            }
+          }
+        },
+        "0.5": {
+          "sigma": 0.5,
+          "policies": {
+            "optimal": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.371934669324834,
+                "sd": 0.349864242674692,
+                "p2_5": 0.8210392460254473,
+                "p97_5": 2.192611272296744
+              },
+              "share_draws_worse_than_uniform_pct": 43.730000000000004,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.0901163346091249,
+                "sd": 0.5228643055987862,
+                "p2_5": -0.9068572803521457,
+                "p97_5": 1.1393128299003266
+              }
+            },
+            "optimal_shrunk(0.25)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.9006946886103632,
+                "sd": 0.23762494047049523,
+                "p2_5": 0.5225462449358967,
+                "p97_5": 1.449064938502222
+              },
+              "share_draws_worse_than_uniform_pct": 6.36,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.5547207474025505,
+                "sd": 0.41951990543721907,
+                "p2_5": -0.14487489263610998,
+                "p97_5": 1.4611170145739958
+              }
+            },
+            "optimal_shrunk(0.5)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.812841941905555,
+                "sd": 0.20202603396162983,
+                "p2_5": 0.4994377334713508,
+                "p97_5": 1.2844405588593601
+              },
+              "share_draws_worse_than_uniform_pct": 0.52,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.6415413062799252,
+                "sd": 0.33770142864997643,
+                "p2_5": 0.12892335208199096,
+                "p97_5": 1.4051330946126603
+              }
+            },
+            "spending_mix(0.8)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.2522197990694202,
+                "sd": 0.3360951058610235,
+                "p2_5": 0.7685807480541802,
+                "p97_5": 2.0220657971790006
+              },
+              "share_draws_worse_than_uniform_pct": 18.67,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.20915419075244263,
+                "sd": 0.2338804608720264,
+                "p2_5": -0.22176042884631167,
+                "p97_5": 0.6809111099145662
+              }
+            }
+          }
+        },
+        "1.0": {
+          "sigma": 1.0,
+          "policies": {
+            "optimal": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 4.813745804706361,
+                "sd": 1.165958212330519,
+                "p2_5": 2.887922737364172,
+                "p97_5": 7.412261965446314
+              },
+              "share_draws_worse_than_uniform_pct": 99.83,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": -3.3020608691794333,
+                "sd": 1.219150248720408,
+                "p2_5": -5.898472365953284,
+                "p97_5": -1.1568266800309035
+              }
+            },
+            "optimal_shrunk(0.25)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 2.396438023327462,
+                "sd": 0.5891493231193207,
+                "p2_5": 1.4182393083828995,
+                "p97_5": 3.6834511137083106
+              },
+              "share_draws_worse_than_uniform_pct": 92.97,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": -0.91917585191691,
+                "sd": 0.6375935652474573,
+                "p2_5": -2.147806984676985,
+                "p97_5": 0.371195610609343
+              }
+            },
+            "optimal_shrunk(0.5)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.6433466689367444,
+                "sd": 0.4262137329188394,
+                "p2_5": 0.9548913918168437,
+                "p97_5": 2.590336213664959
+              },
+              "share_draws_worse_than_uniform_pct": 69.12,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": -0.1766788744819039,
+                "sd": 0.4369935968865581,
+                "p2_5": -0.9617486696300157,
+                "p97_5": 0.7563892943241509
+              }
+            },
+            "spending_mix(0.8)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.683079551856393,
+                "sd": 0.41869946379409995,
+                "p2_5": 1.0469548058339122,
+                "p97_5": 2.6536756720706807
+              },
+              "share_draws_worse_than_uniform_pct": 75.46000000000001,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": -0.21540881812241278,
+                "sd": 0.31452239101126994,
+                "p2_5": -0.8273779063392975,
+                "p97_5": 0.40804372775379866
+              }
+            }
+          }
+        }
+      }
+    },
+    "2.0": {
+      "s": 2.0,
+      "sigmas": {
+        "0.25": {
+          "sigma": 0.25,
+          "policies": {
+            "optimal": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.32043815330988107,
+                "sd": 0.13515202065181856,
+                "p2_5": 0.1257299715786792,
+                "p97_5": 0.6515749005126055
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 4.28494131352554,
+                "sd": 1.3980259126379069,
+                "p2_5": 2.3423261691498074,
+                "p97_5": 7.813068634316703
+              }
+            },
+            "optimal_shrunk(0.25)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 0.5976691461142248,
+                "sd": 0.15048042910182285,
+                "p2_5": 0.38278345919075835,
+                "p97_5": 0.965626620086258
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 4.021675996161635,
+                "sd": 1.3173338114310305,
+                "p2_5": 2.217376406759661,
+                "p97_5": 7.346762549682374
+              }
+            },
+            "optimal_shrunk(0.5)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.2317322283869832,
+                "sd": 0.2610907692805593,
+                "p2_5": 0.8251656243522789,
+                "p97_5": 1.8531328222831405
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 3.418690912063303,
+                "sd": 1.1933489856902166,
+                "p2_5": 1.8209318507751275,
+                "p97_5": 6.445836749084314
+              }
+            },
+            "spending_mix(0.8)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 3.713940782039083,
+                "sd": 1.29568415033181,
+                "p2_5": 1.9963268859379277,
+                "p97_5": 6.964524195403147
+              },
+              "share_draws_worse_than_uniform_pct": 2.82,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 1.0637440643880496,
+                "sd": 0.5806797042864299,
+                "p2_5": -0.036678947180475326,
+                "p97_5": 2.2232055961591333
+              }
+            }
+          }
+        },
+        "0.5": {
+          "sigma": 0.5,
+          "policies": {
+            "optimal": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.221050139487281,
+                "sd": 0.4922983715928127,
+                "p2_5": 0.48764709632807735,
+                "p97_5": 2.3953548635135578
+              },
+              "share_draws_worse_than_uniform_pct": 0.04,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 3.424626892608462,
+                "sd": 1.5459254155914075,
+                "p2_5": 1.1821087306087423,
+                "p97_5": 7.265549706812114
+              }
+            },
+            "optimal_shrunk(0.25)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.2282259293894802,
+                "sd": 0.43341614943444035,
+                "p2_5": 0.6423566681339945,
+                "p97_5": 2.289879210097658
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 3.4197825018797996,
+                "sd": 1.3999231309060471,
+                "p2_5": 1.4731906056746327,
+                "p97_5": 6.947006011337035
+              }
+            },
+            "optimal_shrunk(0.5)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 1.6931985594599115,
+                "sd": 0.4647603836072084,
+                "p2_5": 1.042238830350081,
+                "p97_5": 2.8370841052432376
+              },
+              "share_draws_worse_than_uniform_pct": 0.0,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 2.9786758223350014,
+                "sd": 1.2327572126366708,
+                "p2_5": 1.3344726703253025,
+                "p97_5": 6.107324942199795
+              }
+            },
+            "spending_mix(0.8)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 3.8912563583336377,
+                "sd": 1.3426494823955464,
+                "p2_5": 2.0933515683060806,
+                "p97_5": 7.299213089613195
+              },
+              "share_draws_worse_than_uniform_pct": 6.950000000000001,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.894848044707597,
+                "sd": 0.6281248171370089,
+                "p2_5": -0.2985942117030936,
+                "p97_5": 2.1585439153100117
+              }
+            }
+          }
+        },
+        "1.0": {
+          "sigma": 1.0,
+          "policies": {
+            "optimal": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 4.328710720371863,
+                "sd": 1.5345499432760201,
+                "p2_5": 1.8717543965516508,
+                "p97_5": 7.857157145642081
+              },
+              "share_draws_worse_than_uniform_pct": 44.41,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.45748502242176337,
+                "sd": 2.2009113516133096,
+                "p2_5": -3.451593280570763,
+                "p97_5": 5.440774841740221
+              }
+            },
+            "optimal_shrunk(0.25)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 3.0579109958180504,
+                "sd": 1.1584752504843256,
+                "p2_5": 1.3358967742708228,
+                "p97_5": 5.7931721711392985
+              },
+              "share_draws_worse_than_uniform_pct": 13.639999999999999,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 1.6751483006364076,
+                "sd": 1.6894474971586362,
+                "p2_5": -0.9863038953738479,
+                "p97_5": 5.77978682769217
+              }
+            },
+            "optimal_shrunk(0.5)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 2.962726921998478,
+                "sd": 1.0344223841886293,
+                "p2_5": 1.551428710473353,
+                "p97_5": 5.576768110457448
+              },
+              "share_draws_worse_than_uniform_pct": 5.029999999999999,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 1.7696090090515595,
+                "sd": 1.3777445077088728,
+                "p2_5": -0.24799783391883531,
+                "p97_5": 5.228740774794103
+              }
+            },
+            "spending_mix(0.8)": {
+              "regret_vs_true_optimal_pct": {
+                "mean": 4.36424452405723,
+                "sd": 1.491016478449473,
+                "p2_5": 2.4272731294693446,
+                "p97_5": 8.19727232738873
+              },
+              "share_draws_worse_than_uniform_pct": 27.16,
+              "gain_vs_uniform_pct_of_uniform_cost": {
+                "mean": 0.44458683206448285,
+                "sd": 0.7559395317469745,
+                "p2_5": -1.08455507279657,
+                "p97_5": 1.8992483481235831
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "runtime_s": 51.8
+}

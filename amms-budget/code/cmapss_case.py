@@ -260,8 +260,8 @@ def evaluate_subset(name, engines, theo, cal):
         "optimal": opt,
         "optimal_shrunk(0.5)": optimal_shrunk(a, cF, 1.0, 0.5, lo_b, hi_b),
     }
-    for name, al in policies.items():
-        assert al.min() > 0 and al.max() <= 0.5 + 1e-12 and al.sum() <= 1.0 + 1e-7, name
+    for pol_name, al in policies.items():
+        assert al.min() > 0 and al.max() <= 0.5 + 1e-12 and al.sum() <= 1.0 + 1e-7, pol_name
 
     alarms = {pol: [] for pol in policies}
     for pol, alloc in policies.items():
@@ -372,30 +372,68 @@ def evaluate_subset(name, engines, theo, cal):
     }
 
 
-def figure(engines_by_subset):
+FIG_ENGINES = (51, 52, 53)          # evaluation engines shown in panels (a) and (b), subset FD001
+
+
+def figure(engines_by_subset, results_by_subset):
+    """Three panels: (a) health index z_t of three FD001 evaluation engines with the window start;
+    (b) log-evidence log W^R_t of the same engines (start-time monitor from cycle 31) with each
+    engine's optimal alarm threshold log(1/alpha_i) and its first crossing; (c) mean delay of the
+    evaluation engines versus log(1/alpha) for FD001 and FD003 with the calibrated delay model
+    b0 + b1 log(1/alpha) and the theoretical bound (log(1/alpha) + kappa)/gamma."""
     setup_style()
-    fig, axes = plt.subplots(4, 3, figsize=(7.0, 6.0), sharex="col")
-    for si, name in enumerate(SUBSETS):
-        engines = engines_by_subset[name]
-        for j, u in enumerate([51, 52, 53]):
-            e = engines[u]
-            cyc = e["cyc"]
-            ws = window_start(e, HEALTHY_RULS[0])
-            ax = axes[2 * si, j]
-            ax.plot(cyc, e["z"], lw=0.7, color="0.2")
-            ax.axvline(ws, color="C3", lw=0.8, ls="--")
-            ax.set_title(f"{name}, engine {u} (life {e['last']})")
-            if j == 0:
-                ax.set_ylabel("health index $z_t$")
-            ax = axes[2 * si + 1, j]
-            lw = start_logW_rows(e["X"][BASE:][None, :], e["mu"], e["lams"], R_START)[0]
-            ax.plot(cyc[BASE:], lw, lw=0.8, color="C0")
-            ax.axhline(np.log(100), color="C1", lw=0.8, ls="-.")
-            ax.axvline(ws, color="C3", lw=0.8, ls="--")
-            ax.set_xlabel("cycle")
-            if j == 0:
-                ax.set_ylabel(r"$\log W^R_t$")
-    save_fig(fig, "fig_e6_cmapss.pdf")
+    fig = plt.figure(figsize=(7.0, 5.4))
+    gs = fig.add_gridspec(2, 3, height_ratios=[1.0, 1.05], hspace=0.55, wspace=0.42)
+    ax_a = fig.add_subplot(gs[0, 0:2])
+    ax_b = fig.add_subplot(gs[0, 2])
+    ax_c = fig.add_subplot(gs[1, :])
+    fe = engines_by_subset["FD001"]
+    rp = results_by_subset["FD001"]
+    opt_alpha = {r["unit"]: r["alpha"] for r in
+                 rp["healthy_window_sensitivity"][str(HEALTHY_RULS[0])]["optimal"]["per_engine"]}
+    colours = ["C0", "C1", "C2"]
+    ws_first = None
+    for j, u in enumerate(FIG_ENGINES):
+        e = fe[u]
+        ws = window_start(e, HEALTHY_RULS[0])
+        ws_first = ws if ws_first is None else ws_first
+        ax_a.plot(e["cyc"], e["z"], lw=0.8, color=colours[j], label=f"engine {u} (life {e['last']})")
+        ax_a.axvline(ws, color=colours[j], lw=0.6, ls=":")
+        lw = start_logW_rows(e["X"][BASE:][None, :], e["mu"], e["lams"], R_START)[0]
+        ax_b.plot(e["cyc"][BASE:], lw, lw=0.8, color=colours[j])
+        thr = -np.log(opt_alpha[u])
+        ax_b.axhline(thr, color=colours[j], lw=0.7, ls="--")
+        first = first_hits(lw[None, :], thr)[0]
+        if first >= 0:
+            ax_b.plot([e["cyc"][BASE + first]], [lw[first]], "o", ms=3, color=colours[j])
+    ax_a.set_xlabel("cycle")
+    ax_a.set_ylabel("health index $z_t$")
+    ax_a.set_title("(a) health index, FD001 evaluation engines (dotted: window start)")
+    ax_a.legend(frameon=False, fontsize=8, loc="upper left")
+    ax_b.set_xlabel("cycle")
+    ax_b.set_ylabel(r"$\log W^R_t$")
+    ax_b.set_title("(b) evidence and threshold")
+    ax_c.set_title("(c) mean delay versus $\\log(1/\\alpha)$ (evaluation engines)")
+    colours_sub = {"FD001": "C0", "FD003": "C3"}
+    xs_line = np.linspace(np.log(1 / 1e-4) - 0.2, np.log(1 / 1e-1) + 0.2, 100)
+    for name in SUBSETS:
+        res = results_by_subset[name]
+        rows = res["delay_vs_log_inv_alpha_evaluation"]
+        x = np.array([r["log_inv_alpha"] for r in rows])
+        y = np.array([r["mean_delay_cycles"] for r in rows])
+        cal = res["delay_model_calibration"]
+        c = colours_sub[name]
+        ax_c.plot(x, y, "o", ms=4, color=c, label=f"{name}: evaluation engines")
+        ax_c.plot(xs_line, cal["b0_intercept"] + cal["b1_slope"] * xs_line, "-", lw=1.0, color=c,
+                  label=f"{name}: calibrated $b_0 + b_1\\log(1/\\alpha)$")
+        th = res["theoretical_estimation"]
+        bound = (xs_line + th["kappa"]) / th["gamma"]
+        ax_c.plot(xs_line, bound, ":", lw=1.1, color=c,
+                  label=f"{name}: theoretical bound (Lemma 2)")
+    ax_c.set_xlabel(r"$\log(1/\alpha)$")
+    ax_c.set_ylabel("mean delay (cycles)")
+    ax_c.legend(frameon=False, fontsize=8, loc="upper left", ncol=2)
+    save_fig(fig, "fig_e6_cmapss.pdf", layout=False)
 
 
 def main():
@@ -441,7 +479,7 @@ def main():
                   f"fitted {r['bound_fitted_cycles']:.1f}", flush=True)
         subsets_out[name] = res
         engines_by_subset[name] = engines
-    figure(engines_by_subset)
+    figure(engines_by_subset, subsets_out)
     out = {
         "experiment": "E6 C-MAPSS FD001 and FD003 case study (v3: data-driven sensor signs, calibrated delay model)",
         "score": {"c": C_SCORE, "mu0": m0, "X": "min(max(z,0)/6,1)"},

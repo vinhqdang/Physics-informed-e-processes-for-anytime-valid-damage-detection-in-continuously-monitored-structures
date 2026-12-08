@@ -22,7 +22,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from common import save_json, save_fig, setup_style  # noqa: E402
+from common import RESULTS, save_json, save_fig, setup_style  # noqa: E402
 from alloc import solve_allocation  # noqa: E402
 from eproc import score, start_logW_rows, first_hits  # noqa: E402
 import fleet as F  # noqa: E402
@@ -52,6 +52,57 @@ def advisory_design(fl, ct, alpha_lo, H_cap):
     u, _ = solve_allocation(a, np.full(N_ASSETS, CR), H_cap, alpha_lo, np.ones(N_ASSETS))
     cost = float(np.sum(CR * u + cE * fl["pi"] * (np.log(1.0 / u) + kap) / gam))
     return u, cost
+
+
+def plot_e4(summary):
+    """Panel (a): false advisories per fleet against capacity H (log-log, mean and 95% range over fleets).
+    Panel (b): mean advisory lead time (left axis, days) and share of detected assets that received a true
+    advisory (right axis, %), both against H on a log axis with ticks exactly at H in H_LIST."""
+    setup_style()
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.9))
+    hs = np.array(H_LIST, dtype=float)
+    fa_m = np.array([summary[str(h)]["realised_false_advisories_fleet"]["mean"] for h in H_LIST])
+    fa_lo = np.array([summary[str(h)]["realised_false_advisories_fleet"]["p2_5"] for h in H_LIST])
+    fa_hi = np.array([summary[str(h)]["realised_false_advisories_fleet"]["p97_5"] for h in H_LIST])
+    ax = axes[0]
+    ax.errorbar(hs, fa_m, yerr=[fa_m - fa_lo, fa_hi - fa_m], fmt="o", ms=4, capsize=2, color="C0",
+                label="realised (mean, 95% range)")
+    ax.plot(hs, hs, "k--", lw=0.8, label="capacity $H$")
+    ax.set_xlabel("operator capacity $H$ (expected false advisories)")
+    ax.set_ylabel("false advisories per fleet (5 years)")
+    ax.set_title("(a) workload versus capacity")
+    ax.legend(frameon=False, loc="upper left")
+    ax = axes[1]
+    lead = np.array([np.nan if summary[str(h)]["mean_lead_time_epochs_days"] is None
+                     else summary[str(h)]["mean_lead_time_epochs_days"] for h in H_LIST])
+    share = 100.0 * np.array([summary[str(h)]["detected_assets_with_true_advisory_share"] for h in H_LIST])
+    ax.plot(hs, lead, "o-", ms=4, color="C0", label="mean lead time (days, left)")
+    ax.set_ylabel("mean advisory lead time (days)")
+    ax2 = ax.twinx()
+    ax2.plot(hs, share, "s--", ms=4, color="C3", label="detected with true advisory (%, right)")
+    ax2.set_ylabel("detected assets with true advisory (%)")
+    ax2.set_ylim(0, 100)
+    ax.set_title("(b) lead time and advisory coverage")
+    for a_ in (ax, axes[0]):
+        a_.set_xscale("log")
+        a_.set_xticks(H_LIST)
+        a_.set_xticklabels([str(h) for h in H_LIST])
+        a_.xaxis.set_minor_locator(plt.NullLocator())
+        a_.xaxis.set_minor_formatter(plt.NullFormatter())
+        a_.set_xlim(0.8, 25)
+    axes[0].set_yscale("log")
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, frameon=False, loc="lower right", fontsize=8)
+    fig.subplots_adjust(left=0.1, right=0.9, top=0.9, bottom=0.2, wspace=0.55)
+    save_fig(fig, "fig_e4_advisory.pdf", layout=False)
+
+
+def replot_from_json():
+    import json
+    with open(os.path.join(RESULTS, "e4_advisory.json"), encoding="utf-8") as fh:
+        summary = json.load(fh)["by_capacity"]
+    plot_e4(summary)
 
 
 def main():
@@ -148,32 +199,12 @@ def main():
     }
     save_json(out, "e4_advisory.json")
 
-    setup_style()
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.8))
-    hs = np.array(H_LIST, dtype=float)
-    fa_m = np.array([summary[str(h)]["realised_false_advisories_fleet"]["mean"] for h in H_LIST])
-    fa_lo = np.array([summary[str(h)]["realised_false_advisories_fleet"]["p2_5"] for h in H_LIST])
-    fa_hi = np.array([summary[str(h)]["realised_false_advisories_fleet"]["p97_5"] for h in H_LIST])
-    ax = axes[0]
-    ax.errorbar(hs, fa_m, yerr=[fa_m - fa_lo, fa_hi - fa_m], fmt="o", ms=4, capsize=2,
-                label="realised (mean, 95%)")
-    ax.plot(hs, hs, "k--", lw=0.8, label="capacity $H$")
-    ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xlabel("operator capacity $H$ (expected false advisories)")
-    ax.set_ylabel("false advisories per fleet (5 years)")
-    ax.set_title("(a) workload versus capacity")
-    ax.legend(frameon=False)
-    ax = axes[1]
-    lead = [summary[str(h)]["mean_lead_time_epochs_days"] or np.nan for h in H_LIST]
-    ax.plot(hs, lead, "o-", ms=4)
-    ax.set_xscale("log")
-    ax.set_xlabel("operator capacity $H$")
-    ax.set_ylabel("mean advisory lead time (days)")
-    ax.set_title("(b) lead time before alarm")
-    save_fig(fig, "fig_e4_advisory.pdf")
+    plot_e4(summary)
     print(f"E4 done in {time.time() - t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    if "--replot" in sys.argv:
+        replot_from_json()
+    else:
+        main()

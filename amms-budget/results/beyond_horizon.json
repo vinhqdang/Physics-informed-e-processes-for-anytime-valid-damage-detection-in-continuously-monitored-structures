@@ -1,0 +1,783 @@
+{
+  "experiment": "Beyond-horizon test: healthy fleets, CUSUM calibrated for 5 years vs start-time e-process",
+  "fleets": 1000,
+  "assets_per_fleet": 60,
+  "A": 1.0,
+  "alpha_per_asset": 0.016666666666666666,
+  "horizon_calibration_years": 5,
+  "years_evaluated": 20,
+  "epochs_per_year": 365,
+  "seed0": 8000,
+  "cusum": {
+    "reference_k": "DELTA/2 per class",
+    "calibration": "5-year Monte Carlo, 600000 runs per class, seeds 700+c",
+    "thresholds_at_alpha_A_over_N": {
+      "pump": 15.266106352186846,
+      "motor": 9.729296904383983,
+      "compressor": 11.873293713851389,
+      "conveyor": 7.106876784549476
+    },
+    "reset_after_alarm": true
+  },
+  "e_process": {
+    "R_epochs": 90,
+    "bets": 12,
+    "restart_after_alarm": true,
+    "per_asset_restart_bound": "E[alarms per asset] <= alpha/(1-alpha) over any horizon",
+    "fleet_restart_bound_A_over_1_minus_alpha": 1.0169491525423728
+  },
+  "monitors": {
+    "cus": {
+      "label": "CUSUM, 5-year calibrated",
+      "by_year": [
+        {
+          "years": 1,
+          "false_alarms_per_fleet": {
+            "mean": 0.189,
+            "sd": 0.4421249534627903,
+            "ci95_low": 0.16159681147856803,
+            "ci95_high": 0.21640318852143198
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.189,
+            "sd": 0.4421249534627903,
+            "ci95_low": 0.16159681147856803,
+            "ci95_high": 0.21640318852143198
+          },
+          "share_fleets_with_any_alarm": 0.171
+        },
+        {
+          "years": 2,
+          "false_alarms_per_fleet": {
+            "mean": 0.396,
+            "sd": 0.6415571647137888,
+            "ci95_low": 0.35623587496197057,
+            "ci95_high": 0.43576412503802947
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.394,
+            "sd": 0.6365290010432904,
+            "ci95_low": 0.35454752377504956,
+            "ci95_high": 0.4334524762249505
+          },
+          "share_fleets_with_any_alarm": 0.323
+        },
+        {
+          "years": 3,
+          "false_alarms_per_fleet": {
+            "mean": 0.604,
+            "sd": 0.7936080983796812,
+            "ci95_low": 0.5548116604554784,
+            "ci95_high": 0.6531883395445216
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.6,
+            "sd": 0.7877947833164552,
+            "ci95_low": 0.5511719734560552,
+            "ci95_high": 0.6488280265439448
+          },
+          "share_fleets_with_any_alarm": 0.448
+        },
+        {
+          "years": 4,
+          "false_alarms_per_fleet": {
+            "mean": 0.818,
+            "sd": 0.9485651141465069,
+            "ci95_low": 0.7592073251142608,
+            "ci95_high": 0.8767926748857391
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.812,
+            "sd": 0.9399678396304523,
+            "ci95_low": 0.7537401897094138,
+            "ci95_high": 0.8702598102905863
+          },
+          "share_fleets_with_any_alarm": 0.538
+        },
+        {
+          "years": 5,
+          "false_alarms_per_fleet": {
+            "mean": 1.045,
+            "sd": 1.0649455897411422,
+            "ci95_low": 0.9789939885044281,
+            "ci95_high": 1.1110060114955718
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.037,
+            "sd": 1.0529671123732878,
+            "ci95_low": 0.9717364222235388,
+            "ci95_high": 1.1022635777764611
+          },
+          "share_fleets_with_any_alarm": 0.628
+        },
+        {
+          "years": 6,
+          "false_alarms_per_fleet": {
+            "mean": 1.239,
+            "sd": 1.1415700513688076,
+            "ci95_low": 1.1682447551691675,
+            "ci95_high": 1.3097552448308327
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.23,
+            "sd": 1.1288819133879213,
+            "ci95_low": 1.1600311741087748,
+            "ci95_high": 1.2999688258912252
+          },
+          "share_fleets_with_any_alarm": 0.699
+        },
+        {
+          "years": 7,
+          "false_alarms_per_fleet": {
+            "mean": 1.432,
+            "sd": 1.2193698630287952,
+            "ci95_low": 1.3564226728841646,
+            "ci95_high": 1.5075773271158353
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.418,
+            "sd": 1.1952843614407012,
+            "ci95_low": 1.3439155077388418,
+            "ci95_high": 1.492084492261158
+          },
+          "share_fleets_with_any_alarm": 0.754
+        },
+        {
+          "years": 8,
+          "false_alarms_per_fleet": {
+            "mean": 1.634,
+            "sd": 1.294495932677936,
+            "ci95_low": 1.553766310845909,
+            "ci95_high": 1.7142336891540908
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.615,
+            "sd": 1.2666409828279597,
+            "ci95_low": 1.5364927785243687,
+            "ci95_high": 1.6935072214756313
+          },
+          "share_fleets_with_any_alarm": 0.797
+        },
+        {
+          "years": 9,
+          "false_alarms_per_fleet": {
+            "mean": 1.819,
+            "sd": 1.3762750935525692,
+            "ci95_low": 1.7336975859412862,
+            "ci95_high": 1.9043024140587137
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.797,
+            "sd": 1.3452139609001241,
+            "ci95_low": 1.7136227748886588,
+            "ci95_high": 1.880377225111341
+          },
+          "share_fleets_with_any_alarm": 0.827
+        },
+        {
+          "years": 10,
+          "false_alarms_per_fleet": {
+            "mean": 2.018,
+            "sd": 1.4162209155642638,
+            "ci95_low": 1.930221718242219,
+            "ci95_high": 2.1057782817577806
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.992,
+            "sd": 1.3812472059134975,
+            "ci95_low": 1.9063894112243671,
+            "ci95_high": 2.0776105887756326
+          },
+          "share_fleets_with_any_alarm": 0.864
+        },
+        {
+          "years": 11,
+          "false_alarms_per_fleet": {
+            "mean": 2.231,
+            "sd": 1.5026299933439693,
+            "ci95_low": 2.137866028114768,
+            "ci95_high": 2.3241339718852316
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 2.202,
+            "sd": 1.4660645774812737,
+            "ci95_low": 2.111132376070029,
+            "ci95_high": 2.292867623929971
+          },
+          "share_fleets_with_any_alarm": 0.891
+        },
+        {
+          "years": 12,
+          "false_alarms_per_fleet": {
+            "mean": 2.45,
+            "sd": 1.5517435058371947,
+            "ci95_low": 2.353821941072722,
+            "ci95_high": 2.5461780589272784
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 2.409,
+            "sd": 1.5046537751200384,
+            "ci95_low": 2.3157405928207377,
+            "ci95_high": 2.502259407179262
+          },
+          "share_fleets_with_any_alarm": 0.917
+        },
+        {
+          "years": 13,
+          "false_alarms_per_fleet": {
+            "mean": 2.638,
+            "sd": 1.6277609178271868,
+            "ci95_low": 2.537110333063814,
+            "ci95_high": 2.7388896669361857
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 2.587,
+            "sd": 1.5680847840247318,
+            "ci95_low": 2.4898090981572816,
+            "ci95_high": 2.684190901842719
+          },
+          "share_fleets_with_any_alarm": 0.93
+        },
+        {
+          "years": 14,
+          "false_alarms_per_fleet": {
+            "mean": 2.826,
+            "sd": 1.691326279753432,
+            "ci95_low": 2.7211705111138085,
+            "ci95_high": 2.9308294888861917
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 2.768,
+            "sd": 1.6244429244558933,
+            "ci95_low": 2.6673159844235808,
+            "ci95_high": 2.868684015576419
+          },
+          "share_fleets_with_any_alarm": 0.941
+        },
+        {
+          "years": 15,
+          "false_alarms_per_fleet": {
+            "mean": 3.037,
+            "sd": 1.7693958748007077,
+            "ci95_low": 2.927331707481223,
+            "ci95_high": 3.1466682925187768
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 2.97,
+            "sd": 1.6964604262929264,
+            "ci95_low": 2.8648522934144536,
+            "ci95_high": 3.075147706585547
+          },
+          "share_fleets_with_any_alarm": 0.95
+        },
+        {
+          "years": 16,
+          "false_alarms_per_fleet": {
+            "mean": 3.256,
+            "sd": 1.8318896854941402,
+            "ci95_low": 3.1424583009647122,
+            "ci95_high": 3.3695416990352873
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 3.177,
+            "sd": 1.751210363645024,
+            "ci95_low": 3.0684588571402838,
+            "ci95_high": 3.2855411428597163
+          },
+          "share_fleets_with_any_alarm": 0.958
+        },
+        {
+          "years": 17,
+          "false_alarms_per_fleet": {
+            "mean": 3.478,
+            "sd": 1.9264545744001407,
+            "ci95_low": 3.358597108426487,
+            "ci95_high": 3.5974028915735135
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 3.387,
+            "sd": 1.837554790368877,
+            "ci95_low": 3.27310717412679,
+            "ci95_high": 3.50089282587321
+          },
+          "share_fleets_with_any_alarm": 0.964
+        },
+        {
+          "years": 18,
+          "false_alarms_per_fleet": {
+            "mean": 3.692,
+            "sd": 1.960862305461804,
+            "ci95_low": 3.5704644951607287,
+            "ci95_high": 3.8135355048392716
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 3.59,
+            "sd": 1.8695976560199778,
+            "ci95_low": 3.474121136737751,
+            "ci95_high": 3.7058788632622486
+          },
+          "share_fleets_with_any_alarm": 0.968
+        },
+        {
+          "years": 19,
+          "false_alarms_per_fleet": {
+            "mean": 3.882,
+            "sd": 2.029333435932645,
+            "ci95_low": 3.7562206105261424,
+            "ci95_high": 4.007779389473858
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 3.773,
+            "sd": 1.9305952963265498,
+            "ci95_low": 3.653340463822568,
+            "ci95_high": 3.8926595361774323
+          },
+          "share_fleets_with_any_alarm": 0.973
+        },
+        {
+          "years": 20,
+          "false_alarms_per_fleet": {
+            "mean": 4.074,
+            "sd": 2.063681851154093,
+            "ci95_low": 3.9460916736942493,
+            "ci95_high": 4.20190832630575
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 3.949,
+            "sd": 1.9550501838114596,
+            "ci95_low": 3.8278247341928084,
+            "ci95_high": 4.070175265807191
+          },
+          "share_fleets_with_any_alarm": 0.979
+        }
+      ],
+      "at_years": {
+        "5": {
+          "years": 5,
+          "false_alarms_per_fleet": {
+            "mean": 1.045,
+            "sd": 1.0649455897411422,
+            "ci95_low": 0.9789939885044281,
+            "ci95_high": 1.1110060114955718
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.037,
+            "sd": 1.0529671123732878,
+            "ci95_low": 0.9717364222235388,
+            "ci95_high": 1.1022635777764611
+          },
+          "share_fleets_with_any_alarm": 0.628
+        },
+        "10": {
+          "years": 10,
+          "false_alarms_per_fleet": {
+            "mean": 2.018,
+            "sd": 1.4162209155642638,
+            "ci95_low": 1.930221718242219,
+            "ci95_high": 2.1057782817577806
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 1.992,
+            "sd": 1.3812472059134975,
+            "ci95_low": 1.9063894112243671,
+            "ci95_high": 2.0776105887756326
+          },
+          "share_fleets_with_any_alarm": 0.864
+        },
+        "20": {
+          "years": 20,
+          "false_alarms_per_fleet": {
+            "mean": 4.074,
+            "sd": 2.063681851154093,
+            "ci95_low": 3.9460916736942493,
+            "ci95_high": 4.20190832630575
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 3.949,
+            "sd": 1.9550501838114596,
+            "ci95_low": 3.8278247341928084,
+            "ci95_high": 4.070175265807191
+          },
+          "share_fleets_with_any_alarm": 0.979
+        }
+      }
+    },
+    "ep": {
+      "label": "start-time e-process",
+      "by_year": [
+        {
+          "years": 1,
+          "false_alarms_per_fleet": {
+            "mean": 0.226,
+            "sd": 0.4594944342809118,
+            "ci95_low": 0.1975202399038346,
+            "ci95_high": 0.2544797600961654
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.225,
+            "sd": 0.4567095177282642,
+            "ci95_low": 0.19669285082007207,
+            "ci95_high": 0.2533071491799279
+          },
+          "share_fleets_with_any_alarm": 0.21
+        },
+        {
+          "years": 2,
+          "false_alarms_per_fleet": {
+            "mean": 0.312,
+            "sd": 0.5337985958589072,
+            "ci95_low": 0.2789148202556081,
+            "ci95_high": 0.3450851797443919
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.31,
+            "sd": 0.5293204890991658,
+            "ci95_low": 0.27719237618814524,
+            "ci95_high": 0.34280762381185476
+          },
+          "share_fleets_with_any_alarm": 0.279
+        },
+        {
+          "years": 3,
+          "false_alarms_per_fleet": {
+            "mean": 0.37,
+            "sd": 0.5826143144820932,
+            "ci95_low": 0.33388919066885164,
+            "ci95_high": 0.40611080933114835
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.367,
+            "sd": 0.5767526711196435,
+            "ci95_low": 0.33125249908844784,
+            "ci95_high": 0.40274750091155215
+          },
+          "share_fleets_with_any_alarm": 0.32
+        },
+        {
+          "years": 4,
+          "false_alarms_per_fleet": {
+            "mean": 0.415,
+            "sd": 0.6092176508819702,
+            "ci95_low": 0.37724029879573945,
+            "ci95_high": 0.4527597012042605
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.411,
+            "sd": 0.6020310967395633,
+            "ci95_low": 0.37368572603625466,
+            "ci95_high": 0.4483142739637453
+          },
+          "share_fleets_with_any_alarm": 0.354
+        },
+        {
+          "years": 5,
+          "false_alarms_per_fleet": {
+            "mean": 0.44,
+            "sd": 0.626731834832724,
+            "ci95_low": 0.4011547584279259,
+            "ci95_high": 0.4788452415720741
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.436,
+            "sd": 0.6199099033636164,
+            "ci95_low": 0.3975775861210115,
+            "ci95_high": 0.4744224138789885
+          },
+          "share_fleets_with_any_alarm": 0.371
+        },
+        {
+          "years": 6,
+          "false_alarms_per_fleet": {
+            "mean": 0.457,
+            "sd": 0.6376186615505836,
+            "ci95_low": 0.4174799859170937,
+            "ci95_high": 0.49652001408290636
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.453,
+            "sd": 0.6310223365216077,
+            "ci95_low": 0.41388883037814916,
+            "ci95_high": 0.49211116962185086
+          },
+          "share_fleets_with_any_alarm": 0.383
+        },
+        {
+          "years": 7,
+          "false_alarms_per_fleet": {
+            "mean": 0.479,
+            "sd": 0.6587814455439626,
+            "ci95_low": 0.43816830297572873,
+            "ci95_high": 0.5198316970242712
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.475,
+            "sd": 0.652534137651664,
+            "ci95_low": 0.4345555151305353,
+            "ci95_high": 0.5154444848694646
+          },
+          "share_fleets_with_any_alarm": 0.395
+        },
+        {
+          "years": 8,
+          "false_alarms_per_fleet": {
+            "mean": 0.493,
+            "sd": 0.6681297758649868,
+            "ci95_low": 0.4515888874595014,
+            "ci95_high": 0.5344111125404987
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.489,
+            "sd": 0.6620553733014463,
+            "ci95_low": 0.44796538283100223,
+            "ci95_high": 0.5300346171689978
+          },
+          "share_fleets_with_any_alarm": 0.403
+        },
+        {
+          "years": 9,
+          "false_alarms_per_fleet": {
+            "mean": 0.505,
+            "sd": 0.6741138104425909,
+            "ci95_low": 0.4632179931537977,
+            "ci95_high": 0.5467820068462023
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.501,
+            "sd": 0.6681657320197179,
+            "ci95_low": 0.4595866588739423,
+            "ci95_high": 0.5424133411260577
+          },
+          "share_fleets_with_any_alarm": 0.411
+        },
+        {
+          "years": 10,
+          "false_alarms_per_fleet": {
+            "mean": 0.514,
+            "sd": 0.6843042249411239,
+            "ci95_low": 0.471586384719513,
+            "ci95_high": 0.556413615280487
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.51,
+            "sd": 0.6784986074859405,
+            "ci95_low": 0.4679462206174004,
+            "ci95_high": 0.5520537793825996
+          },
+          "share_fleets_with_any_alarm": 0.413
+        },
+        {
+          "years": 11,
+          "false_alarms_per_fleet": {
+            "mean": 0.52,
+            "sd": 0.6870750119689059,
+            "ci95_low": 0.47741464956029983,
+            "ci95_high": 0.5625853504397001
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.516,
+            "sd": 0.6813282675834081,
+            "ci95_low": 0.4737708364675234,
+            "ci95_high": 0.5582291635324766
+          },
+          "share_fleets_with_any_alarm": 0.418
+        },
+        {
+          "years": 12,
+          "false_alarms_per_fleet": {
+            "mean": 0.525,
+            "sd": 0.694159100535934,
+            "ci95_low": 0.4819755732019438,
+            "ci95_high": 0.5680244267980563
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.521,
+            "sd": 0.6870451448274932,
+            "ci95_low": 0.47841650074490344,
+            "ci95_high": 0.5635834992550965
+          },
+          "share_fleets_with_any_alarm": 0.42
+        },
+        {
+          "years": 13,
+          "false_alarms_per_fleet": {
+            "mean": 0.534,
+            "sd": 0.6966558184134611,
+            "ci95_low": 0.49082082502465396,
+            "ci95_high": 0.5771791749753461
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.53,
+            "sd": 0.6896198775960388,
+            "ci95_low": 0.4872569171545719,
+            "ci95_high": 0.5727430828454282
+          },
+          "share_fleets_with_any_alarm": 0.427
+        },
+        {
+          "years": 14,
+          "false_alarms_per_fleet": {
+            "mean": 0.539,
+            "sd": 0.7049652303312384,
+            "ci95_low": 0.4953058023381902,
+            "ci95_high": 0.5826941976618099
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.535,
+            "sd": 0.6980417338972378,
+            "ci95_low": 0.4917349250930187,
+            "ci95_high": 0.5782650749069813
+          },
+          "share_fleets_with_any_alarm": 0.427
+        },
+        {
+          "years": 15,
+          "false_alarms_per_fleet": {
+            "mean": 0.542,
+            "sd": 0.7076275409682248,
+            "ci95_low": 0.4981407906153355,
+            "ci95_high": 0.5858592093846646
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.538,
+            "sd": 0.7007474916452052,
+            "ci95_low": 0.4945672204903263,
+            "ci95_high": 0.5814327795096738
+          },
+          "share_fleets_with_any_alarm": 0.428
+        },
+        {
+          "years": 16,
+          "false_alarms_per_fleet": {
+            "mean": 0.554,
+            "sd": 0.7124546242334255,
+            "ci95_low": 0.5098416048948985,
+            "ci95_high": 0.5981583951051016
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.55,
+            "sd": 0.7056897321046963,
+            "ci95_low": 0.5062608972530402,
+            "ci95_high": 0.5937391027469598
+          },
+          "share_fleets_with_any_alarm": 0.437
+        },
+        {
+          "years": 17,
+          "false_alarms_per_fleet": {
+            "mean": 0.561,
+            "sd": 0.7188851061162667,
+            "ci95_low": 0.5164430394985349,
+            "ci95_high": 0.6055569605014652
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.557,
+            "sd": 0.7122206527883463,
+            "ci95_low": 0.5128561065953068,
+            "ci95_high": 0.6011438934046933
+          },
+          "share_fleets_with_any_alarm": 0.441
+        },
+        {
+          "years": 18,
+          "false_alarms_per_fleet": {
+            "mean": 0.568,
+            "sd": 0.7196484516025126,
+            "ci95_low": 0.523395726855123,
+            "ci95_high": 0.6126042731448769
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.564,
+            "sd": 0.713030442837059,
+            "ci95_low": 0.5198059152880894,
+            "ci95_high": 0.6081940847119105
+          },
+          "share_fleets_with_any_alarm": 0.447
+        },
+        {
+          "years": 19,
+          "false_alarms_per_fleet": {
+            "mean": 0.571,
+            "sd": 0.719358378332022,
+            "ci95_low": 0.5264137057826955,
+            "ci95_high": 0.6155862942173044
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.567,
+            "sd": 0.7127545292869201,
+            "ci95_low": 0.522823016587102,
+            "ci95_high": 0.611176983412898
+          },
+          "share_fleets_with_any_alarm": 0.45
+        },
+        {
+          "years": 20,
+          "false_alarms_per_fleet": {
+            "mean": 0.577,
+            "sd": 0.7256704469644589,
+            "ci95_low": 0.5320224797156298,
+            "ci95_high": 0.6219775202843701
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.572,
+            "sd": 0.7178658170795787,
+            "ci95_low": 0.5275062156875542,
+            "ci95_high": 0.6164937843124457
+          },
+          "share_fleets_with_any_alarm": 0.452
+        }
+      ],
+      "at_years": {
+        "5": {
+          "years": 5,
+          "false_alarms_per_fleet": {
+            "mean": 0.44,
+            "sd": 0.626731834832724,
+            "ci95_low": 0.4011547584279259,
+            "ci95_high": 0.4788452415720741
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.436,
+            "sd": 0.6199099033636164,
+            "ci95_low": 0.3975775861210115,
+            "ci95_high": 0.4744224138789885
+          },
+          "share_fleets_with_any_alarm": 0.371
+        },
+        "10": {
+          "years": 10,
+          "false_alarms_per_fleet": {
+            "mean": 0.514,
+            "sd": 0.6843042249411239,
+            "ci95_low": 0.471586384719513,
+            "ci95_high": 0.556413615280487
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.51,
+            "sd": 0.6784986074859405,
+            "ci95_low": 0.4679462206174004,
+            "ci95_high": 0.5520537793825996
+          },
+          "share_fleets_with_any_alarm": 0.413
+        },
+        "20": {
+          "years": 20,
+          "false_alarms_per_fleet": {
+            "mean": 0.577,
+            "sd": 0.7256704469644589,
+            "ci95_low": 0.5320224797156298,
+            "ci95_high": 0.6219775202843701
+          },
+          "first_alarm_assets_per_fleet": {
+            "mean": 0.572,
+            "sd": 0.7178658170795787,
+            "ci95_low": 0.5275062156875542,
+            "ci95_high": 0.6164937843124457
+          },
+          "share_fleets_with_any_alarm": 0.452
+        }
+      }
+    }
+  },
+  "interval": "normal 95% interval of the fleet mean (1.96 sd / sqrt(fleets))",
+  "runtime_s": 253.7
+}

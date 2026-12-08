@@ -1,0 +1,256 @@
+{
+  "experiment": "E6 bootstrap over the 50 evaluation engines per subset (RUL threshold 150)",
+  "n_bootstrap": 2000,
+  "seed": 6061,
+  "resampling": "engines with replacement, same draws for all policies",
+  "interval": "percentile 95% bootstrap interval",
+  "subsets": {
+    "FD001": {
+      "subset": "FD001",
+      "engines": 50,
+      "policies": {
+        "uniform": {
+          "total_cost_usd_point": 2238300.0,
+          "change_vs_uniform_pct_point": 0.0,
+          "change_vs_uniform_pct": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_delay_cycles_point": 40.34,
+          "mean_delay_cycles": {
+            "mean": 40.42535000000001,
+            "ci95_low": 33.3795,
+            "ci95_high": 47.16049999999999
+          },
+          "equal_to_uniform_by_construction": true
+        },
+        "spending_mix(0.8)": {
+          "total_cost_usd_point": 2238300.0,
+          "change_vs_uniform_pct_point": 0.0,
+          "change_vs_uniform_pct": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_delay_cycles_point": 40.34,
+          "mean_delay_cycles": {
+            "mean": 40.42535000000001,
+            "ci95_low": 33.3795,
+            "ci95_high": 47.16049999999999
+          },
+          "equal_to_uniform_by_construction": true
+        },
+        "risk_prop": {
+          "total_cost_usd_point": 2238300.0,
+          "change_vs_uniform_pct_point": 0.0,
+          "change_vs_uniform_pct": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_delay_cycles_point": 40.34,
+          "mean_delay_cycles": {
+            "mean": 40.42535000000001,
+            "ci95_low": 33.3795,
+            "ci95_high": 47.16049999999999
+          },
+          "equal_to_uniform_by_construction": true
+        },
+        "cost_prop": {
+          "total_cost_usd_point": 2234600.0,
+          "change_vs_uniform_pct_point": -0.16530402537640174,
+          "change_vs_uniform_pct": {
+            "mean": -0.13510693808645355,
+            "ci95_low": -1.8779657871000508,
+            "ci95_high": 1.9735131103915586
+          },
+          "mean_delay_cycles_point": 40.88,
+          "mean_delay_cycles": {
+            "mean": 40.963260000000005,
+            "ci95_low": 33.9385,
+            "ci95_high": 47.80149999999999
+          },
+          "equal_to_uniform_by_construction": false
+        },
+        "optimal": {
+          "total_cost_usd_point": 2233200.0,
+          "change_vs_uniform_pct_point": -0.22785149443774294,
+          "change_vs_uniform_pct": {
+            "mean": -0.1998824591612211,
+            "ci95_low": -1.953411308029913,
+            "ci95_high": 1.9427071681181822
+          },
+          "mean_delay_cycles_point": 40.82,
+          "mean_delay_cycles": {
+            "mean": 40.903,
+            "ci95_low": 33.878,
+            "ci95_high": 47.7405
+          },
+          "equal_to_uniform_by_construction": false
+        },
+        "optimal_shrunk(0.5)": {
+          "total_cost_usd_point": 2227200.0,
+          "change_vs_uniform_pct_point": -0.4959120761292052,
+          "change_vs_uniform_pct": {
+            "mean": -0.46574147684901346,
+            "ci95_low": -1.6147174593960962,
+            "ci95_high": 0.9011077806784349
+          },
+          "mean_delay_cycles_point": 40.44,
+          "mean_delay_cycles": {
+            "mean": 40.529410000000006,
+            "ci95_low": 33.46,
+            "ci95_high": 47.3405
+          },
+          "equal_to_uniform_by_construction": false
+        }
+      },
+      "gain_uniform_minus_optimal": {
+        "realised_usd_point": 5100.0,
+        "realised_usd": {
+          "mean": 4884.4,
+          "ci95_low": -41302.5,
+          "ci95_high": 44400.0
+        },
+        "model_predicted_usd_point": 22512.283624605006,
+        "model_predicted_usd": {
+          "mean": 22259.5696579469,
+          "ci95_low": 4664.536437356768,
+          "ci95_high": 42488.63317293885
+        },
+        "realised_over_predicted_point": 0.22654298804346568,
+        "realised_over_predicted": {
+          "mean": 0.26715590676802115,
+          "ci95_low": -3.1079767674867207,
+          "ci95_high": 2.5384879494033696
+        },
+        "share_draws_realised_positive": 0.6155
+      }
+    },
+    "FD003": {
+      "subset": "FD003",
+      "engines": 50,
+      "policies": {
+        "uniform": {
+          "total_cost_usd_point": 2259300.0,
+          "change_vs_uniform_pct_point": 0.0,
+          "change_vs_uniform_pct": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_delay_cycles_point": 35.86,
+          "mean_delay_cycles": {
+            "mean": 35.80993,
+            "ci95_low": 29.478,
+            "ci95_high": 42.260999999999996
+          },
+          "equal_to_uniform_by_construction": true
+        },
+        "spending_mix(0.8)": {
+          "total_cost_usd_point": 2259300.0,
+          "change_vs_uniform_pct_point": 0.0,
+          "change_vs_uniform_pct": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_delay_cycles_point": 35.86,
+          "mean_delay_cycles": {
+            "mean": 35.80993,
+            "ci95_low": 29.478,
+            "ci95_high": 42.260999999999996
+          },
+          "equal_to_uniform_by_construction": true
+        },
+        "risk_prop": {
+          "total_cost_usd_point": 2259300.0,
+          "change_vs_uniform_pct_point": 0.0,
+          "change_vs_uniform_pct": {
+            "mean": 0.0,
+            "ci95_low": 0.0,
+            "ci95_high": 0.0
+          },
+          "mean_delay_cycles_point": 35.86,
+          "mean_delay_cycles": {
+            "mean": 35.80993,
+            "ci95_low": 29.478,
+            "ci95_high": 42.260999999999996
+          },
+          "equal_to_uniform_by_construction": true
+        },
+        "cost_prop": {
+          "total_cost_usd_point": 2230600.0,
+          "change_vs_uniform_pct_point": -1.2703049617138051,
+          "change_vs_uniform_pct": {
+            "mean": -1.3051521197377536,
+            "ci95_low": -3.334068870332233,
+            "ci95_high": 0.5518651902261916
+          },
+          "mean_delay_cycles_point": 35.98,
+          "mean_delay_cycles": {
+            "mean": 35.924240000000005,
+            "ci95_low": 29.419500000000003,
+            "ci95_high": 42.50149999999999
+          },
+          "equal_to_uniform_by_construction": false
+        },
+        "optimal": {
+          "total_cost_usd_point": 2234400.0,
+          "change_vs_uniform_pct_point": -1.1021112734032665,
+          "change_vs_uniform_pct": {
+            "mean": -1.1402354294711057,
+            "ci95_low": -3.124774668467981,
+            "ci95_high": 0.7261576656640468
+          },
+          "mean_delay_cycles_point": 36.0,
+          "mean_delay_cycles": {
+            "mean": 35.94297,
+            "ci95_low": 29.459500000000002,
+            "ci95_high": 42.50349999999998
+          },
+          "equal_to_uniform_by_construction": false
+        },
+        "optimal_shrunk(0.5)": {
+          "total_cost_usd_point": 2249600.0,
+          "change_vs_uniform_pct_point": -0.42933652016111185,
+          "change_vs_uniform_pct": {
+            "mean": -0.43995675405273094,
+            "ci95_low": -1.349064438610092,
+            "ci95_high": 0.2814273446220423
+          },
+          "mean_delay_cycles_point": 36.02,
+          "mean_delay_cycles": {
+            "mean": 35.96782,
+            "ci95_low": 29.619500000000002,
+            "ci95_high": 42.481999999999985
+          },
+          "equal_to_uniform_by_construction": false
+        }
+      },
+      "gain_uniform_minus_optimal": {
+        "realised_usd_point": 24900.0,
+        "realised_usd": {
+          "mean": 25103.8,
+          "ci95_low": -16810.0,
+          "ci95_high": 64804.99999999997
+        },
+        "model_predicted_usd_point": 18348.452455140607,
+        "model_predicted_usd": {
+          "mean": 18422.488934445657,
+          "ci95_low": 3100.7237784739586,
+          "ci95_high": 34588.30635928741
+        },
+        "realised_over_predicted_point": 1.3570626765868679,
+        "realised_over_predicted": {
+          "mean": 2.017319766112986,
+          "ci95_low": -1.0979434250705713,
+          "ci95_high": 6.6828124095526835
+        },
+        "share_draws_realised_positive": 0.89
+      }
+    }
+  },
+  "runtime_s": 0.02
+}

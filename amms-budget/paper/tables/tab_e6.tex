@@ -1,20 +1,22 @@
-% Generated from results/*.json (amms-budget). Plain tabular body; wrap in table/caption in the manuscript.
-\begin{tabular}{lp{2.9cm}rrrrr}
+% Generated from results/*.json by code/make_tables.py (amms-budget). Plain tabular body.
+\begin{tabular}{llrrrrrr}
 \toprule
-Subset & Policy & \shortstack[c]{Early alarms, \\ {}RUL$>$150 (engines)} & Detected & \shortstack[c]{Mean delay \\ {}(cycles)} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{Change vs \\ {}uniform (\%)} \\
+Subset & Policy & \shortstack[c]{Early alarms, \\ {}RUL$>$150 (engines)} & Detected & \shortstack[c]{Mean delay \\ {}(cycles)} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{Change vs \\ {}uniform (\%)} & \shortstack[c]{95\% CI of change \\ {}(\%)} \\
 \midrule
-FD001 & Uniform & 47 (7) & 50/50 & 40.3 & 2238.3 & reference \\
- & Spending mix $\zeta{=}0.8$ & 47 (7) & 50/50 & 40.3 & 2238.3 & 0.00\% \\
- & Risk-proportional & 47 (7) & 50/50 & 40.3 & 2238.3 & 0.00\% \\
- & Cost-proportional & 49 (7) & 50/50 & 40.9 & 2234.6 & $-$0.17\% \\
- & Optimal (Thm.~1) & 49 (7) & 50/50 & 40.8 & 2233.2 & $-$0.23\% \\
- & Optimal, shrunk $\tau{=}0.5$ & 48 (7) & 50/50 & 40.4 & 2227.2 & $-$0.50\% \\
+FD001 & Uniform & 47 (7) & 50/50 & 40.3 & 2238.3 & reference & reference \\
+ & Spending mix $\zeta{=}0.8$$^\dagger$ & 47 (7) & 50/50 & 40.3 & 2238.3 & +0.00 & [+0.00, +0.00] \\
+ & Risk-proportional$^\dagger$ & 47 (7) & 50/50 & 40.3 & 2238.3 & +0.00 & [+0.00, +0.00] \\
+ & Cost-proportional & 49 (7) & 50/50 & 40.9 & 2234.6 & $-$0.17 & [$-$1.88, +1.97] \\
+ & Optimal (Thm.~1) & 49 (7) & 50/50 & 40.8 & 2233.2 & $-$0.23 & [$-$1.95, +1.94] \\
+ & Optimal, shrunk $\tau{=}0.5$ & 48 (7) & 50/50 & 40.4 & 2227.2 & $-$0.50 & [$-$1.61, +0.90] \\
 \midrule
-FD003 & Uniform & 76 (11) & 50/50 & 35.9 & 2259.3 & reference \\
- & Spending mix $\zeta{=}0.8$ & 76 (11) & 50/50 & 35.9 & 2259.3 & 0.00\% \\
- & Risk-proportional & 76 (11) & 50/50 & 35.9 & 2259.3 & 0.00\% \\
- & Cost-proportional & 72 (10) & 50/50 & 36.0 & 2230.6 & $-$1.27\% \\
- & Optimal (Thm.~1) & 73 (10) & 50/50 & 36.0 & 2234.4 & $-$1.10\% \\
- & Optimal, shrunk $\tau{=}0.5$ & 75 (11) & 50/50 & 36.0 & 2249.6 & $-$0.43\% \\
+FD003 & Uniform & 76 (11) & 50/50 & 35.9 & 2259.3 & reference & reference \\
+ & Spending mix $\zeta{=}0.8$$^\dagger$ & 76 (11) & 50/50 & 35.9 & 2259.3 & +0.00 & [+0.00, +0.00] \\
+ & Risk-proportional$^\dagger$ & 76 (11) & 50/50 & 35.9 & 2259.3 & +0.00 & [+0.00, +0.00] \\
+ & Cost-proportional & 72 (10) & 50/50 & 36.0 & 2230.6 & $-$1.27 & [$-$3.33, +0.55] \\
+ & Optimal (Thm.~1) & 73 (10) & 50/50 & 36.0 & 2234.4 & $-$1.10 & [$-$3.12, +0.73] \\
+ & Optimal, shrunk $\tau{=}0.5$ & 75 (11) & 50/50 & 36.0 & 2249.6 & $-$0.43 & [$-$1.35, +0.28] \\
+\midrule
+\multicolumn{8}{p{0.97\linewidth}}{\footnotesize $^\dagger$ Equal to uniform by construction: every evaluation engine fails inside its window, so $\pi_i = 1$ and the risk-based and spending-mix splits reduce to $\alpha_i = A/N$. Their change is zero and the interval is $[0,0]$.} \\
 \bottomrule
 \end{tabular}

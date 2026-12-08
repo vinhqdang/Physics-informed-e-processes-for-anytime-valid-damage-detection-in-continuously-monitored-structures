@@ -204,48 +204,83 @@ def run_e2(ct):
     return res
 
 
+E2_FIG_POLICIES = ["spending_mix(0.5)", "spending_mix(0.8)", "risk_prop", "cost_prop", "optimal",
+                   "optimal_shrunk(0.25)", "optimal_shrunk(0.5)"]   # fixed-sample weights: values in the JSON only
+E2_FIG_STYLE = {
+    "spending_mix(0.5)": ("o", ":", "C2"),
+    "spending_mix(0.8)": ("s", "--", "C1"),
+    "risk_prop": ("^", "-.", "C5"),
+    "cost_prop": ("<", "-.", "C6"),
+    "optimal": ("D", "-", "C0"),
+    "optimal_shrunk(0.25)": ("p", "--", "C4"),
+    "optimal_shrunk(0.5)": ("P", "-", "C3"),
+}
+
+
 def plot_e2(res):
+    """Figure of E2. res is the per-budget dict of e2_fleet.json (keys str(A)).
+
+    (a) change in mean total cost versus uniform (%) with 95% intervals of the paired fleet differences;
+    (b) mean false alarms per fleet against A, with the line FA = A. Fixed-sample weights are left out of
+    the figure (their values are in e2_fleet.json and the caption)."""
     setup_style()
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.8))
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.9))
     xs = np.array(A_LIST)
-    styles = {
-        "uniform": ("o", "-", "k"),
-        "spending_mix(0.8)": ("s", "--", "C1"),
-        "fixed_sample_weights": ("v", ":", "C4"),
-        "risk_prop": ("^", "-.", "C5"),
-        "cost_prop": ("<", "-.", "C6"),
-        "optimal": ("D", "-", "C0"),
-        "optimal_shrunk(0.5)": ("P", "--", "C2"),
-    }
+    n_pol = len(E2_FIG_POLICIES)
     ax = axes[0]
-    for pol, (mk, ls, col) in styles.items():
-        rel = np.array([100.0 * (res[str(A)]["policies"][pol]["total_cost"]["mean"]
-                                 / res[str(A)]["policies"]["uniform"]["total_cost"]["mean"] - 1.0)
-                        for A in A_LIST])
-        ax.plot(xs, rel, marker=mk, ls=ls, color=col, ms=3.5, label=POLICY_LABEL[pol])
-    ax.axhline(0, color="0.5", lw=0.6)
+    for j, pol in enumerate(E2_FIG_POLICIES):
+        mk, ls, col = E2_FIG_STYLE[pol]
+        mean, lo, hi = [], [], []
+        for A in A_LIST:
+            r = res[str(A)]
+            base = r["policies"]["uniform"]["total_cost"]["mean"]
+            pc = r["paired_vs_uniform"][pol]["total_cost_minus_uniform_usd"]
+            mean.append(100.0 * pc["mean"] / base)
+            lo.append(100.0 * pc["ci95_low"] / base)
+            hi.append(100.0 * pc["ci95_high"] / base)
+        mean, lo, hi = np.array(mean), np.array(lo), np.array(hi)
+        shift = 1.0 + 0.035 * (j - (n_pol - 1) / 2.0)          # small horizontal offset for legibility
+        ax.errorbar(xs * shift, mean, yerr=[mean - lo, hi - mean], fmt=mk + ls, color=col, ms=3.5,
+                    lw=1.0, capsize=2, elinewidth=0.7, label=POLICY_LABEL[pol])
+    ax.axhline(0, color="k", lw=0.8, label="uniform (reference, 0)")
     ax.set_xscale("log", base=2)
     ax.set_xticks(xs)
     ax.set_xticklabels([str(x) for x in A_LIST])
     ax.set_xlabel("fleet budget $A$")
-    ax.set_ylabel("mean total cost vs uniform (%)")
-    ax.set_title("(a) cost relative to uniform")
+    ax.set_ylabel("total cost vs uniform (%)")
+    ax.set_title("(a) cost change versus uniform (95% CI)")
     ax = axes[1]
-    for pol, (mk, ls, col) in styles.items():
+    for pol in ["uniform"] + E2_FIG_POLICIES:
+        mk, ls, col = (("o", "-", "k") if pol == "uniform" else E2_FIG_STYLE[pol])
         m = np.array([res[str(A)]["policies"][pol]["false_alarms_fleet"]["mean"] for A in A_LIST])
-        ax.plot(xs, m, marker=mk, ls=ls, color=col, ms=3.5)
-    ax.plot(xs, xs, color="k", lw=0.8, ls="-.")
+        ax.plot(xs, m, marker=mk, ls=ls, color=col, ms=3.5, lw=1.0)
+    ax.plot(xs, xs, color="k", lw=0.9, ls="-.", label="FA $=A$")
     ax.set_xscale("log", base=2)
-    ax.set_yscale("log")
+    ax.set_yscale("log", base=2)
     ax.set_xticks(xs)
     ax.set_xticklabels([str(x) for x in A_LIST])
+    ax.set_yticks(xs)
+    ax.set_yticklabels([str(x) for x in A_LIST])
+    ax.yaxis.set_minor_locator(plt.NullLocator())
+    ax.yaxis.set_minor_formatter(plt.NullFormatter())
+    ax.xaxis.set_minor_locator(plt.NullLocator())
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
     ax.set_xlabel("fleet budget $A$")
     ax.set_ylabel("mean false alarms per fleet")
-    ax.set_title("(b) false alarms (dash-dot: $A$)")
+    ax.set_title("(b) false alarms per fleet")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=8)
-    fig.subplots_adjust(left=0.1, right=0.98, top=0.93, bottom=0.30, wspace=0.3)
+    h2, l2 = ax.get_legend_handles_labels()
+    fig.legend(handles + [h2[-1]], labels + [l2[-1]], loc="lower center", ncol=3, frameon=False, fontsize=8)
+    # the uniform reference is drawn in panel (a) only; its zero line is in the legend
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.93, bottom=0.36, wspace=0.34)
     save_fig(fig, "fig_e2_cost_fa.pdf", layout=False)
+
+
+def replot_e2_from_json():
+    import json
+    from common import RESULTS
+    with open(os.path.join(RESULTS, "e2_fleet.json"), encoding="utf-8") as fh:
+        plot_e2(json.load(fh)["A"])
 
 
 N0_LIST = [20, 30, 60, 90]
@@ -474,4 +509,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--replot" in sys.argv:
+        replot_e2_from_json()
+    else:
+        main()

@@ -110,6 +110,11 @@ Javanmard, A. and Montanari, A. (2018).
   exceedance.
 \newblock {\em The Annals of Statistics}, 46(2):526--554.
 
+\bibitem[Lan and DeMets, 1983]{lan1983}
+Lan, K. K.~G. and DeMets, D.~L. (1983).
+\newblock Discrete sequential boundaries for clinical trials.
+\newblock {\em Biometrika}, 70(3):659--663.
+
 \bibitem[Lee et~al., 2026]{lee2026fdr}
 Lee, S., Chen, Y., and Li, X. (2026).
 \newblock Sequential change-point detection with {FDR} control in
@@ -195,6 +200,11 @@ Shin, J., Ramdas, A., and Rinaldo, A. (2023).
 \newblock {\em The New England Journal of Statistics in Data Science}, pages
   229--260.
 
+\bibitem[Shiryaev, 1963]{shiryaev1963}
+Shiryaev, A.~N. (1963).
+\newblock On optimum methods in quickest detection problems.
+\newblock {\em Theory of Probability and Its Applications}, 8(1):22--46.
+
 \bibitem[Song and Fellouris, 2019]{song2019multiple}
 Song, Y. and Fellouris, G. (2019).
 \newblock Sequential multiple testing with generalized error control: An
@@ -206,6 +216,12 @@ Spertus, J., R{\'e}millard, B., Lyu, Y., and Nasri, B. (2026).
 \newblock Model-assisted betting for multistream sequential change-point
   detection and localization.
 \newblock arXiv preprint arXiv:2612.02016.
+
+\bibitem[Tartakovsky et~al., 2014]{tartakovsky2014book}
+Tartakovsky, A., Nikiforov, I., and Basseville, M. (2014).
+\newblock {\em Sequential Analysis: Hypothesis Testing and Changepoint
+  Detection}.
+\newblock CRC Press.
 
 \bibitem[Tucker et~al., 2002]{tucker2002amms}
 Tucker, G.~R., Woodall, W.~H., and Tsui, K.-L. (2002).
@@ -247,6 +263,12 @@ Wang, J., Yang, F., Chen, T., and Shah, S.~L. (2016).
   overloading, research status, and open problems.
 \newblock {\em IEEE Transactions on Automation Science and Engineering},
   13(2):1045--1061.
+
+\bibitem[Wang and Ramdas, 2022]{wang2022ebh}
+Wang, R. and Ramdas, A. (2022).
+\newblock False discovery rate control with e-values.
+\newblock {\em Journal of the Royal Statistical Society Series B: Statistical
+  Methodology}, 84(3):822--852.
 
 \bibitem[Waudby-Smith and Ramdas, 2024]{waudbysmith2024betting}
 Waudby-Smith, I. and Ramdas, A. (2024).

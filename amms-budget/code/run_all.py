@@ -26,8 +26,12 @@ STEPS = [
     ("E4 advisory tier", [sys.executable, "code/exp_advisory.py"]),
     ("E5 re-commissioning schedule", [sys.executable, "code/exp_restart.py"]),
     ("E6 C-MAPSS FD001 and FD003 case study (download if needed)", None),
+    ("E6 engine bootstrap (2000 draws)", [sys.executable, "code/exp_e6_bootstrap.py"]),
     ("E7 heterogeneity (gain versus S KL)", [sys.executable, "code/exp_heterogeneity.py"]),
+    ("E3 robustness at high heterogeneity (E7 fleets, s = 1, 2)", [sys.executable, "code/exp_e3_highhet.py"]),
     ("E8 adaptive allocation with renewals", [sys.executable, "code/exp_adaptive.py"]),
+    ("Beyond-horizon test: 5-year CUSUM and e-process over 20 healthy years", [sys.executable, "code/exp_beyond_horizon.py"]),
+    ("Manuscript tables from results (tab_e3_het, tab_e5, tab_e6)", [sys.executable, "code/make_tables.py"]),
 ]
 
 

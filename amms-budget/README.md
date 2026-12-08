@@ -17,6 +17,10 @@ generators are seeded.
 | `code/exp_advisory.py` | E4: advisory tier (Proposition 2), first-crossing semantics on the start-time monitor. |
 | `code/exp_restart.py` | E5: budgets over re-commissioning cycles (Proposition 3). |
 | `code/cmapss_case.py` | E6: NASA C-MAPSS FD001 and FD003 case study (c = 6, start-time monitor), policies uniform, spending mix 0.8, risk/cost proportional, optimal, optimal shrunk 0.5. Sensor signs use estimation engines only; `--download` fetches both training files. |
+| `code/exp_e3_highhet.py` | E3 at high heterogeneity: analytic robustness of optimal, shrunk and spending-mix splits on the E7 fleets (s in {1, 2}, sigma in {0.25, 0.5, 1}). |
+| `code/exp_e6_bootstrap.py` | E6 bootstrap: 2000 engine-level resamples of the 50 evaluation engines per subset (cost change vs uniform, mean delay, model versus realised gain). |
+| `code/exp_beyond_horizon.py` | Beyond-horizon test: 5-year-calibrated CUSUM and the start-time e-process on healthy fleets over 5, 10 and 20 years (1000 fleets). |
+| `code/make_tables.py` | Writes `paper/tables/tab_e3_het.tex`, `tab_e5.tex`, `tab_e6.tex` from the JSON results. |
 | `code/exp_heterogeneity.py` | E7: realised gain of optimal over uniform and spending mix versus S KL(p‖u), s in {0, 0.25, 0.5, 1, 1.5, 2}, 500 fleets each. |
 | `code/exp_adaptive.py` | E8: five-year fleets with renewal after detection; uniform, spending mix 0.8, static optimal (cells), adaptive optimal (re-solved at each year start); fleet reserve of 20% of A for restart draws; A in {0.1, 0.25, 1}; 500 fleets. |
 | `code/eproc.py` (section 8.2) | Also `CellMonitor` and `cell_alarm_first`: calendar-cell start-time monitor with predictable weights, restarts and fleet reserve accounting (restart masses drawn from a reserve, never re-used; ledger reserve + spent + active + pending = budget). |
@@ -26,8 +30,8 @@ generators are seeded.
 | `tests/test_eproc.py` | E-process tests: closed-form `mu0`; first crossings and restarts against brute force; start-time closed form; two-sided null bands; `kappa_restart` terms; calendar-cell monitor against brute-force slots (first alarms and restart chain), null band with pre-charged mass, and the restarted false-alarm bound alpha/(1-alpha). |
 | `tests/test_fleet.py` | Hand-made checks of `detection_metrics`. |
 | `tests/test_adaptive.py` | Adaptive re-solve (E8): the year-1 plan does not depend on future onsets or future renewal lives; pending total and past cells are preserved. |
-| `results/*.json` | `e1_delay`, `e2_fleet` (includes the n0 sensitivity), `e3_robust`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `e7_heterogeneity` (gamma and gamma_eff predictors), `e8_adaptive` (A in {0.1, 0.25, 1}), `appendix_charts`, `run_all_log`. |
-| `figures/*.pdf` | `fig_e1_delay`, `fig_e2_cost_fa`, `fig_e2_pareto`, `fig_e4_advisory`, `fig_e5_restart`, `fig_e6_cmapss`, `fig_e7_heterogeneity`, `fig_e8_adaptive`, `fig_appendix_charts`. |
+| `results/*.json` | `e1_delay`, `e2_fleet` (includes the n0 sensitivity), `e3_robust`, `e3_robust_highhet`, `e6_bootstrap`, `beyond_horizon`, `e4_advisory`, `e5_restart`, `e6_cmapss`, `e7_heterogeneity` (gamma and gamma_eff predictors), `e8_adaptive` (A in {0.1, 0.25, 1}), `appendix_charts`, `run_all_log`. |
+| `figures/*.pdf` | `fig_e1_delay`, `fig_e2_cost_fa`, `fig_e2_pareto`, `fig_e4_advisory`, `fig_e5_restart`, `fig_e6_cmapss`, `fig_e7_heterogeneity`, `fig_e8_adaptive`, `fig_appendix_charts`, `fig_beyond_horizon`. |
 | `data/` | Downloaded C-MAPSS files (`train_FD001.txt`, `train_FD003.txt`). Git-ignored by the repository `.gitignore`; not redistributed. |
 
 ## Commands
@@ -40,12 +44,18 @@ python tests/test_eproc.py              # e-process tests
 python code/cmapss_case.py --download   # fetch train_FD001.txt and train_FD003.txt into data/
 python code/exp_delay.py                # E1
 python code/exp_fleet.py                # E2 (section 8.1 comparators, frontier) and E3
+python code/exp_fleet.py --replot      # redraw fig_e2_cost_fa.pdf from results/e2_fleet.json only
 python code/exp_appendix_charts.py     # appendix: Shewhart, CUSUM, single-start ablation
 python code/exp_advisory.py             # E4
+python code/exp_advisory.py --replot   # redraw fig_e4_advisory.pdf from results/e4_advisory.json only
 python code/exp_restart.py              # E5
 python code/cmapss_case.py              # E6
 python code/exp_heterogeneity.py        # E7
 python code/exp_adaptive.py             # E8
+python code/exp_e3_highhet.py           # E3 at high heterogeneity (E7 fleets)
+python code/exp_e6_bootstrap.py         # E6 engine bootstrap
+python code/exp_beyond_horizon.py       # beyond-horizon test (1000 fleets, about 5 minutes)
+python code/make_tables.py              # manuscript tables from results
 python code/run_all.py                  # everything above, in order
 ```
 
