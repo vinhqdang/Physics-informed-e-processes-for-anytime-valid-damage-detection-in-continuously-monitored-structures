@@ -12,6 +12,7 @@ from eproc import (mu0, bet_grid, score, alarm_times, restart_alarm_matrix,  # n
                    start_logW_rows, restart_alarm_matrix_R, kappa_restart)
 from eproc import (CellMonitor, cell_alarm_first, cell_slot_starts, cell_slot_weights,  # noqa: E402
                    cell_slot_of, W_BLOCK)
+from eproc import agrapa_bet, start_logW_agrapa, AGRAPA_CAP  # noqa: E402
 
 
 def test_mu0_closed_form():
@@ -400,6 +401,129 @@ def test_restarted_null_fleet_expected_false_alarms_within_budget():
           f"detectable overshoot at 3 se = {100 * 3 * se / A:.1f}% of A)")
     assert np.allclose(mon.ledger(), 0.0, atol=1e-12)
 
+
+
+# ---------------------------------------------------------------------------
+# aGRAPA betting (revision v5)
+# ---------------------------------------------------------------------------
+
+def _brute_agrapa_lams(x, mu):
+    """Predictable aGRAPA bets lam_1..lam_T of one component from its own observations (python loops)."""
+    lams, S1, S2 = [], 0.0, 0.0
+    for n, xn in enumerate(x):
+        m = (mu + S1) / (n + 1.0)
+        ss = sum((xs - m) ** 2 for xs in x[:n])
+        v = (mu * (1 - mu) / 4.0 + ss) / (n + 1.0)
+        lam = min(max((m - mu) / (v + (m - mu) ** 2), 0.0), AGRAPA_CAP / mu)
+        lams.append(lam)
+        S1 += xn
+        S2 += xn * xn
+    return np.array(lams)
+
+
+def _brute_agrapa_startlogW(x, mu, R):
+    """Brute-force log of sum_k pi_k W^(k)_t over started components, one value per epoch."""
+    T = len(x)
+    out = np.empty(T)
+    for t in range(T):
+        tot = 0.0
+        for k in range(t // R + 1):
+            seg = x[k * R:t + 1]
+            lam = _brute_agrapa_lams(x[k * R:t + 1], mu)
+            logw = float(np.sum(np.log1p(lam * (np.asarray(seg) - mu))))
+            tot += np.exp(logw) / ((k + 1.0) * (k + 2.0))
+        out[t] = np.log(tot)
+    return out
+
+
+def test_agrapa_bet_bounds_and_closed_form():
+    """The vectorised bet equals the formula, lies in [0, 0.9/mu], and is 0 before any observation."""
+    m = mu0(3.0)
+    rng = np.random.default_rng(5)
+    x = score(rng.normal(1.0, 1.0, 60))
+    lam_brute = _brute_agrapa_lams(x, m)
+    n = np.arange(60, dtype=float)
+    S1 = np.concatenate([[0.0], np.cumsum(x)[:-1]])
+    S2 = np.concatenate([[0.0], np.cumsum(x * x)[:-1]])
+    lam_vec = agrapa_bet(n, S1, S2, m)
+    assert np.allclose(lam_vec, lam_brute, rtol=1e-10, atol=1e-12)
+    assert lam_vec[0] == 0.0 and np.all(lam_vec >= 0) and np.all(lam_vec <= AGRAPA_CAP / m + 1e-12)
+    assert lam_vec[-1] > 0.0   # the bet reacts to an upward shift
+
+
+def test_agrapa_start_time_matches_bruteforce():
+    rng = np.random.default_rng(8)
+    m = mu0(3.0)
+    X = score(rng.normal(0.8, 1.0, (3, 130)))
+    fast = start_logW_agrapa(X, m, R=40)
+    for r in range(X.shape[0]):
+        slow = _brute_agrapa_startlogW(X[r], m, 40)
+        assert np.allclose(fast[r], slow, rtol=1e-9, atol=1e-10), r
+
+
+def test_agrapa_null_two_sided_band():
+    """Under the healthy null every component wealth has expectation exactly 1 (predictable bets,
+    E X = mu0), so E[W^R_t] = sum of pi_k over started components. Two-sided check within 4 se."""
+    rng = np.random.default_rng(12)
+    m = mu0(3.0)
+    n, T, R = 20000, 200, 90
+    W = np.exp(start_logW_agrapa(score(rng.standard_normal((n, T))), m, R))
+    for t in (89, 199):
+        expected = sum(1.0 / ((k + 1.0) * (k + 2.0)) for k in range(t // R + 1))
+        mean, se = W[:, t].mean(), W[:, t].std(ddof=1) / np.sqrt(n)
+        assert abs(mean - expected) <= 4 * se, (t, mean, expected, se)
+
+
+def test_agrapa_restart_matches_sequential_simulation():
+    rng = np.random.default_rng(21)
+    m = mu0(3.0)
+    X = score(rng.normal(0.4, 1.0, (3, 260)))
+    alpha = 0.05
+    fast = restart_alarm_matrix_R(X, m, alpha, None, R=60, rule="agrapa")
+    for r in range(X.shape[0]):
+        origin, slow = 0, np.zeros(X.shape[1], dtype=bool)
+        for t in range(X.shape[1]):
+            seg = X[r, origin:t + 1]
+            if _brute_agrapa_startlogW(seg, m, 60)[-1] >= -np.log(alpha):
+                slow[t] = True
+                origin = t + 1
+        assert np.array_equal(fast[r], slow), r
+
+
+def test_cell_monitor_agrapa_matches_bruteforce():
+    """Calendar-cell monitor with aGRAPA slots: the alarm vector equals the brute-force S_t >= 1."""
+    rng = np.random.default_rng(33)
+    m = mu0(3.0)
+    R, T = 3, 500
+    X = score(rng.normal(0.5, 1.0, (R, T)))
+    alpha_year = np.full((R, 2), 0.3)
+    mon = CellMonitor(R, m, None, 2, alpha_year, rule="agrapa")
+    g, _, _ = cell_slot_starts(2)
+    c = cell_slot_weights(alpha_year)
+    for t in range(T):
+        got = mon.step(t, X[:, t])
+        for r in range(R):
+            S = 0.0
+            for j in range(g.size):
+                if g[j] <= t:
+                    seg = X[r, g[j]:t + 1]
+                    lam = _brute_agrapa_lams(X[r, g[j]:t + 1], m)
+                    S += c[r, j] * np.exp(np.sum(np.log1p(lam * (seg - m))))
+            assert bool(got[r]) == (S >= 1.0), (t, r, S)
+
+
+def test_agrapa_growth_rate_matches_mean_variance_bet():
+    """Realised aGRAPA rate under a shift equals the growth of the oracle mean-variance bet
+    lam = (E X - mu)/(Var X + (E X - mu)^2) (both converge to the same quantity)."""
+    rng = np.random.default_rng(44)
+    m = mu0(3.0)
+    d = 1.0
+    Xp = score(rng.normal(d, 1.0, 400000))
+    lam_or = (Xp.mean() - m) / (Xp.var() + (Xp.mean() - m) ** 2)
+    oracle = float(np.mean(np.log1p(lam_or * (Xp - m))))
+    from eproc import growth_rate_agrapa
+    rate = growth_rate_agrapa(d, m, n=3000, T=800, seed=3)
+    assert abs(rate - oracle) <= 0.02 * oracle, (rate, oracle)
 
 
 if __name__ == "__main__":

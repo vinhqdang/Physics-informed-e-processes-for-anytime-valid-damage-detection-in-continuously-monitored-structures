@@ -11,7 +11,7 @@ from scipy.optimize import minimize
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "code"))
 
 from alloc import solve_allocation, objective, kl_gain, restart_schedule, harmonic, equal  # noqa: E402
-from alloc import (uniform, spending_mix, risk_prop, cost_prop, optimal, optimal_shrunk,  # noqa: E402
+from alloc import (uniform, risk_weighted_mix, risk_prop, cost_prop, optimal, optimal_shrunk,  # noqa: E402
                    fixed_sample_weights, fixed_sample_objective, weibull_year_probs,
                    schedule_cells, adaptive_cells)
 from scipy.stats import norm  # noqa: E402
@@ -165,16 +165,16 @@ def _pi_delta(rng, N):
     return pi, Delta
 
 
-def test_uniform_and_spending_mix_identities():
+def test_uniform_and_risk_weighted_mix_identities():
     rng = np.random.default_rng(3)
     for A, N in ((0.25, 5), (1.0, 5), (0.25, 60), (1.0, 60), (4.0, 60)):   # A <= N/2 (box)
         pi, _ = _pi_delta(rng, N)
         u = uniform(N, A)
         assert abs(u.sum() - A) <= 1e-12 * A and np.allclose(u, A / N)
-        assert np.allclose(spending_mix(0.0, pi, A), u, rtol=0, atol=1e-15)   # zeta=0 is uniform
-        s8 = spending_mix(0.8, pi, A)
+        assert np.allclose(risk_weighted_mix(0.0, pi, A), u, rtol=0, atol=1e-15)   # zeta=0 is uniform
+        s8 = risk_weighted_mix(0.8, pi, A)
         assert abs(s8.sum() - A) <= 1e-12 * A
-        assert np.allclose(spending_mix(1.0, pi, A), risk_prop(pi, A), rtol=1e-12)
+        assert np.allclose(risk_weighted_mix(1.0, pi, A), risk_prop(pi, A), rtol=1e-12)
         assert np.all(s8 > 0) and np.all(s8 <= 0.5)
 
 
@@ -199,7 +199,7 @@ def test_proportional_splits_cap_at_half():
     assert np.allclose(al[:3], al[0])            # the rest share the remaining budget equally
     al_c = cost_prop(np.array([1.0, 1.0, 1.0, 1.0]), w, 2.0)
     assert np.allclose(al_c, al)
-    sm = spending_mix(0.8, w, 2.0)
+    sm = risk_weighted_mix(0.8, w, 2.0)
     assert abs(sm.sum() - 2.0) <= 1e-12 and np.all(sm <= 0.5 + 1e-15)
 
 
@@ -298,6 +298,43 @@ def test_adaptive_cells_use_remaining_budget():
     # cell-wise larger alpha (monotone in the budget)
     al2, _ = adaptive_cells(pi_c, cD, cF, gamma, 2 * A_rem)
     assert np.all(al2 >= al - 1e-12)
+
+
+def test_proximity_allowance_properties():
+    """Spertus et al. (2026) allowance: normalised, uniform when A is empty or full, and the
+    same-class closed form gamma_k = (1-zeta)/N + zeta/M for k outside A with M peers in touched classes."""
+    from alloc import proximity_allowance
+    cls = np.repeat(np.arange(4), 15)
+    N, zeta = 60, 0.8
+    act = np.zeros((4, N), dtype=bool)
+    act[1, 0] = True                              # one active asset of class 0
+    act[2, :] = True                              # every asset active
+    act[3, [0, 15]] = True                        # active assets in classes 0 and 1
+    g = proximity_allowance(act, cls, zeta=zeta)
+    assert np.allclose(g.sum(axis=1), 1.0)
+    assert np.all(g >= 0)
+    assert np.allclose(g[0], 1.0 / N)              # empty active set
+    assert np.allclose(g[2], 1.0 / N)              # all assets active
+    assert np.isclose(g[1, 0], (1 - zeta) / N)     # active asset itself gets no attention
+    M = 14                                         # other class-0 assets, all touched by asset 0
+    assert np.isclose(g[1, 1], (1 - zeta) / N + zeta / M)
+    assert np.isclose(g[1, 15], (1 - zeta) / N)    # class 1 is not connected to class 0
+    # two touched classes: 14 + 14 peers share the mass equally
+    assert np.isclose(g[3, 1], (1 - zeta) / N + zeta / 28)
+    assert np.isclose(g[3, 16], (1 - zeta) / N + zeta / 28)
+    assert np.isclose(g[3, 30], (1 - zeta) / N)    # class 2 untouched
+
+
+def test_spend_year_budgets_shapes():
+    from alloc import spend_year_budgets
+    b1 = spend_year_budgets(2.0, 5, 1.0)
+    assert np.allclose(b1, 0.4) and np.isclose(b1.sum(), 2.0)
+    b05 = spend_year_budgets(2.0, 5, 0.5)
+    b3 = spend_year_budgets(2.0, 5, 3.0)
+    assert np.isclose(b05.sum(), 2.0) and np.isclose(b3.sum(), 2.0)
+    assert np.all(np.diff(b05) < 0)                # front-loaded
+    assert np.all(np.diff(b3) > 0)                 # back-loaded
+    assert b05[0] > 0.4 > b3[0]
 
 
 if __name__ == "__main__":

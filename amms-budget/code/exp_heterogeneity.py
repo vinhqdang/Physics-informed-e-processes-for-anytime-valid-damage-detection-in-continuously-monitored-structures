@@ -13,7 +13,7 @@ twice: with the theoretical gamma (growth rate of the bet grid, eproc.growth_rat
 effective slope gamma_eff, fitted from simulated first-crossing delays of the same monitor against
 log(1/alpha) (delay = b0 + b1 log(1/alpha), gamma_eff = 1/b1). Realised gain: simulated cost (cF per false
 alarm and cD_i per epoch of undetected degradation) of the start-time e-process under uniform,
-spending_mix(0.8) and optimal allocations (optimal computed with the theoretical gamma), with common random
+risk_weighted_mix(0.8) and optimal allocations (optimal computed with the theoretical gamma), with common random
 numbers. The numerical model gain (sum a log(1/alpha_uniform) - sum a log(1/alpha_optimal)) is reported as
 a check of the closed form.
 
@@ -32,7 +32,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import save_json, save_fig, setup_style  # noqa: E402
-from alloc import optimal, uniform, spending_mix  # noqa: E402
+from alloc import optimal, uniform, risk_weighted_mix  # noqa: E402
 from eproc import score, start_logW_rows, first_hits  # noqa: E402
 import fleet as F  # noqa: E402
 from fleet import class_table, detection_metrics, run_eprocess_alarms, R_START, H  # noqa: E402
@@ -158,7 +158,7 @@ def run_s(s, base, ct, s_index):
             a = fl["cD"] * fl["pi"] / gam
             a_eff = fl["cD"] * fl["pi"] / gam_eff
             al = {"uniform": uniform(N, A),
-                  "spending_mix(0.8)": spending_mix(0.8, fl["pi"], A),
+                  "risk_weighted_mix(0.8)": risk_weighted_mix(0.8, fl["pi"], A),
                   "optimal": optimal(a, fl["cF"], A)}
             sl = slice(k * N, (k + 1) * N)
             cost, fa = {}, {}
@@ -178,7 +178,7 @@ def run_s(s, base, ct, s_index):
             out["S_eff"].append(float(S_eff))
             out["KL_eff"].append(kl_uniform(a_eff))
             out["realised_uni"].append(cost["uniform"] - cost["optimal"])
-            out["realised_spm"].append(cost["spending_mix(0.8)"] - cost["optimal"])
+            out["realised_spm"].append(cost["risk_weighted_mix(0.8)"] - cost["optimal"])
             out["realised_opt"].append(cost["optimal"])
             out["model_gain"].append(float(np.sum(a * np.log(1.0 / al["uniform"]))
                                            - np.sum(a * np.log(1.0 / al["optimal"]))))
@@ -187,7 +187,7 @@ def run_s(s, base, ct, s_index):
             out["cD_mean"].append(float(fl["cD"].mean()))
             out["alpha_opt_max"].append(float(al["optimal"].max()))
             out["alpha_opt_min"].append(float(al["optimal"].min()))
-            for name, tag in (("uniform", "uni"), ("spending_mix(0.8)", "spm"), ("optimal", "opt")):
+            for name, tag in (("uniform", "uni"), ("risk_weighted_mix(0.8)", "spm"), ("optimal", "opt")):
                 out[f"bound_{tag}"].append(float(np.sum(al[name] / (1.0 - al[name]))))
                 out[f"FA_{tag}"].append(fa[name])
         print(f"    s={s} fleets {c0 + len(batch)}/{FLEETS}", flush=True)
@@ -218,26 +218,26 @@ def summarise_s(s, o):
         "predicted_gain_gamma_eff_usd": paired(o["pred_gamma_eff"]),
         "model_gain_numerical_usd": paired(o["model_gain"]),
         "realised_gain_uniform_minus_optimal_usd": paired(o["realised_uni"]),
-        "realised_gain_spending_mix_minus_optimal_usd": paired(o["realised_spm"]),
+        "realised_gain_risk_weighted_mix_minus_optimal_usd": paired(o["realised_spm"]),
         "realised_cost_uniform_usd": paired(cost_u),
-        "realised_cost_spending_mix_usd": paired(cost_s),
+        "realised_cost_risk_weighted_mix_usd": paired(cost_s),
         "realised_cost_optimal_usd": paired(o["realised_opt"]),
         "realised_over_predicted_gamma": float(r_mean / o["pred_gamma"].mean()) if o["pred_gamma"].mean() > 0 else None,
         "realised_over_predicted_gamma_eff": float(r_mean / o["pred_gamma_eff"].mean()) if o["pred_gamma_eff"].mean() > 0 else None,
         "ols_slope_realised_on_predicted_gamma": slope_or_nan(o["pred_gamma"], o["realised_uni"]),
         "ols_slope_realised_on_predicted_gamma_eff": slope_or_nan(o["pred_gamma_eff"], o["realised_uni"]),
         "gain_pct_of_uniform_cost": float(100.0 * r_mean / cost_u.mean()),
-        "gain_pct_of_spending_mix_cost": float(100.0 * o["realised_spm"].mean() / cost_s.mean()),
+        "gain_pct_of_risk_weighted_mix_cost": float(100.0 * o["realised_spm"].mean() / cost_s.mean()),
         "predicted_gain_gamma_pct_of_uniform_cost": float(100.0 * o["pred_gamma"].mean() / cost_u.mean()),
         "share_fleets_optimal_better": float(np.mean(o["realised_uni"] > 0)),
         "alpha_opt_min_mean": float(o["alpha_opt_min"].mean()),
         "alpha_opt_max_mean": float(o["alpha_opt_max"].mean()),
         "false_alarms_uniform": paired(o["FA_uni"]),
         "false_alarms_optimal": paired(o["FA_opt"]),
-        "false_alarms_spending_mix": paired(o["FA_spm"]),
+        "false_alarms_risk_weighted_mix": paired(o["FA_spm"]),
         "restart_bound_uniform_mean": float(o["bound_uni"].mean()),
         "restart_bound_optimal_mean": float(o["bound_opt"].mean()),
-        "restart_bound_spending_mix_mean": float(o["bound_spm"].mean()),
+        "restart_bound_risk_weighted_mix_mean": float(o["bound_spm"].mean()),
     }
 
 
@@ -262,10 +262,10 @@ def plot_e7(results):
     ax = axes[1]
     ss = [r["s"] for r in results]
     pct_u = [r["gain_pct_of_uniform_cost"] for r in results]
-    pct_s = [r["gain_pct_of_spending_mix_cost"] for r in results]
+    pct_s = [r["gain_pct_of_risk_weighted_mix_cost"] for r in results]
     pred_pct = [r["predicted_gain_gamma_pct_of_uniform_cost"] for r in results]
     ax.plot(ss, pct_u, "o-", ms=3.5, color="C0", label="uniform $-$ optimal (realised)")
-    ax.plot(ss, pct_s, "s--", ms=3.5, color="C1", label="spending mix $-$ optimal (realised)")
+    ax.plot(ss, pct_s, "s--", ms=3.5, color="C1", label="risk-weighted mix $-$ optimal (realised)")
     ax.plot(ss, pred_pct, "k:", lw=1.0, label="uniform $-$ optimal (predicted, $\\gamma$)")
     ax.axhline(0, color="0.5", lw=0.6)
     ax.set_xlabel("heterogeneity $s$")
@@ -294,10 +294,10 @@ def main():
               f"realised uniform-opt {r['realised_gain_uniform_minus_optimal_usd']['mean']:.1f} "
               f"[{r['realised_gain_uniform_minus_optimal_usd']['ci95_low']:.1f}, "
               f"{r['realised_gain_uniform_minus_optimal_usd']['ci95_high']:.1f}], "
-              f"spending-opt {r['realised_gain_spending_mix_minus_optimal_usd']['mean']:.1f}", flush=True)
+              f"risk-weighted-opt {r['realised_gain_risk_weighted_mix_minus_optimal_usd']['mean']:.1f}", flush=True)
     plot_e7(results)
     save_json({
-        "experiment": "E7 heterogeneity (DESIGN 8.3): realised gain of optimal over uniform and spending mix",
+        "experiment": "E7 heterogeneity (DESIGN 8.3): realised gain of optimal over uniform and risk-weighted mix",
         "A": A, "N": N, "fleets_per_s": FLEETS, "s_values": S_LIST,
         "base_parameters_fleet_means": base,
         "effective_slope_fit": ge,

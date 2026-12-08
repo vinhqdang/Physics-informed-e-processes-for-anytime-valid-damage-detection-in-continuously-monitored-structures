@@ -146,7 +146,7 @@ def capped_proportional(m, A, hi=ALPHA_HI):
     return alpha
 
 
-def spending_mix(zeta, pi, A, hi=ALPHA_HI):
+def risk_weighted_mix(zeta, pi, A, hi=ALPHA_HI):
     """Spertus-type allowance alpha_i = A[(1 - zeta)/N + zeta * pi_i / sum pi], zeta in [0, 1].
 
     zeta = 0 is the uniform split; zeta = 1 is the risk-proportional split. Shares above hi are
@@ -281,3 +281,46 @@ def adaptive_cells(pi_cond_iy, cD, cF, gamma, A_remaining, lo=1e-8, hi=0.5):
     the remaining years only) share the unspent budget A_remaining. Predictable by construction:
     the inputs are conditional probabilities given the observed history before the year start."""
     return schedule_cells(pi_cond_iy, cD, cF, gamma, A_remaining, lo=lo, hi=hi)
+
+
+# ---------------------------------------------------------------------------
+# Revision v5 comparators (time and proximity baselines from the literature).
+# ---------------------------------------------------------------------------
+
+def proximity_allowance(active, cls, zeta=0.8, xi=1.0):
+    """Proximity allowance of Spertus et al. (2026, arXiv 2612.02016, Sec. 6.1), per fleet.
+
+    active: bool (B, N), the active set A_{t-1} of each fleet (streams already declared changed).
+    cls: int (N,) class label of each asset. The proximity graph joins assets of the same class with
+    edge weight 1 and leaves different classes unconnected (distance inf), so
+        d_G(k, A) = min_{j in A} d(k, j),   d(k, k) = 0,
+    kernel kappa(d) = exp(-d / xi), attention u_k = kappa(d_G(k, A)) * 1{k not in A},
+    allowance gamma_k = (1 - zeta)/N + zeta * u_k / sum_l u_l, and gamma_k = 1/N when A is empty,
+    equal to all assets, or sum u = 0. Returns gamma (B, N) with rows summing to one.
+    The allowance is predictable: its inputs are the decisions taken before the evaluation epoch.
+    """
+    active = np.asarray(active, dtype=bool)
+    cls = np.asarray(cls)
+    B, N = active.shape
+    D = np.where(cls[:, None] == cls[None, :], 1.0, np.inf)
+    np.fill_diagonal(D, 0.0)
+    dist = np.where(active[:, None, :], D[None, :, :], np.inf).min(axis=2)      # (B, N)
+    with np.errstate(over="ignore"):
+        u = np.where(active, 0.0, np.exp(-dist / float(xi)))
+    s = u.sum(axis=1)
+    gam = np.full((B, N), 1.0 / N)
+    ok = s > 0
+    gam[ok] = (1.0 - zeta) / N + zeta * u[ok] / s[ok, None]
+    return gam
+
+
+def spend_year_budgets(A, Y, rho):
+    """Lan-DeMets style alpha-spending over years: f(y) = A (y/Y)^rho, year budgets f(y+1) - f(y).
+
+    rho < 1 front-loads the budget, rho = 1 is the equal split, rho > 1 back-loads it (the
+    O'Brien-Fleming-like shape). Returns an array of Y non-negative budgets summing to A.
+    """
+    if A <= 0 or Y < 1 or rho <= 0:
+        raise ValueError("need A > 0, Y >= 1 and rho > 0")
+    y = np.arange(Y + 1, dtype=float)
+    return np.diff(A * (y / Y) ** rho)

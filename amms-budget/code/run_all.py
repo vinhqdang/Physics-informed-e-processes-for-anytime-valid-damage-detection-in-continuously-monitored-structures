@@ -21,7 +21,8 @@ STEPS = [
     ("tests: fleet detection metrics", [sys.executable, "tests/test_fleet.py"]),
     ("tests: adaptive re-solve uses only past information (E8)", [sys.executable, "tests/test_adaptive.py"]),
     ("E1 delay model and deficit effect", [sys.executable, "code/exp_delay.py"]),
-    ("E2/E3 fleet allocation with section 8.1 comparators, frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
+    ("E2/E3 fleet allocation with section 8.1 comparators (n0 sweep), frontier and robustness", [sys.executable, "code/exp_fleet.py"]),
+    ("E2 robustness with the aGRAPA monitor (A = 1)", [sys.executable, "code/exp_fleet.py", "--agrapa"]),
     ("Appendix: Shewhart and CUSUM charts, single-start ablation, CUSUM robustness", [sys.executable, "code/exp_appendix_charts.py"]),
     ("E4 advisory tier", [sys.executable, "code/exp_advisory.py"]),
     ("E5 re-commissioning schedule", [sys.executable, "code/exp_restart.py"]),
@@ -29,9 +30,10 @@ STEPS = [
     ("E6 engine bootstrap (2000 draws)", [sys.executable, "code/exp_e6_bootstrap.py"]),
     ("E7 heterogeneity (gain versus S KL)", [sys.executable, "code/exp_heterogeneity.py"]),
     ("E3 robustness at high heterogeneity (E7 fleets, s = 1, 2)", [sys.executable, "code/exp_e3_highhet.py"]),
-    ("E8 adaptive allocation with renewals", [sys.executable, "code/exp_adaptive.py"]),
+    ("E8 adaptive allocation with renewals and time/proximity baselines", [sys.executable, "code/exp_adaptive.py"]),
+    ("E8 robustness with the aGRAPA monitor (A = 1)", [sys.executable, "code/exp_adaptive.py", "--agrapa"]),
     ("Beyond-horizon test: 5-year CUSUM and e-process over 20 healthy years", [sys.executable, "code/exp_beyond_horizon.py"]),
-    ("Manuscript tables from results (tab_e3_het, tab_e5, tab_e6)", [sys.executable, "code/make_tables.py"]),
+    ("Manuscript tables from results (tab_e2, tab_e2_agrapa, tab_fsw_n0, tab_e8, tab_e3_het, tab_e5, tab_e6)", [sys.executable, "code/make_tables.py"]),
 ]
 
 

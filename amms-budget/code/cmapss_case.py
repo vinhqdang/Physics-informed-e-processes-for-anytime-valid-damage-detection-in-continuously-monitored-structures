@@ -41,7 +41,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import DATA, save_json, save_fig, setup_style  # noqa: E402
-from alloc import (solve_allocation, uniform, spending_mix, risk_prop, cost_prop,  # noqa: E402
+from alloc import (solve_allocation, uniform, risk_weighted_mix, risk_prop, cost_prop,  # noqa: E402
                    optimal_shrunk)
 from eproc import (mu0, bet_grid, score, kappa_restart, eta_null,  # noqa: E402
                    restart_alarm_matrix_R, start_logW_rows, first_hits, delay_bound)
@@ -254,7 +254,7 @@ def evaluate_subset(name, engines, theo, cal):
     pi_one = np.ones(n_e)
     policies = {
         "uniform": uni,
-        "spending_mix(0.8)": spending_mix(0.8, pi_one, 1.0),
+        "risk_weighted_mix(0.8)": risk_weighted_mix(0.8, pi_one, 1.0),
         "risk_prop": risk_prop(pi_one, 1.0),
         "cost_prop": cost_prop(cD, pi_one, 1.0),
         "optimal": opt,
@@ -358,7 +358,7 @@ def evaluate_subset(name, engines, theo, cal):
                        "policy_alpha_sum": {k: float(v.sum()) for k, v in policies.items()},
                        "policy_alpha_min": {k: float(v.min()) for k, v in policies.items()},
                        "policy_alpha_max": {k: float(v.max()) for k, v in policies.items()},
-                       "risk_pi_note": ("pi_i = 1 for all evaluation engines, so spending_mix(0.8) and "
+                       "risk_pi_note": ("pi_i = 1 for all evaluation engines, so risk_weighted_mix(0.8) and "
                                         "risk_prop coincide with uniform by construction")},
         "healthy_window_sensitivity": {str(hr): sens[hr] for hr in HEALTHY_RULS},
         "early_alarms_per_engine_uniform_primary": early_list,

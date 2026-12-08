@@ -7,8 +7,8 @@ Costs: cF_i = money + rho * CO2_F (per false inspection); cD_i = money/day + rho
 import numpy as np
 from scipy import stats
 
-from eproc import (mu0, bet_grid, growth_rate, kappa, score, C_SCORE, eta_null,  # noqa: E402
-                   kappa_restart, restart_alarm_matrix_R)
+from eproc import (mu0, bet_grid, growth_rate, growth_rate_agrapa, kappa, score, C_SCORE,  # noqa: E402
+                   eta_null, kappa_restart, restart_alarm_matrix_R)
 
 N_PER_CLASS = 15
 N_CLASSES = 4
@@ -193,9 +193,21 @@ def model_cost(alpha, cF, cD, pi, gamma, kap):
     return cF * alpha + cD * pi * (np.log(1.0 / alpha) + kap) / gamma
 
 
-def run_eprocess_alarms(X, mu, alpha, lams, R=R_START, logW0=None, stop_at=None):
-    """Restarting e-process alarms (R = start-time spacing, or None for the single-start monitor)."""
-    return restart_alarm_matrix_R(X, mu, alpha, lams, R=R, logW0=logW0, stop_at=stop_at)
+def run_eprocess_alarms(X, mu, alpha, lams, R=R_START, logW0=None, stop_at=None, rule="grid"):
+    """Restarting e-process alarms (R = start-time spacing, or None for the single-start monitor).
+    rule: 'grid' (12-bet mixture per component) or 'agrapa' (revision v5)."""
+    return restart_alarm_matrix_R(X, mu, alpha, lams, R=R, logW0=logW0, stop_at=stop_at, rule=rule)
+
+
+def class_gamma_agrapa(ct, n=4000, T=1000, seed0=301):
+    """Realised aGRAPA growth rate per class under the post-fault shift (replaces the grid gamma when
+    the aGRAPA monitor is used; the Theorem 1 allocation uses this gamma)."""
+    g = np.array([growth_rate_agrapa(DELTA[c], ct["mu0"], n=n, T=T, seed=seed0 + c)
+                  for c in range(N_CLASSES)])
+    out = dict(ct)
+    out["gamma_grid"] = ct["gamma"]
+    out["gamma"] = g
+    return out
 
 
 __all__ = ["make_fleet", "fleet_Z", "class_table", "class_costs", "detection_metrics",

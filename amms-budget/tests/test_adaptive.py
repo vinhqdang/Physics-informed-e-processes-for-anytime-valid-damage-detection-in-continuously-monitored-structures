@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "code"))
 
 import exp_adaptive as E  # noqa: E402
 from eproc import CellMonitor, bet_grid, mu0  # noqa: E402
-from fleet import class_table  # noqa: E402
+from fleet import class_table, class_gamma_agrapa  # noqa: E402
 
 
 def _setup(n_fleets=3):
@@ -68,6 +68,49 @@ def test_replan_is_predictable_in_life_state():
     a = E.replan(plan.copy(), 1, fleets, gam, no_renewal, pend, deepcopy(mon))
     b = E.replan(plan.copy(), 1, fleets, gam, renewed, pend, deepcopy(mon))
     assert not np.allclose(a, b)
+
+
+def test_proximity_block_masses_keep_fleet_block_budget():
+    """Re-splitting a block's fleet mass with the proximity allowance keeps every fleet's block total and
+    the ledger unchanged: the per-asset masses change, the fleet budget does not."""
+    from alloc import proximity_allowance
+    fleets, gam, plan, mon = _setup(2)
+    j = 5 * 1 + 1                                   # year 1, block 1: component start at epoch 455
+    assert np.isclose(mon.g[j], 455)
+    assert np.allclose(mon.ledger(), 0.0, atol=1e-12)
+    before = mon.c[:, j].reshape(2, E.N).sum(axis=1)
+    act = np.zeros((2, E.N), dtype=bool)
+    act[0, 3] = True                                # fleet 0: one detection this year (asset 3, class 0)
+    act[1, 20] = True                               # fleet 1: one detection (asset 20, class 1)
+    gam_p = proximity_allowance(act, E.F.CLS, zeta=0.8)
+    assert np.allclose(gam_p.sum(axis=1), 1.0)
+    masses = (before[:, None] * gam_p).reshape(-1)
+    mon.set_block_mass(j, masses)
+    assert np.allclose(mon.c[:, j].reshape(2, E.N).sum(axis=1), before, rtol=1e-12)
+    assert np.allclose(mon.ledger(), 0.0, atol=1e-12)
+    assert np.allclose(mon.c[:, j], masses)             # the per-asset masses were applied
+
+
+def test_spend_rho1_equals_uniform_plan():
+    fleets, gam, _, _ = _setup(2)
+    u = E.initial_plan("uniform", fleets, gam, 0.8)
+    r1 = E.initial_plan("spend_rho1", fleets, gam, 0.8)
+    assert np.allclose(u, r1, rtol=1e-12, atol=1e-15)
+    r3 = E.initial_plan("spend_rho3", fleets, gam, 0.8)
+    assert np.allclose(r3.sum(axis=(1, 2)), 0.8) and np.allclose(r3.sum(axis=(1, 2)), u.sum(axis=(1, 2)))
+
+
+def test_spertus_and_agrapa_runs_keep_the_reserve_ledger():
+    """Short end-to-end runs (2 fleets): the fleet reserve ledger balances, committed mass stays within A,
+    under the proximity allowance and under the aGRAPA monitor (simulate_batch asserts both)."""
+    E.CT = class_table()
+    fleets = E.fleet_batch(777, 2)
+    out = E.simulate_batch("spertus_adaptive", fleets, seed=9, A=1.0, rule="grid")
+    assert out["ledger_err"].max() <= 1e-9 and out["committed_max"].max() <= 1.0 + 1e-9
+    E.CT = class_gamma_agrapa(E.CT)
+    out = E.simulate_batch("spertus_adaptive", fleets, seed=9, A=1.0, rule="agrapa")
+    assert out["ledger_err"].max() <= 1e-9 and out["committed_max"].max() <= 1.0 + 1e-9
+    E.CT = class_table()
 
 
 if __name__ == "__main__":

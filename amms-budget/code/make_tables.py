@@ -1,8 +1,10 @@
 """Generate the manuscript tables (booktabs tabular bodies only) from results/*.json.
 
-Writes paper/tables/tab_e3_het.tex (E3 at high heterogeneity), paper/tables/tab_e5.tex (E5 with the discounted
-objective column, USD) and paper/tables/tab_e6.tex (E6 with the bootstrap CI of the change versus uniform).
-Other tables are not touched.
+Writes paper/tables/tab_e2.tex (E2 section 8.1 comparators, with the n0-tuned fixed-sample weights),
+tab_e2_agrapa.tex (E2 at A = 1 with the aGRAPA monitor), tab_fsw_n0.tex (n0 sweep), tab_e8.tex (E8 with the
+time and proximity baselines, paired differences vs uniform and vs the proximity allowance), tab_e3_het.tex
+(E3 at high heterogeneity), tab_e5.tex (E5 with the discounted objective column, USD) and tab_e6.tex (E6 with the
+bootstrap CI of the change versus uniform). Other tables are not touched.
 """
 import json
 import os
@@ -39,13 +41,13 @@ def write(name, lines):
 
 POLICY_TEX = {
     "uniform": "Uniform",
-    "spending_mix(0.8)": "Spending mix $\\zeta{=}0.8$",
+    "risk_weighted_mix(0.8)": "Risk-weighted mix $\\zeta{=}0.8$",
     "risk_prop": "Risk-proportional",
     "cost_prop": "Cost-proportional",
     "optimal": "Optimal (Thm.~1)",
     "optimal_shrunk(0.5)": "Optimal, shrunk $\\tau{=}0.5$",
 }
-E6_ORDER = ["uniform", "spending_mix(0.8)", "risk_prop", "cost_prop", "optimal", "optimal_shrunk(0.5)"]
+E6_ORDER = ["uniform", "risk_weighted_mix(0.8)", "risk_prop", "cost_prop", "optimal", "optimal_shrunk(0.5)"]
 
 
 def table_e6():
@@ -130,7 +132,7 @@ def table_e5():
 def table_e3_het():
     e3 = load("e3_robust_highhet.json")
     pols = [("optimal", "Optimal (Thm.~1)"), ("optimal_shrunk(0.25)", "Optimal, shrunk $\\tau{=}0.25$"),
-            ("optimal_shrunk(0.5)", "Optimal, shrunk $\\tau{=}0.5$"), ("spending_mix(0.8)", "Spending mix $\\zeta{=}0.8$")]
+            ("optimal_shrunk(0.5)", "Optimal, shrunk $\\tau{=}0.5$"), ("risk_weighted_mix(0.8)", "Risk-weighted mix $\\zeta{=}0.8$")]
     lines = [
         "\\begin{tabular}{rrlrrr}",
         "\\toprule",
@@ -164,7 +166,194 @@ def table_e3_het():
     write("tab_e3_het.tex", lines)
 
 
+E2_ORDER = ["uniform", "risk_weighted_mix(0.5)", "risk_weighted_mix(0.8)", "fixed_sample_weights_best",
+            "risk_prop", "cost_prop", "optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)"]
+E2_TEX = {
+    "uniform": "Uniform $A/N$",
+    "risk_weighted_mix(0.5)": "Risk-weighted mix $\\zeta{=}0.5$",
+    "risk_weighted_mix(0.8)": "Risk-weighted mix $\\zeta{=}0.8$",
+    "risk_prop": "Risk-proportional",
+    "cost_prop": "Cost-proportional",
+    "optimal": "Optimal (Thm.~1)",
+    "optimal_shrunk(0.25)": "Optimal, shrunk $\\tau{=}0.25$",
+    "optimal_shrunk(0.5)": "Optimal, shrunk $\\tau{=}0.5$",
+}
+
+
+def fsw_label(best):
+    return f"Fixed-sample weights ($n_0{{=}}{best}$)"
+
+
+def pct_ci(mean, lo, hi, d=2):
+    return f"{num(mean, d, sign=True)} \\\\ {{}}[{num(lo, d, sign=True)}, {num(hi, d, sign=True)}]"
+
+
+def e2_rows(e2a, base, n0_best, pair, pols):
+    """Rows of the E2 tables: policy label and the per-policy summary."""
+    rows = []
+    for pol in E2_ORDER:
+        label = fsw_label(n0_best) if pol == "fixed_sample_weights_best" else E2_TEX[pol]
+        p = pols[pol]
+        if pol == "uniform":
+            change = "reference"
+        else:
+            pc = pair[pol]["total_cost_minus_uniform_usd"]
+            change = pct_ci(100.0 * pc["mean"] / base, 100.0 * pc["ci95_low"] / base,
+                            100.0 * pc["ci95_high"] / base)
+        rows.append((pol, label, p, change))
+    return rows
+
+
+def table_e2():
+    e2 = load("e2_fleet.json")
+    n0_best = e2["n0_sensitivity_A1"]["best_n0"]
+    lines = [
+        "\\begin{tabular}{p{3.1cm}rrrrr}",
+        "\\toprule",
+        "Policy & \\shortstack[c]{FA per fleet, \\\\ {}mean [95\\% interval]} & \\shortstack[c]{Detection \\\\ {}rate} & "
+        "\\shortstack[c]{Mean delay \\\\ {}(days)} & \\shortstack[c]{Total cost \\\\ {}(k USD)} & "
+        "\\shortstack[c]{Change vs uniform (\\%) \\\\ {}[95\\% CI]} \\\\",
+        "\\midrule",
+    ]
+    A1 = e2["A"]["1.0"]
+    base = A1["policies"]["uniform"]["total_cost"]["mean"]
+    for pol, label, p, change in e2_rows(e2, base, n0_best, A1["paired_vs_uniform"], A1["policies"]):
+        fa = p["false_alarms_fleet"]
+        lines.append(
+            f"{label} & {num(fa['mean'], 2)} [{num(fa['p2_5'], 0)}, {num(fa['p97_5'], 0)}] & "
+            f"{100 * p['detection_rate']:.1f}\\% & {num(p['mean_delay_days_detected'], 1)} & "
+            f"{num(p['total_cost']['mean'] / 1000.0, 1)} & {change} \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}", "", "\\medskip", "",
+              "\\begin{tabular}{p{3.1cm}rr}",
+              "\\toprule",
+              "Policy & \\shortstack[c]{$A=0.25$: change vs uniform (\\%) \\\\ {}[95\\% CI]} & "
+              "\\shortstack[c]{$A=4$: change vs uniform (\\%) \\\\ {}[95\\% CI]} \\\\",
+              "\\midrule"]
+    for pol in E2_ORDER[1:]:
+        label = fsw_label(n0_best) if pol == "fixed_sample_weights_best" else E2_TEX[pol]
+        cells = []
+        for A in ("0.25", "4.0"):
+            blk = e2["A"][A]
+            b = blk["policies"]["uniform"]["total_cost"]["mean"]
+            pc = blk["paired_vs_uniform"][pol]["total_cost_minus_uniform_usd"]
+            cells.append(pct_ci(100.0 * pc["mean"] / b, 100.0 * pc["ci95_low"] / b, 100.0 * pc["ci95_high"] / b))
+        lines.append(f"{label} & {cells[0]} & {cells[1]} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write("tab_e2.tex", lines)
+
+
+def table_e2_agrapa():
+    ag = load("e2_agrapa.json")
+    n0_best = ag["n0_sensitivity_A1"]["best_n0"]
+    blk = ag["A"]["1.0"]
+    base = blk["policies"]["uniform"]["total_cost"]["mean"]
+    lines = [
+        "\\begin{tabular}{p{3.1cm}rrrr}",
+        "\\toprule",
+        "Policy & \\shortstack[c]{FA per fleet, \\\\ {}mean [95\\% interval]} & \\shortstack[c]{Mean delay \\\\ {}(days)} & "
+        "\\shortstack[c]{Total cost \\\\ {}(k USD)} & \\shortstack[c]{Change vs uniform (\\%) \\\\ {}[95\\% CI]} \\\\",
+        "\\midrule",
+    ]
+    for pol, label, p, change in e2_rows(ag, base, n0_best, blk["paired_vs_uniform"], blk["policies"]):
+        fa = p["false_alarms_fleet"]
+        lines.append(
+            f"{label} & {num(fa['mean'], 2)} [{num(fa['p2_5'], 0)}, {num(fa['p97_5'], 0)}] & "
+            f"{num(p['mean_delay_days_detected'], 1)} & {num(p['total_cost']['mean'] / 1000.0, 1)} & {change} \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write("tab_e2_agrapa.tex", lines)
+
+
+def table_fsw_n0():
+    e2 = load("e2_fleet.json")
+    sw = e2["n0_sensitivity_A1"]
+    lines = [
+        "\\begin{tabular}{rrrrrrr}",
+        "\\toprule",
+        "$n_0$ & \\shortstack[c]{Total cost \\\\ {}(k USD)} & \\shortstack[c]{Change vs uniform \\\\ {}(k USD) [95\\% CI]} & "
+        "\\shortstack[c]{Share cheaper \\\\ {}than uniform} & \\shortstack[c]{FA per fleet \\\\ {}(mean)} & "
+        "\\shortstack[c]{Max $\\alpha_i$ \\\\ {}(mean)} & \\shortstack[c]{Detection \\\\ {}rate} \\\\",
+        "\\midrule",
+    ]
+    for n0 in sw["n0_list"]:
+        r = sw["results"][str(n0)]
+        pc = r["total_cost_minus_uniform_usd"]
+        star = "$^\\ast$" if n0 == sw["best_n0"] else ""
+        lines.append(
+            f"{n0}{star} & {num(r['total_cost_usd']['mean'] / 1000.0, 1)} & "
+            f"{num(pc['mean'] / 1000.0, 1, sign=True)} [{num(pc['ci95_low'] / 1000.0, 1, sign=True)}, "
+            f"{num(pc['ci95_high'] / 1000.0, 1, sign=True)}] & {100 * pc['share_negative']:.1f}\\% & "
+            f"{num(r['false_alarms_fleet']['mean'], 2)} & {num(r['max_alpha_per_asset']['mean'], 3)} & "
+            f"{100 * r['detection_rate']:.1f}\\% \\\\"
+        )
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write("tab_fsw_n0.tex", lines)
+
+
+E8_ORDER = ["uniform", "risk_weighted_mix(0.8)", "spertus_adaptive", "spend_rho0.5", "spend_rho1",
+            "spend_rho3", "optimal", "optimal_adaptive"]
+E8_TEX = {
+    "uniform": "Uniform",
+    "risk_weighted_mix(0.8)": "Risk-weighted mix $\\zeta{=}0.8$",
+    "spertus_adaptive": "Proximity allowance (Spertus)",
+    "spend_rho0.5": "Spending $\\rho{=}0.5$",
+    "spend_rho1": "Spending $\\rho{=}1$ (equal)",
+    "spend_rho3": "Spending $\\rho{=}3$",
+    "optimal": "Optimal, static",
+    "optimal_adaptive": "Optimal, adaptive",
+}
+
+
+def table_e8():
+    e8 = load("e8_adaptive.json")
+    lines = [
+        "\\begin{tabular}{rlrrrrrr}",
+        "\\toprule",
+        "$A$ & Policy & \\shortstack[c]{$E[\\mathrm{FA}]$ per fleet \\\\ {}[95\\% CI]} & \\shortstack[c]{Committed \\\\ {}mass, max} & "
+        "\\shortstack[c]{Total cost \\\\ {}(k USD)} & \\shortstack[c]{vs uniform \\\\ {}(k USD) [95\\% CI]} & "
+        "\\shortstack[c]{vs proximity \\\\ {}(k USD) [95\\% CI]} & \\shortstack[c]{Share cheaper \\\\ {}(vs uniform / vs prox.)} \\\\",
+        "\\midrule",
+    ]
+    for ai, A in enumerate(e8["A_list"]):
+        blk = e8["results"][str(A)]
+        summ, pair = blk["summary"], blk["paired"]
+        for k, pol in enumerate(E8_ORDER):
+            p = summ[pol]
+            fa = p["expected_false_alarms_per_fleet"]
+            first = f"{A:g}" if k == 0 else ""
+            if pol == "uniform":
+                vu = "reference"
+                vs = "--"
+                share = "--"
+            else:
+                d = pair[pol]["total_cost_minus_uniform_usd"]
+                vu = f"\\shortstack[c]{{{num(d['mean'] / 1000.0, 2, sign=True)} \\\\ {{}}[{num(d['ci95_low'] / 1000.0, 2, sign=True)}, {num(d['ci95_high'] / 1000.0, 2, sign=True)}]}}"
+                share_u = f"{100 * d['share_negative']:.0f}"
+                if pol == "spertus_adaptive":
+                    vs = "reference"
+                    share = f"{share_u} / --"
+                else:
+                    e = pair[pol]["total_cost_minus_spertus_usd"]
+                    vs = f"\\shortstack[c]{{{num(e['mean'] / 1000.0, 2, sign=True)} \\\\ {{}}[{num(e['ci95_low'] / 1000.0, 2, sign=True)}, {num(e['ci95_high'] / 1000.0, 2, sign=True)}]}}"
+                    share = f"{share_u} / {100 * e['share_negative']:.0f}"
+            lines.append(
+                f"{first} & {E8_TEX[pol]} & "
+                f"\\shortstack[c]{{{num(fa['mean'], 3)} \\\\ {{}}[{num(fa['p2_5'], 3)}, {num(fa['p97_5'], 3)}]}} & "
+                f"{num(p['committed_mass_max_over_fleets'], 3)} & {num(p['total_cost_usd']['mean'] / 1000.0, 1)} & "
+                f"{vu} & {vs} & {share} \\\\"
+            )
+        if ai < len(e8["A_list"]) - 1:
+            lines.append("\\midrule")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    write("tab_e8.tex", lines)
+
+
 def main():
+    table_e2()
+    table_e2_agrapa()
+    table_fsw_n0()
+    table_e8()
     table_e6()
     table_e5()
     table_e3_het()

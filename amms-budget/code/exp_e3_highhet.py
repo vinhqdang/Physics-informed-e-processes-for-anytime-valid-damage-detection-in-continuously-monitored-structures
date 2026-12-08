@@ -26,13 +26,13 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import save_json  # noqa: E402
-from alloc import optimal, optimal_shrunk, spending_mix, uniform  # noqa: E402
+from alloc import optimal, optimal_shrunk, risk_weighted_mix, uniform  # noqa: E402
 from fleet import class_table, model_cost  # noqa: E402
 import exp_heterogeneity as E7  # noqa: E402
 
 S_VALUES = [1.0, 2.0]
 SIGMAS = [0.25, 0.5, 1.0]
-POLICIES = ["optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)", "spending_mix(0.8)"]
+POLICIES = ["optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)", "risk_weighted_mix(0.8)"]
 A = 1.0
 N_DRAWS = 20
 FLEETS = E7.FLEETS
@@ -52,8 +52,8 @@ def plug_in(pol, a_h, pi_h, cF, lo, hi):
         return optimal_shrunk(a_h, cF, A, 0.25, lo, hi)
     if pol == "optimal_shrunk(0.5)":
         return optimal_shrunk(a_h, cF, A, 0.5, lo, hi)
-    if pol == "spending_mix(0.8)":
-        return spending_mix(0.8, pi_h, A)
+    if pol == "risk_weighted_mix(0.8)":
+        return risk_weighted_mix(0.8, pi_h, A)
     raise KeyError(pol)
 
 

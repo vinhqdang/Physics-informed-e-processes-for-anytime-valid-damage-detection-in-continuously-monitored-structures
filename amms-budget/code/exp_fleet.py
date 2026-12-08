@@ -17,13 +17,13 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from common import save_json, save_fig, setup_style  # noqa: E402
-from alloc import (solve_allocation, uniform, spending_mix, fixed_sample_weights,  # noqa: E402
+from alloc import (solve_allocation, uniform, risk_weighted_mix, fixed_sample_weights,  # noqa: E402
                    risk_prop, cost_prop, optimal, optimal_shrunk)
-from eproc import score  # noqa: E402
+from eproc import score, _start_logW  # noqa: E402
 import fleet as F  # noqa: E402
 from fleet import (make_fleet, fleet_Z, class_table, detection_metrics,  # noqa: E402
-                   model_cost, run_eprocess_alarms, N_ASSETS, H, CLS, CLASS_NAMES, R_START)
-from eproc import start_logW_rows  # noqa: E402
+                   model_cost, run_eprocess_alarms, N_ASSETS, H, CLS, CLASS_NAMES, R_START,
+                   class_gamma_agrapa)
 
 import matplotlib.pyplot as plt  # noqa: E402
 
@@ -32,13 +32,15 @@ CHUNK = 100
 SEED0 = 1000
 A_LIST = [0.25, 0.5, 1.0, 2.0, 4.0]
 RHO = F.RHO
-POLICIES = ["uniform", "spending_mix(0.5)", "spending_mix(0.8)", "fixed_sample_weights",
-            "risk_prop", "cost_prop", "optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)"]
+POLICIES = ["uniform", "risk_weighted_mix(0.5)", "risk_weighted_mix(0.8)", "fixed_sample_weights_best",
+            "fixed_sample_weights", "risk_prop", "cost_prop", "optimal", "optimal_shrunk(0.25)",
+            "optimal_shrunk(0.5)"]
 POLICY_LABEL = {
     "uniform": "uniform $A/N$",
-    "spending_mix(0.5)": "spending mix $\\zeta$=0.5",
-    "spending_mix(0.8)": "spending mix $\\zeta$=0.8",
-    "fixed_sample_weights": "fixed-sample weights",
+    "risk_weighted_mix(0.5)": "risk-weighted mix $\\zeta$=0.5",
+    "risk_weighted_mix(0.8)": "risk-weighted mix $\\zeta$=0.8",
+    "fixed_sample_weights_best": "fixed-sample weights ($n_0$ best)",
+    "fixed_sample_weights": "fixed-sample weights ($n_0$=90)",
     "risk_prop": "risk-proportional",
     "cost_prop": "cost-proportional",
     "optimal": "optimal (Thm 1)",
@@ -48,15 +50,18 @@ POLICY_LABEL = {
 
 
 def policy_alphas(fl, A, ct, n0=90, names=None):
+    """Section 8.1 policies. 'fixed_sample_weights' uses the nominal n0 = 90; 'fixed_sample_weights_best'
+    uses n0 (the value selected by the sweep at A = 1)."""
     """Section 8.1 policies for one fleet at budget A (dict name -> alpha, length N); names selects a subset."""
     pi, cF, cD, Delta = fl["pi"], fl["cF"], fl["cD"], fl["delta"]
     gam = ct["gamma"][fl["cls"]]
     a = cD * pi / gam                               # Theorem 1 evidence weights a_i = cD pi / gamma
     builders = {
         "uniform": lambda: uniform(N_ASSETS, A),
-        "spending_mix(0.5)": lambda: spending_mix(0.5, pi, A),
-        "spending_mix(0.8)": lambda: spending_mix(0.8, pi, A),
-        "fixed_sample_weights": lambda: fixed_sample_weights(pi, Delta, A, n0=n0),
+        "risk_weighted_mix(0.5)": lambda: risk_weighted_mix(0.5, pi, A),
+        "risk_weighted_mix(0.8)": lambda: risk_weighted_mix(0.8, pi, A),
+        "fixed_sample_weights": lambda: fixed_sample_weights(pi, Delta, A, n0=90),
+        "fixed_sample_weights_best": lambda: fixed_sample_weights(pi, Delta, A, n0=n0),
         "risk_prop": lambda: risk_prop(pi, A),
         "cost_prop": lambda: cost_prop(cD, pi, A),
         "optimal": lambda: optimal(a, cF, A),
@@ -64,7 +69,8 @@ def policy_alphas(fl, A, ct, n0=90, names=None):
         "optimal_shrunk(0.5)": lambda: optimal_shrunk(a, cF, A, 0.5),
     }
     out = {k: builders[k]() for k in (names or builders.keys())}
-    binding = {"uniform", "spending_mix(0.5)", "spending_mix(0.8)", "fixed_sample_weights",
+    binding = {"uniform", "risk_weighted_mix(0.5)", "risk_weighted_mix(0.8)", "fixed_sample_weights",
+               "fixed_sample_weights_best",
                "risk_prop", "cost_prop"}
     for k, v in out.items():
         assert v.min() > 0 and v.max() <= 0.5 + 1e-12, (k, v.min(), v.max())
@@ -81,7 +87,7 @@ def model_J(fl, alpha, ct, key="kappa"):
     return float(np.sum(model_cost(alpha, fl["cF"], fl["cD"], fl["pi"], gam, kap)))
 
 
-def run_chunk(r0, r1, ct, A_list=None, names=None, n0=90):
+def run_chunk(r0, r1, ct, A_list=None, names=None, n0=90, rule="grid"):
     A_list = A_LIST if A_list is None else A_list
     names = POLICIES if names is None else names
     fleets = [make_fleet(SEED0 + r, rho=RHO) for r in range(r0, r1)]
@@ -91,14 +97,14 @@ def run_chunk(r0, r1, ct, A_list=None, names=None, n0=90):
     cat = lambda key: np.concatenate([fl[key] for fl in fleets])
     f_f = cat("f")
     cDm, en, cFm, co2 = cat("cD_money"), cat("energy"), cat("cF_money"), cat("co2F")
-    lw_start = start_logW_rows(Xf, ct["mu0"], ct["lams"], R_START)
+    lw_start = _start_logW(Xf, ct["mu0"], ct["lams"], R_START, rule)
     out = {}
     for A in A_list:
         pol_alpha = [policy_alphas(fl, A, ct, n0=n0, names=names) for fl in fleets]
         for pol in names:
             alpha_rows = np.stack([p[pol] for p in pol_alpha]).reshape(-1)
             dets = run_eprocess_alarms(Xf, ct["mu0"], alpha_rows, ct["lams"], R=R_START,
-                                       logW0=lw_start, stop_at=f_f)
+                                       logW0=lw_start, stop_at=f_f, rule=rule)
             m = detection_metrics(dets, f_f, cDm, en, cFm, co2, RHO)
             agg = {}
             for key in ["FA", "money", "co2", "total", "delay", "det", "undet", "faulted"]:
@@ -110,7 +116,8 @@ def run_chunk(r0, r1, ct, A_list=None, names=None, n0=90):
                 agg[f"det_c{c}"] = (m["det"].reshape(R, N_ASSETS) * cm).sum(axis=1).astype(float)
             agg["FA_assets"] = (m["FA"] > 0).reshape(R, N_ASSETS).sum(axis=1).astype(float)
             agg["FA_nofault"] = (m["FA"] * ~m["faulted"]).reshape(R, N_ASSETS).sum(axis=1).astype(float)
-            agg["J_model"] = np.array([model_J(fl, p[pol], ct) for fl, p in zip(fleets, pol_alpha)])
+            if rule == "grid":   # the Lemma 2 cost bound is derived for the grid mixture only
+                agg["J_model"] = np.array([model_J(fl, p[pol], ct) for fl, p in zip(fleets, pol_alpha)])
             agg["alpha_max"] = np.array([p[pol].max() for p in pol_alpha])
             # restart bound: each restarted chain has P(alarm | start) <= alpha_i, so E[FA_i] <= alpha_i/(1-alpha_i)
             agg["FA_bound"] = np.array([np.sum(p[pol] / (1.0 - p[pol])) for p in pol_alpha])
@@ -143,7 +150,7 @@ def paired_ci(d):
             "ci95_high": float(d.mean() + half), "share_negative": float(np.mean(d < 0))}
 
 
-def summarise(agg):
+def summarise(agg, has_model=True):
     det_sum = agg["det"].sum()
     fa = agg["FA"]
     return {
@@ -160,7 +167,7 @@ def summarise(agg):
         "money_usd": ci(agg["money"]),
         "co2_kg": ci(agg["co2"]),
         "total_cost": ci(agg["total"]),
-        "model_J_bound": ci(agg["J_model"]),
+        "model_J_bound": ci(agg["J_model"]) if has_model else None,
         "max_alpha_per_asset": ci(agg["alpha_max"]),
         "budget_spent_sum_alpha": ci(agg["alpha_sum"]),
         "FA_bound_sum_alpha_over_1_minus_alpha": ci(agg["FA_bound"]),
@@ -169,18 +176,19 @@ def summarise(agg):
     }
 
 
-def run_e2(ct):
+def run_e2(ct, rule="grid", n0_best=20):
     t0 = time.time()
     parts = {}
     for r0 in range(0, REPS, CHUNK):
-        chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct)
+        chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct, rule=rule, n0=n0_best)
         for key, lst in chunk.items():
             parts.setdefault(key, []).extend(lst)
         print(f"  chunk {min(r0 + CHUNK, REPS)}/{REPS} ({time.time() - t0:.1f}s)", flush=True)
     agg = {key: _cat(lst) for key, lst in parts.items()}
     res = {}
     for A in A_LIST:
-        pols = {pol: summarise(agg[(A, pol)]) for pol in POLICIES}
+        has_model = rule == "grid"
+        pols = {pol: summarise(agg[(A, pol)], has_model) for pol in POLICIES}
         u = agg[(A, "uniform")]
         paired = {}
         for pol in POLICIES:
@@ -189,11 +197,12 @@ def run_e2(ct):
             o = agg[(A, pol)]
             paired[pol] = {
                 "total_cost_minus_uniform_usd": paired_ci(o["total"] - u["total"]),
-                "model_J_minus_uniform_usd": paired_ci(o["J_model"] - u["J_model"]),
                 "false_alarms_minus_uniform": paired_ci(o["FA"] - u["FA"]),
                 "relative_total_cost_change_pct": float(100.0 * np.mean(o["total"] - u["total"])
                                                         / np.mean(u["total"])),
             }
+            if has_model:
+                paired[pol]["model_J_minus_uniform_usd"] = paired_ci(o["J_model"] - u["J_model"])
         # predicted gain of optimal over uniform (Proposition 1 holds only for common cF, binding
         # budget and no box bound; the model J gain is the general quantity)
         res[str(A)] = {"budget_A": A, "policies": pols, "paired_vs_uniform": paired,
@@ -204,11 +213,11 @@ def run_e2(ct):
     return res
 
 
-E2_FIG_POLICIES = ["spending_mix(0.5)", "spending_mix(0.8)", "risk_prop", "cost_prop", "optimal",
+E2_FIG_POLICIES = ["risk_weighted_mix(0.5)", "risk_weighted_mix(0.8)", "risk_prop", "cost_prop", "optimal",
                    "optimal_shrunk(0.25)", "optimal_shrunk(0.5)"]   # fixed-sample weights: values in the JSON only
 E2_FIG_STYLE = {
-    "spending_mix(0.5)": ("o", ":", "C2"),
-    "spending_mix(0.8)": ("s", "--", "C1"),
+    "risk_weighted_mix(0.5)": ("o", ":", "C2"),
+    "risk_weighted_mix(0.8)": ("s", "--", "C1"),
     "risk_prop": ("^", "-.", "C5"),
     "cost_prop": ("<", "-.", "C6"),
     "optimal": ("D", "-", "C0"),
@@ -283,22 +292,23 @@ def replot_e2_from_json():
         plot_e2(json.load(fh)["A"])
 
 
-N0_LIST = [20, 30, 60, 90]
+N0_LIST = [10, 20, 30, 60, 90]
 
 
-def run_n0(ct):
-    """Sensitivity of the fixed-sample weights to the nominal window n0 at A = 1 (uniform as reference)."""
+def run_n0(ct, rule="grid"):
+    """Sensitivity of the fixed-sample weights to the nominal window n0 at A = 1 (uniform as reference).
+    The best n0 (lowest mean total cost) is oracle-tuned on the same fleets, which favours this comparator."""
     res = {}
     for n0 in N0_LIST:
         parts = {}
         for r0 in range(0, REPS, CHUNK):
-            chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct, A_list=[1.0],
-                              names=["uniform", "fixed_sample_weights"], n0=n0)
+            chunk = run_chunk(r0, min(r0 + CHUNK, REPS), ct, A_list=[1.0], rule=rule,
+                              names=["uniform", "fixed_sample_weights_best"], n0=n0)
             for key, lst in chunk.items():
                 parts.setdefault(key, []).extend(lst)
         agg = {key: _cat(lst) for key, lst in parts.items()}
         u = agg[(1.0, "uniform")]
-        f = agg[(1.0, "fixed_sample_weights")]
+        f = agg[(1.0, "fixed_sample_weights_best")]
         res[str(n0)] = {
             "n0": n0,
             "total_cost_usd": ci(f["total"]),
@@ -382,7 +392,7 @@ def plot_frontier(fr):
     save_fig(fig, "fig_e2_pareto.pdf")
 
 
-E3_POLICIES = ["optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)", "spending_mix(0.8)",
+E3_POLICIES = ["optimal", "optimal_shrunk(0.25)", "optimal_shrunk(0.5)", "risk_weighted_mix(0.8)",
                "fixed_sample_weights"]
 
 
@@ -425,7 +435,7 @@ def run_e3(ct, n_fleets=200, n_draws=20, sigmas=(0.25, 0.5, 1.0), A=1.0):
                     "optimal": optimal(a_h, cF, A, lo, hi),
                     "optimal_shrunk(0.25)": optimal_shrunk(a_h, cF, A, 0.25, lo, hi),
                     "optimal_shrunk(0.5)": optimal_shrunk(a_h, cF, A, 0.5, lo, hi),
-                    "spending_mix(0.8)": spending_mix(0.8, pi_h, A),
+                    "risk_weighted_mix(0.8)": risk_weighted_mix(0.8, pi_h, A),
                     "fixed_sample_weights": fixed_sample_weights(pi_h, Delta_h, A),
                 }
                 for p in E3_POLICIES:
@@ -450,12 +460,45 @@ def run_e3(ct, n_fleets=200, n_draws=20, sigmas=(0.25, 0.5, 1.0), A=1.0):
     return out
 
 
+def n0_best_from(n0_res):
+    """n0 with the lowest mean total cost among the sweep (oracle-tuned, see run_n0)."""
+    return min(n0_res.values(), key=lambda r: r["total_cost_usd"]["mean"])["n0"]
+
+
+def main_agrapa():
+    """Robustness check (revision v5): E2 at A = 1 with the aGRAPA monitor and the aGRAPA class gammas."""
+    t0 = time.time()
+    ct_grid = class_table()
+    ct = class_gamma_agrapa(ct_grid)
+    print("aGRAPA gamma", np.round(ct["gamma"], 4), "grid gamma", np.round(ct_grid["gamma"], 4), flush=True)
+    n0_res = run_n0(ct, rule="agrapa")
+    n0_best = n0_best_from(n0_res)
+    print(f"  best n0 under aGRAPA: {n0_best}", flush=True)
+    e2 = run_e2(ct, rule="agrapa", n0_best=n0_best)
+    res = {str(A): e2[str(A)] for A in [1.0]}
+    save_json({
+        "experiment": "E2 robustness (revision v5): section 8.1 policies at A = 1 with the aGRAPA monitor",
+        "reps": REPS, "A_list_run": [1.0], "monitor": "start-time mixture of aGRAPA components (Waudby-Smith & Ramdas 2024)",
+        "bet_rule": "lam = clip((m-mu)/(v+(m-mu)^2), 0, 0.9/mu), predictable, pseudo-observation at mu",
+        "gamma_used_for_theorem1": ct["gamma"], "gamma_grid_theory": ct_grid["gamma"],
+        "gamma_definition": "realised aGRAPA growth rate under the post-fault shift (second half of a 1000-epoch path, 4000 paths)",
+        "model_J_bound": "not reported: the Lemma 2 bound is derived for the grid mixture",
+        "n0_sensitivity_A1": {"n0_list": N0_LIST, "best_n0": n0_best, "results": n0_res},
+        "policies": POLICIES,
+        "A": res,
+        "runtime_s": round(time.time() - t0, 1),
+    }, "e2_agrapa.json")
+    print(f"E2 aGRAPA done in {time.time() - t0:.1f}s", flush=True)
+
+
 def main():
     t0 = time.time()
     ct = class_table()
     print("gamma", np.round(ct["gamma"], 4), "kappa(restart)", np.round(ct["kappa"], 2), flush=True)
-    e2 = run_e2(ct)
     n0_res = run_n0(ct)
+    n0_best = n0_best_from(n0_res)
+    print(f"  best n0: {n0_best}", flush=True)
+    e2 = run_e2(ct, rule="grid", n0_best=n0_best)
     fr = run_frontier(ct)
     plot_e2(e2)
     plot_frontier(fr)
@@ -467,8 +510,9 @@ def main():
         "start_time": {"R_epochs": R_START, "weights": "pi_k = 1/((k+1)(k+2))"},
         "policies": POLICIES,
         "policy_definitions": {
-            "uniform": "A/N", "spending_mix(zeta)": "A[(1-zeta)/N + zeta pi_i/sum pi]",
+            "uniform": "A/N", "risk_weighted_mix(zeta)": "A[(1-zeta)/N + zeta pi_i/sum pi]",
             "fixed_sample_weights": "max sum pi_i Phi(sqrt(90) Delta_i - z_{1-alpha_i}), sum alpha = A",
+            "fixed_sample_weights_best": "as fixed_sample_weights with n0 = best of the sweep at A = 1",
             "risk_prop": "A pi_i / sum pi", "cost_prop": "A cD_i pi_i / sum cD pi",
             "optimal": "Theorem 1 with a_i = cD_i pi_i / gamma_i", "optimal_shrunk(tau)": "(1-tau) optimal + tau A/N"},
         "score": {"c": 3.0, "mu0": ct["mu0"], "lambda_grid": ct["lams"]},
@@ -482,7 +526,7 @@ def main():
                          "delay counted in epochs (t - f + 1); undetected faulted assets carry H - f; "
                          "false alarms count every inspection (including repeats after restarts)"),
         "A": e2,
-        "n0_sensitivity_A1": {"n0_list": N0_LIST, "results": n0_res},
+        "n0_sensitivity_A1": {"n0_list": N0_LIST, "best_n0": n0_best, "results": n0_res},
         "restart_guarantee": ("these static start-time monitors restart with the full alpha_i after each alarm "
                               "(no fleet reserve); each restarted chain has P(alarm | start) <= alpha_i, so the "
                               "expected false alarms of asset i are at most alpha_i/(1-alpha_i). The per-fleet "
@@ -511,5 +555,7 @@ def main():
 if __name__ == "__main__":
     if "--replot" in sys.argv:
         replot_e2_from_json()
+    elif "--agrapa" in sys.argv:
+        main_agrapa()
     else:
         main()
