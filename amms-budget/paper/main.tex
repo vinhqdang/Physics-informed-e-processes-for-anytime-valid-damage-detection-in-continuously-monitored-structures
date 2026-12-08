@@ -37,10 +37,10 @@
 \maketitle
 
 \begin{abstract}
-\noindent Continuous condition monitoring makes a decision at every epoch for years, so error control designed for one test does not bound how often a fleet of healthy assets triggers inspections. Anytime-valid monitors based on e-processes bound the probability that a monitor ever raises a false alarm, for any horizon, and a fleet-level budget may be split unevenly across assets without losing that bound. How it should be split has not been studied. This paper treats the split as a maintenance decision. Combining the logarithmic delay bound of e-detectors with the costs of false inspections and of late detection, including emissions, gives a separable convex programme solved by a one-dimensional water-filling search; when inspection costs are equal, the model saving over the uniform split equals a weighted Kullback--Leibler divergence, a diagnostic of whether optimising is worth the effort. The same structure allocates an advisory tier under an operator-capacity constraint and spreads the budget over years; an adaptive version re-solves the problem each year from an unspent reserve and keeps a fleet-level guarantee. In simulated fleets of 60 assets the optimal split lowered expected cost by 2.4\% in the base case and by up to 10.6\% when the assets differed strongly, and the adaptive yearly schedule by 4.4\% (0.6 points more than the static schedule). The gains are fragile in moderately heterogeneous fleets: with inputs misestimated by a factor of about 1.6 the plug-in optimum was usually worse than the uniform split, and a half-way shrinkage towards uniform was needed to keep a small gain; strongly heterogeneous fleets tolerated larger errors. A CUSUM calibrated for the five-year study horizon was about half as costly within that horizon, but its false alarms reached twice the budget by year 10 and four times by year 20, while the e-process stayed below it. On the C-MAPSS simulated turbofan data the delay model held only after recalibration and the allocation changed cost by a few per cent at most, in either direction.
+\noindent Continuous condition monitoring makes a decision at every epoch for years, so error control designed for a single test does not bound how often a fleet of healthy assets triggers inspections. Anytime-valid monitors based on e-processes bound the probability that a monitor ever raises a false alarm, for any horizon, and a fleet-level budget may be split unevenly across assets without losing that bound. This paper treats the split as a maintenance decision. Linking budget to delay through the logarithmic delay bound of e-detectors, and charging false inspections and late detection in money and emissions, gives a separable convex programme solved by one-dimensional water-filling. With equal inspection costs, its saving over the uniform split equals a weighted Kullback--Leibler divergence, a diagnostic of whether optimising is worthwhile. The same structure allocates an operator advisory tier under a capacity constraint and spreads the budget over years; an adaptive version re-solves each year from an unspent reserve and keeps a fleet-level guarantee. In simulated fleets of 60 assets the optimal split lowered expected cost by 2.4\% in the base case and by up to 10.6\% for strongly heterogeneous assets, and the adaptive schedule by 4.4\%. The gains are fragile: inputs misestimated by a factor of about 1.6 usually erased them unless the split was shrunk towards uniform. A CUSUM calibrated for the five-year horizon was half as costly within it, but its false alarms reached four times the budget by year 20. On simulated turbofan data the allocation made no detectable difference.
 \end{abstract}
 
-\noindent\textbf{Keywords:} anytime-valid inference; e-process; condition-based maintenance; false alarms; resource allocation; convex optimisation; Industry 5.0; alarm management; sustainable operations
+\noindent\textbf{Keywords:} anytime-valid inference; condition-based maintenance; false alarms; convex optimisation; Industry 5.0
 
 \section{Introduction}\label{sec:intro}
 
@@ -204,11 +204,20 @@ Algorithm~\ref{alg:alloc} summarises the procedure.
 \section{Discussion and conclusion}\label{sec:disc}
 \input{discussion.tex}
 
+\section*{Acknowledgements}
+None.
+
+\section*{Funding}
+\textbf{[To be completed by the author: funding sources and grant numbers, or a statement that no funding was received.]}
+
 \section*{Disclosure statement}
 The author reports there are no competing interests to declare.
 
 \section*{Data availability statement}
 The code, simulation results and figure scripts are provided as supplementary material. The C-MAPSS data are publicly available from NASA and are downloaded by the supplied script.
+
+\section*{Declaration of generative AI use}
+\textbf{[To be completed by the author, as required by the journal's policy on AI tools in research and manuscript preparation.]}
 
 \bibliography{refs}
 
