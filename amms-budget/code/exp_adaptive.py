@@ -131,7 +131,9 @@ def replan(plan, y, fleets, gam_list, life_start_years, pending_total, mon):
     return plan
 
 
-def simulate_batch(policy, fleets, seed, A, rule="grid"):
+def simulate_batch(policy, fleets, seed, A, rule="grid", shock=None):
+    """shock: optional (R,) int array of common-cause fault epochs (BIG for none). At its shock epoch a row
+    that is healthy in its current life becomes faulty (exp_common_cause.py)."""
     nb = len(fleets)
     R = nb * N
     ct = CT
@@ -178,6 +180,10 @@ def simulate_batch(policy, fleets, seed, A, rule="grid"):
                 gam = proximity_allowance(act_mask, cls_f, zeta=ZETA_PROX).reshape(R)
                 for j in js:
                     mon.set_block_mass(j, (A_plan / YEARS) * W_BLOCK[j % N_BLOCK] * gam)
+        if shock is not None:
+            hit = (shock == t) & (f > t)
+            if hit.any():
+                f[hit] = t
         z = rng.standard_normal(R)
         faulted = t >= f
         x = score(z + delta_r * faulted)
