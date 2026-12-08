@@ -25,7 +25,7 @@
           },
           "equal_to_uniform_by_construction": true
         },
-        "spending_mix(0.8)": {
+        "risk_weighted_mix(0.8)": {
           "total_cost_usd_point": 2238300.0,
           "change_vs_uniform_pct_point": 0.0,
           "change_vs_uniform_pct": {
@@ -148,7 +148,7 @@
           },
           "equal_to_uniform_by_construction": true
         },
-        "spending_mix(0.8)": {
+        "risk_weighted_mix(0.8)": {
           "total_cost_usd_point": 2259300.0,
           "change_vs_uniform_pct_point": 0.0,
           "change_vs_uniform_pct": {

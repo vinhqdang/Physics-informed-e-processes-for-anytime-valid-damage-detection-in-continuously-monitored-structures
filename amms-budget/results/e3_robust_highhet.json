@@ -17,7 +17,7 @@
     "optimal",
     "optimal_shrunk(0.25)",
     "optimal_shrunk(0.5)",
-    "spending_mix(0.8)"
+    "risk_weighted_mix(0.8)"
   ],
   "perturbed_inputs": [
     "gamma",
@@ -99,7 +99,7 @@
                 "p97_5": 1.6962900385847741
               }
             },
-            "spending_mix(0.8)": {
+            "risk_weighted_mix(0.8)": {
               "regret_vs_true_optimal_pct": {
                 "mean": 1.0610253167884915,
                 "sd": 0.30075955554411077,
@@ -164,7 +164,7 @@
                 "p97_5": 1.4051330946126603
               }
             },
-            "spending_mix(0.8)": {
+            "risk_weighted_mix(0.8)": {
               "regret_vs_true_optimal_pct": {
                 "mean": 1.2522197990694202,
                 "sd": 0.3360951058610235,
@@ -229,7 +229,7 @@
                 "p97_5": 0.7563892943241509
               }
             },
-            "spending_mix(0.8)": {
+            "risk_weighted_mix(0.8)": {
               "regret_vs_true_optimal_pct": {
                 "mean": 1.683079551856393,
                 "sd": 0.41869946379409995,
@@ -299,7 +299,7 @@
                 "p97_5": 6.445836749084314
               }
             },
-            "spending_mix(0.8)": {
+            "risk_weighted_mix(0.8)": {
               "regret_vs_true_optimal_pct": {
                 "mean": 3.713940782039083,
                 "sd": 1.29568415033181,
@@ -364,7 +364,7 @@
                 "p97_5": 6.107324942199795
               }
             },
-            "spending_mix(0.8)": {
+            "risk_weighted_mix(0.8)": {
               "regret_vs_true_optimal_pct": {
                 "mean": 3.8912563583336377,
                 "sd": 1.3426494823955464,
@@ -429,7 +429,7 @@
                 "p97_5": 5.228740774794103
               }
             },
-            "spending_mix(0.8)": {
+            "risk_weighted_mix(0.8)": {
               "regret_vs_true_optimal_pct": {
                 "mean": 4.36424452405723,
                 "sd": 1.491016478449473,
@@ -449,5 +449,5 @@
       }
     }
   },
-  "runtime_s": 51.8
+  "runtime_s": 57.1
 }

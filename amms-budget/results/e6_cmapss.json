@@ -295,7 +295,7 @@
         "a_definition": "a_i = cD_i / gamma_eff (pi_i = 1 in the monitored window)",
         "policy_alpha_sum": {
           "uniform": 1.0,
-          "spending_mix(0.8)": 1.0,
+          "risk_weighted_mix(0.8)": 1.0,
           "risk_prop": 1.0,
           "cost_prop": 1.0,
           "optimal": 0.9999999999996878,
@@ -303,7 +303,7 @@
         },
         "policy_alpha_min": {
           "uniform": 0.02,
-          "spending_mix(0.8)": 0.02,
+          "risk_weighted_mix(0.8)": 0.02,
           "risk_prop": 0.02,
           "cost_prop": 0.0057251908396946565,
           "optimal": 0.005880780104333514,
@@ -311,13 +311,13 @@
         },
         "policy_alpha_max": {
           "uniform": 0.02,
-          "spending_mix(0.8)": 0.02,
+          "risk_weighted_mix(0.8)": 0.02,
           "risk_prop": 0.02,
           "cost_prop": 0.03816793893129771,
           "optimal": 0.0378445679528945,
           "optimal_shrunk(0.5)": 0.02892228397644725
         },
-        "risk_pi_note": "pi_i = 1 for all evaluation engines, so spending_mix(0.8) and risk_prop coincide with uniform by construction"
+        "risk_pi_note": "pi_i = 1 for all evaluation engines, so risk_weighted_mix(0.8) and risk_prop coincide with uniform by construction"
       },
       "healthy_window_sensitivity": {
         "150": {
@@ -832,7 +832,7 @@
               }
             ]
           },
-          "spending_mix(0.8)": {
+          "risk_weighted_mix(0.8)": {
             "early_alarm_total": 47,
             "engines_with_early_alarm": 7,
             "detected_in_window": 50,
@@ -3399,7 +3399,7 @@
             "total_cost_usd_censored_lower_bound": 1637000.0,
             "per_engine": null
           },
-          "spending_mix(0.8)": {
+          "risk_weighted_mix(0.8)": {
             "early_alarm_total": 92,
             "engines_with_early_alarm": 14,
             "detected_in_window": 50,
@@ -3461,7 +3461,7 @@
             "total_cost_usd_censored_lower_bound": 3084700.0,
             "per_engine": null
           },
-          "spending_mix(0.8)": {
+          "risk_weighted_mix(0.8)": {
             "early_alarm_total": 10,
             "engines_with_early_alarm": 3,
             "detected_in_window": 50,
@@ -3673,7 +3673,7 @@
         "a_definition": "a_i = cD_i / gamma_eff (pi_i = 1 in the monitored window)",
         "policy_alpha_sum": {
           "uniform": 1.0,
-          "spending_mix(0.8)": 1.0,
+          "risk_weighted_mix(0.8)": 1.0,
           "risk_prop": 1.0,
           "cost_prop": 1.0,
           "optimal": 0.9999999999998698,
@@ -3681,7 +3681,7 @@
         },
         "policy_alpha_min": {
           "uniform": 0.02,
-          "spending_mix(0.8)": 0.02,
+          "risk_weighted_mix(0.8)": 0.02,
           "risk_prop": 0.02,
           "cost_prop": 0.0057251908396946565,
           "optimal": 0.005915236931998791,
@@ -3689,13 +3689,13 @@
         },
         "policy_alpha_max": {
           "uniform": 0.02,
-          "spending_mix(0.8)": 0.02,
+          "risk_weighted_mix(0.8)": 0.02,
           "risk_prop": 0.02,
           "cost_prop": 0.03816793893129771,
           "optimal": 0.037774027116046986,
           "optimal_shrunk(0.5)": 0.02888701355802349
         },
-        "risk_pi_note": "pi_i = 1 for all evaluation engines, so spending_mix(0.8) and risk_prop coincide with uniform by construction"
+        "risk_pi_note": "pi_i = 1 for all evaluation engines, so risk_weighted_mix(0.8) and risk_prop coincide with uniform by construction"
       },
       "healthy_window_sensitivity": {
         "150": {
@@ -4210,7 +4210,7 @@
               }
             ]
           },
-          "spending_mix(0.8)": {
+          "risk_weighted_mix(0.8)": {
             "early_alarm_total": 76,
             "engines_with_early_alarm": 11,
             "detected_in_window": 50,
@@ -6777,7 +6777,7 @@
             "total_cost_usd_censored_lower_bound": 1721500.0,
             "per_engine": null
           },
-          "spending_mix(0.8)": {
+          "risk_weighted_mix(0.8)": {
             "early_alarm_total": 136,
             "engines_with_early_alarm": 17,
             "detected_in_window": 50,
@@ -6839,7 +6839,7 @@
             "total_cost_usd_censored_lower_bound": 3002400.0,
             "per_engine": null
           },
-          "spending_mix(0.8)": {
+          "risk_weighted_mix(0.8)": {
             "early_alarm_total": 17,
             "engines_with_early_alarm": 4,
             "detected_in_window": 50,
@@ -7019,5 +7019,5 @@
       }
     }
   },
-  "runtime_s": 5.5
+  "runtime_s": 3.6
 }

@@ -1,0 +1,16 @@
+% Generated from results/*.json by code/make_tables.py (amms-budget). Plain tabular body.
+\begin{tabular}{p{3.1cm}rrrr}
+\toprule
+Policy & \shortstack[c]{FA per fleet, \\ {}mean [95\% interval]} & \shortstack[c]{Mean delay \\ {}(days)} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{Change vs uniform (\%) \\ {}[95\% CI]} \\
+\midrule
+Uniform $A/N$ & 0.36 [0, 2] & 49.2 & 200.3 & reference \\
+Risk-weighted mix $\zeta{=}0.5$ & 0.35 [0, 2] & 48.6 & 199.5 & $-$0.40 \\ {}[$-$0.49, $-$0.30] \\
+Risk-weighted mix $\zeta{=}0.8$ & 0.36 [0, 2] & 48.5 & 200.0 & $-$0.15 \\ {}[$-$0.29, $-$0.01] \\
+Fixed-sample weights ($n_0{=}10$) & 0.39 [0, 2] & 49.0 & 196.8 & $-$1.78 \\ {}[$-$1.96, $-$1.60] \\
+Risk-proportional & 0.36 [0, 2] & 48.6 & 201.0 & +0.31 \\ {}[+0.13, +0.50] \\
+Cost-proportional & 0.37 [0, 2] & 48.6 & 195.7 & $-$2.32 \\ {}[$-$2.49, $-$2.15] \\
+Optimal (Thm.~1) & 0.39 [0, 2] & 49.1 & 194.9 & $-$2.72 \\ {}[$-$2.90, $-$2.55] \\
+Optimal, shrunk $\tau{=}0.25$ & 0.37 [0, 2] & 48.9 & 195.4 & $-$2.46 \\ {}[$-$2.61, $-$2.30] \\
+Optimal, shrunk $\tau{=}0.5$ & 0.37 [0, 2] & 48.8 & 196.3 & $-$1.99 \\ {}[$-$2.12, $-$1.87] \\
+\bottomrule
+\end{tabular}

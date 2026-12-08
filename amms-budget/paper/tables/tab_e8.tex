@@ -1,21 +1,33 @@
-% Generated from results/*.json (amms-budget). Plain tabular body; wrap in table/caption in the manuscript.
-\begin{tabular}{llrrrr}
+% Generated from results/*.json by code/make_tables.py (amms-budget). Plain tabular body.
+\begin{tabular}{rlrrrrrr}
 \toprule
-$A$ & Policy & \shortstack[c]{$E[\mathrm{FA}]$ per fleet \\ {}[95\% CI]} & \shortstack[c]{Committed \\ {}mass, max} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{Change vs uniform \\ {}(k USD) [95\% CI]} \\
+$A$ & Policy & \shortstack[c]{$E[\mathrm{FA}]$ per fleet \\ {}[95\% CI]} & \shortstack[c]{Committed \\ {}mass, max} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{vs uniform \\ {}(k USD) [95\% CI]} & \shortstack[c]{vs proximity \\ {}(k USD) [95\% CI]} & \shortstack[c]{Share cheaper \\ {}(vs uniform / vs prox.)} \\
 \midrule
-0.1 & Uniform & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.084 & 197.6 & reference \\
- & Spending mix $\zeta{=}0.8$ & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.086 & 197.1 & \shortstack[c]{$-$0.4 \\ {}[$-$0.8, $-$0.1]} \\
- & Static optimal (cells) & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.085 & 191.8 & \shortstack[c]{$-$5.8 \\ {}[$-$6.3, $-$5.3]} \\
- & Adaptive optimal & \shortstack[c]{0.022 \\ {}[0.009, 0.035]} & 0.086 & 190.9 & \shortstack[c]{$-$6.7 \\ {}[$-$7.2, $-$6.2]} \\
+0.1 & Uniform & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.084 & 197.6 & reference & -- & -- \\
+ & Risk-weighted mix $\zeta{=}0.8$ & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.086 & 197.1 & \shortstack[c]{$-$0.45 \\ {}[$-$0.81, $-$0.08]} & \shortstack[c]{$-$4.56 \\ {}[$-$5.09, $-$4.03]} & 68 / 85 \\
+ & Proximity allowance (Spertus) & \shortstack[c]{0.024 \\ {}[0.011, 0.037]} & 0.084 & 201.7 & \shortstack[c]{+4.11 \\ {}[+3.62, +4.61]} & reference & 19 / -- \\
+ & Spending $\rho{=}0.5$ & \shortstack[c]{0.022 \\ {}[0.009, 0.035]} & 0.083 & 202.4 & \shortstack[c]{+4.79 \\ {}[+4.49, +5.09]} & \shortstack[c]{+0.67 \\ {}[+0.19, +1.16]} & 2 / 38 \\
+ & Spending $\rho{=}1$ (equal) & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.084 & 197.6 & \shortstack[c]{+0.00 \\ {}[+0.00, +0.00]} & \shortstack[c]{$-$4.11 \\ {}[$-$4.61, $-$3.62]} & 0 / 81 \\
+ & Spending $\rho{=}3$ & \shortstack[c]{0.016 \\ {}[0.005, 0.027]} & 0.085 & 197.4 & \shortstack[c]{$-$0.21 \\ {}[$-$0.69, +0.27]} & \shortstack[c]{$-$4.32 \\ {}[$-$4.95, $-$3.70]} & 56 / 77 \\
+ & Optimal, static & \shortstack[c]{0.020 \\ {}[0.008, 0.032]} & 0.085 & 191.8 & \shortstack[c]{$-$5.79 \\ {}[$-$6.30, $-$5.28]} & \shortstack[c]{$-$9.91 \\ {}[$-$10.60, $-$9.21]} & 89 / 96 \\
+ & Optimal, adaptive & \shortstack[c]{0.022 \\ {}[0.009, 0.035]} & 0.086 & 190.9 & \shortstack[c]{$-$6.68 \\ {}[$-$7.19, $-$6.17]} & \shortstack[c]{$-$10.80 \\ {}[$-$11.50, $-$10.10]} & 92 / 97 \\
 \midrule
-0.25 & Uniform & \shortstack[c]{0.058 \\ {}[0.037, 0.079]} & 0.209 & 185.9 & reference \\
- & Spending mix $\zeta{=}0.8$ & \shortstack[c]{0.054 \\ {}[0.033, 0.075]} & 0.214 & 185.5 & \shortstack[c]{$-$0.4 \\ {}[$-$0.7, $-$0.1]} \\
- & Static optimal (cells) & \shortstack[c]{0.054 \\ {}[0.034, 0.074]} & 0.211 & 180.0 & \shortstack[c]{$-$5.9 \\ {}[$-$6.4, $-$5.4]} \\
- & Adaptive optimal & \shortstack[c]{0.060 \\ {}[0.039, 0.081]} & 0.215 & 179.0 & \shortstack[c]{$-$6.9 \\ {}[$-$7.4, $-$6.4]} \\
+0.25 & Uniform & \shortstack[c]{0.058 \\ {}[0.037, 0.079]} & 0.209 & 185.9 & reference & -- & -- \\
+ & Risk-weighted mix $\zeta{=}0.8$ & \shortstack[c]{0.054 \\ {}[0.033, 0.075]} & 0.214 & 185.5 & \shortstack[c]{$-$0.38 \\ {}[$-$0.71, $-$0.05]} & \shortstack[c]{$-$4.53 \\ {}[$-$4.98, $-$4.08]} & 62 / 86 \\
+ & Proximity allowance (Spertus) & \shortstack[c]{0.062 \\ {}[0.041, 0.083]} & 0.211 & 190.0 & \shortstack[c]{+4.15 \\ {}[+3.68, +4.62]} & reference & 18 / -- \\
+ & Spending $\rho{=}0.5$ & \shortstack[c]{0.064 \\ {}[0.043, 0.085]} & 0.208 & 190.9 & \shortstack[c]{+5.04 \\ {}[+4.74, +5.34]} & \shortstack[c]{+0.89 \\ {}[+0.42, +1.36]} & 2 / 40 \\
+ & Spending $\rho{=}1$ (equal) & \shortstack[c]{0.058 \\ {}[0.037, 0.079]} & 0.209 & 185.9 & \shortstack[c]{+0.00 \\ {}[+0.00, +0.00]} & \shortstack[c]{$-$4.15 \\ {}[$-$4.62, $-$3.68]} & 0 / 82 \\
+ & Spending $\rho{=}3$ & \shortstack[c]{0.044 \\ {}[0.026, 0.062]} & 0.212 & 185.5 & \shortstack[c]{$-$0.42 \\ {}[$-$0.85, +0.01]} & \shortstack[c]{$-$4.57 \\ {}[$-$5.15, $-$3.99]} & 54 / 78 \\
+ & Optimal, static & \shortstack[c]{0.054 \\ {}[0.034, 0.074]} & 0.211 & 180.0 & \shortstack[c]{$-$5.92 \\ {}[$-$6.43, $-$5.41]} & \shortstack[c]{$-$10.07 \\ {}[$-$10.74, $-$9.40]} & 88 / 96 \\
+ & Optimal, adaptive & \shortstack[c]{0.060 \\ {}[0.039, 0.081]} & 0.215 & 179.0 & \shortstack[c]{$-$6.90 \\ {}[$-$7.42, $-$6.38]} & \shortstack[c]{$-$11.05 \\ {}[$-$11.75, $-$10.36]} & 91 / 97 \\
 \midrule
-1 & Uniform & \shortstack[c]{0.278 \\ {}[0.235, 0.321]} & 0.836 & 167.8 & reference \\
- & Spending mix $\zeta{=}0.8$ & \shortstack[c]{0.260 \\ {}[0.217, 0.303]} & 0.856 & 167.1 & \shortstack[c]{$-$0.7 \\ {}[$-$1.0, $-$0.4]} \\
- & Static optimal (cells) & \shortstack[c]{0.252 \\ {}[0.209, 0.295]} & 0.844 & 161.4 & \shortstack[c]{$-$6.4 \\ {}[$-$6.9, $-$5.8]} \\
- & Adaptive optimal & \shortstack[c]{0.232 \\ {}[0.193, 0.271]} & 0.860 & 160.4 & \shortstack[c]{$-$7.4 \\ {}[$-$7.9, $-$6.8]} \\
+1 & Uniform & \shortstack[c]{0.278 \\ {}[0.235, 0.321]} & 0.836 & 167.8 & reference & -- & -- \\
+ & Risk-weighted mix $\zeta{=}0.8$ & \shortstack[c]{0.260 \\ {}[0.217, 0.303]} & 0.856 & 167.1 & \shortstack[c]{$-$0.70 \\ {}[$-$1.05, $-$0.36]} & \shortstack[c]{$-$4.71 \\ {}[$-$5.22, $-$4.20]} & 66 / 83 \\
+ & Proximity allowance (Spertus) & \shortstack[c]{0.300 \\ {}[0.257, 0.343]} & 0.842 & 171.8 & \shortstack[c]{+4.01 \\ {}[+3.55, +4.47]} & reference & 19 / -- \\
+ & Spending $\rho{=}0.5$ & \shortstack[c]{0.306 \\ {}[0.259, 0.353]} & 0.832 & 173.0 & \shortstack[c]{+5.23 \\ {}[+4.92, +5.54]} & \shortstack[c]{+1.22 \\ {}[+0.73, +1.71]} & 2 / 37 \\
+ & Spending $\rho{=}1$ (equal) & \shortstack[c]{0.278 \\ {}[0.235, 0.321]} & 0.836 & 167.8 & \shortstack[c]{+0.00 \\ {}[+0.00, +0.00]} & \shortstack[c]{$-$4.01 \\ {}[$-$4.47, $-$3.55]} & 0 / 81 \\
+ & Spending $\rho{=}3$ & \shortstack[c]{0.252 \\ {}[0.210, 0.294]} & 0.848 & 167.4 & \shortstack[c]{$-$0.41 \\ {}[$-$0.85, +0.03]} & \shortstack[c]{$-$4.42 \\ {}[$-$5.00, $-$3.83]} & 56 / 77 \\
+ & Optimal, static & \shortstack[c]{0.252 \\ {}[0.209, 0.295]} & 0.844 & 161.4 & \shortstack[c]{$-$6.36 \\ {}[$-$6.92, $-$5.79]} & \shortstack[c]{$-$10.37 \\ {}[$-$11.10, $-$9.63]} & 88 / 94 \\
+ & Optimal, adaptive & \shortstack[c]{0.232 \\ {}[0.193, 0.271]} & 0.860 & 160.4 & \shortstack[c]{$-$7.36 \\ {}[$-$7.93, $-$6.80]} & \shortstack[c]{$-$11.37 \\ {}[$-$12.10, $-$10.65]} & 91 / 96 \\
 \bottomrule
 \end{tabular}

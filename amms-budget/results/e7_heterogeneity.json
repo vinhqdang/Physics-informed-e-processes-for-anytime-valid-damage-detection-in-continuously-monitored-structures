@@ -1,5 +1,5 @@
 {
-  "experiment": "E7 heterogeneity (DESIGN 8.3): realised gain of optimal over uniform and spending mix",
+  "experiment": "E7 heterogeneity (DESIGN 8.3): realised gain of optimal over uniform and risk-weighted mix",
   "A": 1.0,
   "N": 60,
   "fleets_per_s": 500,
@@ -100,7 +100,7 @@
         "ci95_high": 0.0,
         "sd": 0.0
       },
-      "realised_gain_spending_mix_minus_optimal_usd": {
+      "realised_gain_risk_weighted_mix_minus_optimal_usd": {
         "mean": 0.0,
         "ci95_low": 0.0,
         "ci95_high": 0.0,
@@ -112,7 +112,7 @@
         "ci95_high": 159905.1922252375,
         "sd": 29733.539376943834
       },
-      "realised_cost_spending_mix_usd": {
+      "realised_cost_risk_weighted_mix_usd": {
         "mean": 157298.93258710377,
         "ci95_low": 154692.67294897005,
         "ci95_high": 159905.1922252375,
@@ -129,7 +129,7 @@
       "ols_slope_realised_on_predicted_gamma": NaN,
       "ols_slope_realised_on_predicted_gamma_eff": NaN,
       "gain_pct_of_uniform_cost": 0.0,
-      "gain_pct_of_spending_mix_cost": 0.0,
+      "gain_pct_of_risk_weighted_mix_cost": 0.0,
       "predicted_gain_gamma_pct_of_uniform_cost": 0.0,
       "share_fleets_optimal_better": 0.0,
       "alpha_opt_min_mean": 0.01666666666665861,
@@ -146,7 +146,7 @@
         "ci95_high": 0.4599623759109518,
         "sd": 0.6612643503790026
       },
-      "false_alarms_spending_mix": {
+      "false_alarms_risk_weighted_mix": {
         "mean": 0.402,
         "ci95_low": 0.34403762408904826,
         "ci95_high": 0.4599623759109518,
@@ -154,7 +154,7 @@
       },
       "restart_bound_uniform_mean": 1.0169491525423724,
       "restart_bound_optimal_mean": 1.0169491525418728,
-      "restart_bound_spending_mix_mean": 1.0169491525423733
+      "restart_bound_risk_weighted_mix_mean": 1.0169491525423733
     },
     {
       "s": 0.25,
@@ -188,7 +188,7 @@
         "ci95_high": 377.79074073384567,
         "sd": 1449.2525654914941
       },
-      "realised_gain_spending_mix_minus_optimal_usd": {
+      "realised_gain_risk_weighted_mix_minus_optimal_usd": {
         "mean": 173.70253590003838,
         "ci95_low": 56.41328984757385,
         "ci95_high": 290.99178195250295,
@@ -200,7 +200,7 @@
         "ci95_high": 160413.40650030377,
         "sd": 30891.806454382917
       },
-      "realised_cost_spending_mix_usd": {
+      "realised_cost_risk_weighted_mix_usd": {
         "mean": 157628.56465994086,
         "ci95_low": 154921.74595536327,
         "ci95_high": 160335.38336451846,
@@ -217,7 +217,7 @@
       "ols_slope_realised_on_predicted_gamma": 0.028991883739280737,
       "ols_slope_realised_on_predicted_gamma_eff": 0.027358537260310727,
       "gain_pct_of_uniform_cost": 0.1590039416328184,
-      "gain_pct_of_spending_mix_cost": 0.11019737207832515,
+      "gain_pct_of_risk_weighted_mix_cost": 0.11019737207832515,
       "predicted_gain_gamma_pct_of_uniform_cost": 0.15462299403367383,
       "share_fleets_optimal_better": 0.58,
       "alpha_opt_min_mean": 0.009605174018082823,
@@ -234,7 +234,7 @@
         "ci95_high": 0.4785859501175106,
         "sd": 0.6455613828273776
       },
-      "false_alarms_spending_mix": {
+      "false_alarms_risk_weighted_mix": {
         "mean": 0.426,
         "ci95_low": 0.368831483530262,
         "ci95_high": 0.48316851646973796,
@@ -242,7 +242,7 @@
       },
       "restart_bound_uniform_mean": 1.0169491525423724,
       "restart_bound_optimal_mean": 1.0178595011565428,
-      "restart_bound_spending_mix_mean": 1.0171652276773333
+      "restart_bound_risk_weighted_mix_mean": 1.0171652276773333
     },
     {
       "s": 0.5,
@@ -276,7 +276,7 @@
         "ci95_high": 1503.8546254775845,
         "sd": 2372.8201847873756
       },
-      "realised_gain_spending_mix_minus_optimal_usd": {
+      "realised_gain_risk_weighted_mix_minus_optimal_usd": {
         "mean": 853.3980978629561,
         "ci95_low": 668.0740658365316,
         "ci95_high": 1038.7221298893805,
@@ -288,7 +288,7 @@
         "ci95_high": 160515.47313026938,
         "sd": 31051.191806772906
       },
-      "realised_cost_spending_mix_usd": {
+      "realised_cost_risk_weighted_mix_usd": {
         "mean": 157351.24649616898,
         "ci95_low": 154630.28925990357,
         "ci95_high": 160072.2037324344,
@@ -305,7 +305,7 @@
       "ols_slope_realised_on_predicted_gamma": 2.038273531818778,
       "ols_slope_realised_on_predicted_gamma_eff": 1.9234411557510875,
       "gain_pct_of_uniform_cost": 0.821241680277535,
-      "gain_pct_of_spending_mix_cost": 0.5423522958133882,
+      "gain_pct_of_risk_weighted_mix_cost": 0.5423522958133882,
       "predicted_gain_gamma_pct_of_uniform_cost": 0.5944045602693323,
       "share_fleets_optimal_better": 0.738,
       "alpha_opt_min_mean": 0.0053220831187270855,
@@ -322,7 +322,7 @@
         "ci95_high": 0.4668126239719773,
         "sd": 0.6253303736044689
       },
-      "false_alarms_spending_mix": {
+      "false_alarms_risk_weighted_mix": {
         "mean": 0.412,
         "ci95_low": 0.3569071861721427,
         "ci95_high": 0.4670928138278573,
@@ -330,7 +330,7 @@
       },
       "restart_bound_uniform_mean": 1.0169491525423724,
       "restart_bound_optimal_mean": 1.0206880619736494,
-      "restart_bound_spending_mix_mean": 1.0177914219557032
+      "restart_bound_risk_weighted_mix_mean": 1.0177914219557032
     },
     {
       "s": 1.0,
@@ -364,7 +364,7 @@
         "ci95_high": 5317.212582317887,
         "sd": 4929.29372103344
       },
-      "realised_gain_spending_mix_minus_optimal_usd": {
+      "realised_gain_risk_weighted_mix_minus_optimal_usd": {
         "mean": 3369.639804733197,
         "ci95_low": 2990.5565304561014,
         "ci95_high": 3748.723079010292,
@@ -376,7 +376,7 @@
         "ci95_high": 161199.96342258144,
         "sd": 35766.74527535255
       },
-      "realised_cost_spending_mix_usd": {
+      "realised_cost_risk_weighted_mix_usd": {
         "mean": 156549.36883820684,
         "ci95_low": 153429.3192813402,
         "ci95_high": 159669.41839507347,
@@ -393,7 +393,7 @@
       "ols_slope_realised_on_predicted_gamma": 1.7003805006885242,
       "ols_slope_realised_on_predicted_gamma_eff": 1.604584362405253,
       "gain_pct_of_uniform_cost": 3.0905924499487027,
-      "gain_pct_of_spending_mix_cost": 2.15244547438304,
+      "gain_pct_of_risk_weighted_mix_cost": 2.15244547438304,
       "predicted_gain_gamma_pct_of_uniform_cost": 2.2447172847252843,
       "share_fleets_optimal_better": 0.908,
       "alpha_opt_min_mean": 0.001454914380975314,
@@ -410,7 +410,7 @@
         "ci95_high": 0.4650679347249353,
         "sd": 0.628243088905493
       },
-      "false_alarms_spending_mix": {
+      "false_alarms_risk_weighted_mix": {
         "mean": 0.392,
         "ci95_low": 0.34036375925848367,
         "ci95_high": 0.44363624074151636,
@@ -418,7 +418,7 @@
       },
       "restart_bound_uniform_mean": 1.0169491525423724,
       "restart_bound_optimal_mean": 1.0356419931793368,
-      "restart_bound_spending_mix_mean": 1.0198981174485453
+      "restart_bound_risk_weighted_mix_mean": 1.0198981174485453
     },
     {
       "s": 1.5,
@@ -452,7 +452,7 @@
         "ci95_high": 10783.052520891611,
         "sd": 9760.50419654982
       },
-      "realised_gain_spending_mix_minus_optimal_usd": {
+      "realised_gain_risk_weighted_mix_minus_optimal_usd": {
         "mean": 7175.7331809115,
         "ci95_low": 6386.8389348540495,
         "ci95_high": 7964.627426968951,
@@ -464,7 +464,7 @@
         "ci95_high": 160531.68785133617,
         "sd": 45382.8780810975
       },
-      "realised_cost_spending_mix_usd": {
+      "realised_cost_risk_weighted_mix_usd": {
         "mean": 153801.9297699462,
         "ci95_low": 149853.34311343078,
         "ci95_high": 157750.51642646163,
@@ -481,7 +481,7 @@
       "ols_slope_realised_on_predicted_gamma": 1.5860630535645899,
       "ols_slope_realised_on_predicted_gamma_eff": 1.496707338450393,
       "gain_pct_of_uniform_cost": 6.3412786819041145,
-      "gain_pct_of_spending_mix_cost": 4.665567715336742,
+      "gain_pct_of_risk_weighted_mix_cost": 4.665567715336742,
       "predicted_gain_gamma_pct_of_uniform_cost": 4.670620217579147,
       "share_fleets_optimal_better": 0.932,
       "alpha_opt_min_mean": 0.00035124608572757276,
@@ -498,7 +498,7 @@
         "ci95_high": 0.4881392992924751,
         "sd": 0.6404657623835729
       },
-      "false_alarms_spending_mix": {
+      "false_alarms_risk_weighted_mix": {
         "mean": 0.376,
         "ci95_low": 0.32316349643458575,
         "ci95_high": 0.42883650356541425,
@@ -506,7 +506,7 @@
       },
       "restart_bound_uniform_mean": 1.0169491525423724,
       "restart_bound_optimal_mean": 1.0728134247639836,
-      "restart_bound_spending_mix_mean": 1.022277935443679
+      "restart_bound_risk_weighted_mix_mean": 1.022277935443679
     },
     {
       "s": 2.0,
@@ -540,7 +540,7 @@
         "ci95_high": 18734.476642953126,
         "sd": 18916.61079081289
       },
-      "realised_gain_spending_mix_minus_optimal_usd": {
+      "realised_gain_risk_weighted_mix_minus_optimal_usd": {
         "mean": 13224.141948651066,
         "ci95_low": 11717.322045208728,
         "ci95_high": 14730.961852093404,
@@ -552,7 +552,7 @@
         "ci95_high": 166530.0897641984,
         "sd": 70154.63599485616
       },
-      "realised_cost_spending_mix_usd": {
+      "realised_cost_risk_weighted_mix_usd": {
         "mean": 156528.54414024408,
         "ci95_low": 150495.77423726837,
         "ci95_high": 162561.31404321978,
@@ -569,7 +569,7 @@
       "ols_slope_realised_on_predicted_gamma": 1.4541849444699797,
       "ols_slope_realised_on_predicted_gamma_eff": 1.3722589861485988,
       "gain_pct_of_uniform_cost": 10.647388183979826,
-      "gain_pct_of_spending_mix_cost": 8.448390050061859,
+      "gain_pct_of_risk_weighted_mix_cost": 8.448390050061859,
       "predicted_gain_gamma_pct_of_uniform_cost": 7.30068447019135,
       "share_fleets_optimal_better": 0.952,
       "alpha_opt_min_mean": 8.159479497680733e-05,
@@ -586,7 +586,7 @@
         "ci95_high": 0.49236829586373115,
         "sd": 0.6887123124342974
       },
-      "false_alarms_spending_mix": {
+      "false_alarms_risk_weighted_mix": {
         "mean": 0.398,
         "ci95_low": 0.3385168555290467,
         "ci95_high": 0.45748314447095334,
@@ -594,8 +594,8 @@
       },
       "restart_bound_uniform_mean": 1.0169491525423724,
       "restart_bound_optimal_mean": 1.1497659446882253,
-      "restart_bound_spending_mix_mean": 1.0244725297524377
+      "restart_bound_risk_weighted_mix_mean": 1.0244725297524377
     }
   ],
-  "runtime_s": 147.5
+  "runtime_s": 145.3
 }

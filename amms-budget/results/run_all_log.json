@@ -4,69 +4,111 @@
       "step": "tests: allocation (Theorem 1, Prop 1, Prop 3, section 8.1 and 8.2 policies)",
       "command": "python3 tests/test_alloc.py",
       "returncode": 0,
-      "runtime_s": 21.4
+      "runtime_s": 23.4
     },
     {
       "step": "tests: e-process (incl. start-time and calendar-cell monitors)",
       "command": "python3 tests/test_eproc.py",
       "returncode": 0,
-      "runtime_s": 37.2
+      "runtime_s": 110.4
     },
     {
       "step": "tests: fleet detection metrics",
       "command": "python3 tests/test_fleet.py",
       "returncode": 0,
-      "runtime_s": 0.7
+      "runtime_s": 0.8
+    },
+    {
+      "step": "tests: adaptive re-solve uses only past information (E8)",
+      "command": "python3 tests/test_adaptive.py",
+      "returncode": 0,
+      "runtime_s": 3.8
     },
     {
       "step": "E1 delay model and deficit effect",
       "command": "python3 code/exp_delay.py",
       "returncode": 0,
-      "runtime_s": 201.8
+      "runtime_s": 178.0
     },
     {
-      "step": "E2/E3 fleet allocation with section 8.1 comparators, frontier and robustness",
+      "step": "E2/E3 fleet allocation with section 8.1 comparators (n0 sweep), frontier and robustness",
       "command": "python3 code/exp_fleet.py",
       "returncode": 0,
-      "runtime_s": 317.7
+      "runtime_s": 368.6
+    },
+    {
+      "step": "E2 robustness with the aGRAPA monitor (A = 1)",
+      "command": "python3 code/exp_fleet.py --agrapa",
+      "returncode": 0,
+      "runtime_s": 684.6
     },
     {
       "step": "Appendix: Shewhart and CUSUM charts, single-start ablation, CUSUM robustness",
       "command": "python3 code/exp_appendix_charts.py",
       "returncode": 0,
-      "runtime_s": 165.3
+      "runtime_s": 175.8
     },
     {
       "step": "E4 advisory tier",
       "command": "python3 code/exp_advisory.py",
       "returncode": 0,
-      "runtime_s": 45.9
+      "runtime_s": 48.8
     },
     {
       "step": "E5 re-commissioning schedule",
       "command": "python3 code/exp_restart.py",
       "returncode": 0,
-      "runtime_s": 98.6
+      "runtime_s": 102.7
     },
     {
       "step": "E6 C-MAPSS FD001 and FD003 case study (download if needed)",
       "command": "python3 code/cmapss_case.py",
       "returncode": 0,
-      "runtime_s": 4.4
+      "runtime_s": 4.9
+    },
+    {
+      "step": "E6 engine bootstrap (2000 draws)",
+      "command": "python3 code/exp_e6_bootstrap.py",
+      "returncode": 0,
+      "runtime_s": 0.6
     },
     {
       "step": "E7 heterogeneity (gain versus S KL)",
       "command": "python3 code/exp_heterogeneity.py",
       "returncode": 0,
-      "runtime_s": 148.8
+      "runtime_s": 146.8
     },
     {
-      "step": "E8 adaptive allocation with renewals",
+      "step": "E3 robustness at high heterogeneity (E7 fleets, s = 1, 2)",
+      "command": "python3 code/exp_e3_highhet.py",
+      "returncode": 0,
+      "runtime_s": 58.3
+    },
+    {
+      "step": "E8 adaptive allocation with renewals and time/proximity baselines",
       "command": "python3 code/exp_adaptive.py",
       "returncode": 0,
-      "runtime_s": 290.4
+      "runtime_s": 674.6
+    },
+    {
+      "step": "E8 robustness with the aGRAPA monitor (A = 1)",
+      "command": "python3 code/exp_adaptive.py --agrapa",
+      "returncode": 0,
+      "runtime_s": 108.2
+    },
+    {
+      "step": "Beyond-horizon test: 5-year CUSUM and e-process over 20 healthy years",
+      "command": "python3 code/exp_beyond_horizon.py",
+      "returncode": 0,
+      "runtime_s": 270.7
+    },
+    {
+      "step": "Manuscript tables from results (tab_e2, tab_e2_agrapa, tab_fsw_n0, tab_e8, tab_e3_het, tab_e5, tab_e6)",
+      "command": "python3 code/make_tables.py",
+      "returncode": 0,
+      "runtime_s": 0.6
     }
   ],
-  "total_runtime_s": 1332.2,
+  "total_runtime_s": 2961.3,
   "all_ok": true
 }

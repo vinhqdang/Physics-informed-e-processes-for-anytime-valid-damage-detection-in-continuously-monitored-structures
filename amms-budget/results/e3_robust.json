@@ -65,7 +65,7 @@
           },
           "share_draws_worse_than_uniform": 0.0
         },
-        "spending_mix(0.8)": {
+        "risk_weighted_mix(0.8)": {
           "regret_vs_true_optimal_relative": {
             "mean": 0.014008148776297646,
             "sd": 0.0019024984903276134,
@@ -148,7 +148,7 @@
           },
           "share_draws_worse_than_uniform": 0.0135
         },
-        "spending_mix(0.8)": {
+        "risk_weighted_mix(0.8)": {
           "regret_vs_true_optimal_relative": {
             "mean": 0.015266786233424305,
             "sd": 0.0022691403208207747,
@@ -231,7 +231,7 @@
           },
           "share_draws_worse_than_uniform": 0.83325
         },
-        "spending_mix(0.8)": {
+        "risk_weighted_mix(0.8)": {
           "regret_vs_true_optimal_relative": {
             "mean": 0.018032701477904353,
             "sd": 0.003052074086127096,
@@ -264,5 +264,5 @@
       }
     }
   },
-  "runtime_s": 30.8
+  "runtime_s": 35.5
 }

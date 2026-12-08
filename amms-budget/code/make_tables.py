@@ -339,7 +339,7 @@ def table_e8():
                     share = f"{share_u} / {100 * e['share_negative']:.0f}"
             lines.append(
                 f"{first} & {E8_TEX[pol]} & "
-                f"\\shortstack[c]{{{num(fa['mean'], 3)} \\\\ {{}}[{num(fa['p2_5'], 3)}, {num(fa['p97_5'], 3)}]}} & "
+                f"\\shortstack[c]{{{num(fa['mean'], 3)} \\\\ {{}}[{num(fa['ci95_low'], 3)}, {num(fa['ci95_high'], 3)}]}} & "
                 f"{num(p['committed_mass_max_over_fleets'], 3)} & {num(p['total_cost_usd']['mean'] / 1000.0, 1)} & "
                 f"{vu} & {vs} & {share} \\\\"
             )

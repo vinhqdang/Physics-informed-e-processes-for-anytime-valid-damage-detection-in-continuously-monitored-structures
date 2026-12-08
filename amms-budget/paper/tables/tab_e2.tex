@@ -1,33 +1,33 @@
-% Generated from results/*.json (amms-budget). Plain tabular body; wrap in table/caption in the manuscript.
-\begin{tabular}{p{2.9cm}rrrrr}
+% Generated from results/*.json by code/make_tables.py (amms-budget). Plain tabular body.
+\begin{tabular}{p{3.1cm}rrrrr}
 \toprule
 Policy & \shortstack[c]{FA per fleet, \\ {}mean [95\% interval]} & \shortstack[c]{Detection \\ {}rate} & \shortstack[c]{Mean delay \\ {}(days)} & \shortstack[c]{Total cost \\ {}(k USD)} & \shortstack[c]{Change vs uniform (\%) \\ {}[95\% CI]} \\
 \midrule
-Uniform & 0.39 [0, 2] & 96.5\% & 40.7 & 169.3 & reference \\
-Spending mix $\zeta{=}0.5$ & 0.38 [0, 2] & 96.5\% & 40.4 & 169.0 & \shortstack[c]{$-$0.19\% \\ {}[$-$0.30, $-$0.07]} \\
-Spending mix $\zeta{=}0.8$ & 0.39 [0, 2] & 96.4\% & 40.4 & 169.5 & \shortstack[c]{0.11\% \\ {}[$-$0.06, 0.27]} \\
-Fixed sample weights & 0.48 [0, 2] & 95.5\% & 53.8 & 197.4 & \shortstack[c]{16.61\% \\ {}[16.25, 16.97]} \\
-Risk-proportional & 0.38 [0, 2] & 96.4\% & 40.4 & 170.1 & \shortstack[c]{0.51\% \\ {}[0.30, 0.72]} \\
-Cost-proportional & 0.40 [0, 2] & 96.5\% & 40.3 & 166.1 & \shortstack[c]{$-$1.87\% \\ {}[$-$2.06, $-$1.68]} \\
-Optimal (Thm.~1) & 0.43 [0, 2] & 96.5\% & 40.7 & 165.2 & \shortstack[c]{$-$2.43\% \\ {}[$-$2.63, $-$2.23]} \\
-Optimal, shrunk $\tau{=}0.25$ & 0.43 [0, 2] & 96.6\% & 40.5 & 165.4 & \shortstack[c]{$-$2.26\% \\ {}[$-$2.44, $-$2.08]} \\
-Optimal, shrunk $\tau{=}0.5$ & 0.41 [0, 2] & 96.5\% & 40.5 & 166.2 & \shortstack[c]{$-$1.80\% \\ {}[$-$1.95, $-$1.65]} \\
+Uniform $A/N$ & 0.39 [0, 2] & 96.5\% & 40.7 & 169.3 & reference \\
+Risk-weighted mix $\zeta{=}0.5$ & 0.38 [0, 2] & 96.5\% & 40.4 & 169.0 & $-$0.19 \\ {}[$-$0.30, $-$0.07] \\
+Risk-weighted mix $\zeta{=}0.8$ & 0.39 [0, 2] & 96.4\% & 40.4 & 169.5 & +0.11 \\ {}[$-$0.06, +0.27] \\
+Fixed-sample weights ($n_0{=}10$) & 0.41 [0, 2] & 96.5\% & 40.4 & 166.7 & $-$1.54 \\ {}[$-$1.75, $-$1.33] \\
+Risk-proportional & 0.38 [0, 2] & 96.4\% & 40.4 & 170.1 & +0.51 \\ {}[+0.30, +0.72] \\
+Cost-proportional & 0.40 [0, 2] & 96.5\% & 40.3 & 166.1 & $-$1.87 \\ {}[$-$2.06, $-$1.68] \\
+Optimal (Thm.~1) & 0.43 [0, 2] & 96.5\% & 40.7 & 165.2 & $-$2.43 \\ {}[$-$2.63, $-$2.23] \\
+Optimal, shrunk $\tau{=}0.25$ & 0.43 [0, 2] & 96.6\% & 40.5 & 165.4 & $-$2.26 \\ {}[$-$2.44, $-$2.08] \\
+Optimal, shrunk $\tau{=}0.5$ & 0.41 [0, 2] & 96.5\% & 40.5 & 166.2 & $-$1.80 \\ {}[$-$1.95, $-$1.65] \\
 \bottomrule
 \end{tabular}
 
 \medskip
 
-\begin{tabular}{p{2.9cm}rr}
+\begin{tabular}{p{3.1cm}rr}
 \toprule
 Policy & \shortstack[c]{$A=0.25$: change vs uniform (\%) \\ {}[95\% CI]} & \shortstack[c]{$A=4$: change vs uniform (\%) \\ {}[95\% CI]} \\
 \midrule
-Spending mix $\zeta{=}0.5$ & \shortstack[c]{$-$0.10\% \\ {}[$-$0.20, 0.01]} & \shortstack[c]{$-$0.41\% \\ {}[$-$0.57, $-$0.25]} \\
-Spending mix $\zeta{=}0.8$ & \shortstack[c]{0.16\% \\ {}[0.02, 0.30]} & \shortstack[c]{$-$0.18\% \\ {}[$-$0.39, 0.03]} \\
-Fixed sample weights & \shortstack[c]{14.18\% \\ {}[13.86, 14.49]} & \shortstack[c]{18.50\% \\ {}[18.06, 18.93]} \\
-Risk-proportional & \shortstack[c]{0.51\% \\ {}[0.34, 0.69]} & \shortstack[c]{0.30\% \\ {}[0.05, 0.54]} \\
-Cost-proportional & \shortstack[c]{$-$1.64\% \\ {}[$-$1.80, $-$1.49]} & \shortstack[c]{$-$1.91\% \\ {}[$-$2.18, $-$1.65]} \\
-Optimal (Thm.~1) & \shortstack[c]{$-$2.22\% \\ {}[$-$2.39, $-$2.05]} & \shortstack[c]{$-$2.34\% \\ {}[$-$2.60, $-$2.07]} \\
-Optimal, shrunk $\tau{=}0.25$ & \shortstack[c]{$-$2.07\% \\ {}[$-$2.22, $-$1.92]} & \shortstack[c]{$-$2.08\% \\ {}[$-$2.32, $-$1.84]} \\
-Optimal, shrunk $\tau{=}0.5$ & \shortstack[c]{$-$1.72\% \\ {}[$-$1.85, $-$1.59]} & \shortstack[c]{$-$1.69\% \\ {}[$-$1.89, $-$1.50]} \\
+Risk-weighted mix $\zeta{=}0.5$ & $-$0.10 \\ {}[$-$0.20, +0.01] & $-$0.41 \\ {}[$-$0.57, $-$0.25] \\
+Risk-weighted mix $\zeta{=}0.8$ & +0.16 \\ {}[+0.02, +0.30] & $-$0.18 \\ {}[$-$0.39, +0.03] \\
+Fixed-sample weights ($n_0{=}10$) & $-$0.05 \\ {}[$-$0.29, +0.19] & $-$1.70 \\ {}[$-$1.96, $-$1.45] \\
+Risk-proportional & +0.51 \\ {}[+0.34, +0.69] & +0.30 \\ {}[+0.05, +0.54] \\
+Cost-proportional & $-$1.64 \\ {}[$-$1.80, $-$1.49] & $-$1.91 \\ {}[$-$2.18, $-$1.65] \\
+Optimal (Thm.~1) & $-$2.22 \\ {}[$-$2.39, $-$2.05] & $-$2.34 \\ {}[$-$2.60, $-$2.07] \\
+Optimal, shrunk $\tau{=}0.25$ & $-$2.07 \\ {}[$-$2.22, $-$1.92] & $-$2.08 \\ {}[$-$2.32, $-$1.84] \\
+Optimal, shrunk $\tau{=}0.5$ & $-$1.72 \\ {}[$-$1.85, $-$1.59] & $-$1.69 \\ {}[$-$1.89, $-$1.50] \\
 \bottomrule
 \end{tabular}
