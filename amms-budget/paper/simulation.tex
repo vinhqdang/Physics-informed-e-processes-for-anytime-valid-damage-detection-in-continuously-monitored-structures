@@ -128,18 +128,7 @@ Because the energy penalty of late detection is not proportional to its money co
 \label{fig:pareto}
 \end{figure}
 
-\subsection{What the anytime guarantee costs: comparison with CUSUM}\label{sec:res-cusum}
-
-Classical charts can also be calibrated to a fleet budget if the healthy distribution is known and the horizon is fixed. Per-asset charts calibrated so that each asset false-alarms with probability $A/N$ within one year raised 4.3--4.7 times the budget over the five-year study (Appendix~\ref{app:charts}). A CUSUM calibrated for the full five years, with the known pre- and post-change distributions, kept within budget over that horizon (0.84--0.92 of $A$), detected faster (about 20 against 41 days at $A=1$) and was about half as costly (89.0 against 169.3~kUSD per fleet at $A=1$); Theorem~\ref{thm:alloc}, applied to its thresholds with the information rate in place of $\gamma$, lowered its cost by a further 2.7--3.6\%. Within its horizon, and with known distributions, CUSUM is the better choice.
-
-The difference appears beyond the horizon. On healthy fleets run for longer than five years with the same thresholds (1{,}000 fleets, $A=1$; Figure~\ref{fig:beyond}), the five-year CUSUM produced 1.05 false alarms per fleet by year 5 (95\% CI 0.98--1.11), 2.02 by year 10 and 4.07 by year 20, while the start-time e-process with the uniform split produced 0.44, 0.51 and 0.58, below the budget throughout as Lemma~\ref{lem:fleet} guarantees. A manager who pays the e-process premium buys a budget that holds however long the asset is kept in service and without a model of the healthy distribution beyond the bound \eqref{eq:null}; a manager with a fixed, known horizon and well-characterised assets should calibrate a CUSUM, and the allocation of this paper applies to it too.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.75\textwidth]{fig_beyond_horizon.pdf}
-\caption{Healthy fleets beyond the calibration horizon ($A=1$, 1{,}000 fleets): false alarms per fleet over 5, 10 and 20 years for a CUSUM calibrated over five years and for the start-time e-process with the uniform split, with 95\% confidence intervals and the budget.}
-\label{fig:beyond}
-\end{figure}
+\paragraph{The price of the anytime guarantee.} A CUSUM calibrated on the known healthy and fault distributions for exactly the five-year study horizon was about half as costly as the e-process within that horizon, but its false alarms reached about four times the budget by year 20, whereas the e-process stayed below it (Appendix~\ref{app:charts}). The allocation layer applies to such charts as well; we do not pursue them further because their guarantee ends at the calibration horizon.
 
 \section{Case study: turbofan run-to-failure data}\label{sec:case}
 
