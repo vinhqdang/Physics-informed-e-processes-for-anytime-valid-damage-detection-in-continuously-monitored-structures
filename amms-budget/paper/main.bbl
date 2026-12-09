@@ -19,6 +19,31 @@ Dandapanthula, S. and Ramdas, A. (2025).
 \newblock Multiple testing in multi-stream sequential change detection.
 \newblock arXiv preprint arXiv:2501.04130.
 
+\bibitem[Dang, 2026a]{dang2026fuzzyconformal}
+Dang, Q.-V. (2026a).
+\newblock Fuzzy-conformal graph neural networks with distribution-free coverage
+  guarantees for cybersecurity anomaly detection.
+\newblock {\em International Journal of Machine Learning and Cybernetics},
+  17(12):539.
+
+\bibitem[Dang, 2026b]{dang2026phase}
+Dang, Q.-V. (2026b).
+\newblock Physics-informed e-processes for damage detection under a lifetime
+  false-alarm budget in continuously monitored structures.
+\newblock Manuscript under review.
+
+\bibitem[Dang, 2026c]{dang2026uncertainty}
+Dang, Q.-V. (2026c).
+\newblock Utilizing uncertainty measures to improve the performance of
+  intrusion detection systems.
+\newblock {\em SN Computer Science}, 7(4):344.
+
+\bibitem[Dang et~al., 2026]{dang2026confide}
+Dang, Q.-V., Nguyen, N.-S.-A., and Vo, T.-B.-D. (2026).
+\newblock {CONFIDE}: {CONformal} free inference for distribution-free
+  estimation in causal competing risks.
+\newblock {\em Mathematics}, 14(2):383.
+
 \bibitem[de~Pater et~al., 2022]{depater2022alarm}
 de~Pater, I., Reijns, A., and Mitici, M. (2022).
 \newblock Alarm-based predictive maintenance scheduling for aircraft engines
