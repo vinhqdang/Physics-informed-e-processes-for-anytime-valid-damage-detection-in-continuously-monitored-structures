@@ -8,7 +8,7 @@
 \usepackage[round]{natbib}
 \usepackage{caption}
 \usepackage{url}
-\usepackage[hidelinks,pdftitle={Physics-informed e-processes for damage detection under a lifetime false-alarm budget in continuously monitored structures},pdfauthor={},pdfkeywords={Structural health monitoring; Anytime-valid inference; E-process; Physics-informed machine learning; Digital twin; Damage detection; False alarms}]{hyperref}
+\usepackage[hidelinks,pdftitle={Physics-informed e-processes for damage detection under a lifetime false-alarm budget in continuously monitored structures},pdfauthor={Quang-Vinh Dang},pdfkeywords={Structural health monitoring; Anytime-valid inference; E-process; Physics-informed machine learning; Digital twin; Damage detection; False alarms}]{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{xcolor}
@@ -57,7 +57,10 @@
 \thispagestyle{empty}
 
 \begin{center}
-\textit{Anonymised manuscript submitted to} Artificial Intelligence for a Sustainable Built Environment\\
+Quang-Vinh Dang\\
+British University Vietnam, Hung Yen, Vietnam\\
+Email: vinh.dq4@buv.edu.vn \quad ORCID: 0000-0002-3877-8024\\[1em]
+\textit{Accepted for publication in} Artificial Intelligence for a Sustainable Built Environment\\
 \textit{Special issue: Physics-Informed AI for Infrastructure Resilience}\\
 Article classification: Research paper
 \end{center}
@@ -145,6 +148,8 @@ Sequential change detection has a long history, from the sequential probability 
 
 \noindent\emph{Conformal test martingales.} A conformal test martingale \citep{vovk2021testing} tests whether the whole observation sequence is exchangeable. Ville's inequality bounds the probability that it ever exceeds $1/\alpha$ \emph{under exchangeability}. Its null is therefore a statement about the joint distribution of the sequence rather than about the structure being in its reference condition: any non-exchangeability, such as a seasonal drift in a healthy structure's score, violates the null even though nothing has been damaged. \color{revcolb}\rev{This guarantee belongs to the online construction, in which each score is ranked among all earlier ones.\color{revcol} \color{revcolb}Ranking repeatedly against one fixed calibration set does not yield independent uniform $p$-values, so the comparators CTM and CTM-F of Section~4.1.3, which do that, are treated as empirical comparators without an established guarantee.}\color{revcol}
 \end{revblock}
+
+\noindent\emph{Distribution-free alarm calibration.} Conformal calibration also gives distribution-free guarantees for anomaly alarms \citep{dang2026fuzzyconformal} and for time-to-event estimates under competing risks \citep{dang2026confide}, and uncertainty measures have been used to reduce the false alarms of detection systems \citep{dang2026uncertainty}. These guarantees hold per decision or on average over a calibration distribution; they do not bound the probability of ever raising a false alarm over an unbounded monitoring campaign.
 
 \begin{table}[t]
 \centering
@@ -929,7 +934,7 @@ We use the released ambient-vibration records for the first ten test states: two
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_bridge.png}
-\caption{Schematic elevation of the Z24 bridge: a three-span prestressed concrete box-girder overpass, with the two central piers stiffly connected to the girder and column triplets at the abutments. Progressive damage was introduced by lowering the Koppigen pier in four stages, producing the settlement sequence analysed in experiment R2; the lowering was later reversed, which experiment R3 analyses. Accelerometer positions are indicative only. Drawing by the authors; dimensions follow the published description of the structure \citep{peeters2001z24,reynders2009z24}.}
+\caption{Schematic elevation of the Z24 bridge: a three-span prestressed concrete box-girder overpass, with the two central piers stiffly connected to the girder and column triplets at the abutments. Progressive damage was introduced by lowering the Koppigen pier in four stages, producing the settlement sequence analysed in experiment R2; the lowering was later reversed, which experiment R3 analyses. Accelerometer positions are indicative only. Drawing by the author; dimensions follow the published description of the structure \citep{peeters2001z24,reynders2009z24}.}
 \label{fig:bridge}
 \end{figure}
 
