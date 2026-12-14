@@ -34,7 +34,8 @@ def convert(year):
     for n in names:
         with z.open(n) as h:
             t = pcsv.read_csv(h, convert_options=pcsv.ConvertOptions(
-                include_columns=KEEP, include_missing_columns=True, column_types=types))
+                include_columns=KEEP, include_missing_columns=True, column_types=types,
+                null_values=["", "\\N", "NULL", "NaN", "nan"], strings_can_be_null=True))
         t = t.select(KEEP).cast(schema)
         w.write_table(t)
         rows += t.num_rows
