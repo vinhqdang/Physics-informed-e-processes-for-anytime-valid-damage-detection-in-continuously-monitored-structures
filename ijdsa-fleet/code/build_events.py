@@ -54,6 +54,7 @@ def main():
         s = pd.DataFrame({"model": g["model"].last(), "capacity_tb": g["capacity_tb"].max(),
                           "first": g["date"].min(), "last": g["date"].max(), "n_days": g.size(),
                           "failure": g["failure"].max()})
+        s["year"] = qkey(f)[0]
         fd = df.loc[df["failure"] == 1].groupby("serial_number")["date"].max()
         s["fail_date"] = fd
         sum_parts.append(s)
@@ -67,6 +68,9 @@ def main():
     dr = pd.DataFrame({"model": g2["model"].last(), "capacity_tb": g2["capacity_tb"].max(),
                        "first": g2["first"].min(), "last": g2["last"].max(), "n_days": g2["n_days"].sum(),
                        "failure": g2["failure"].max(), "fail_date": g2["fail_date"].max()})
+    nd = allq.rename_axis('serial_number').reset_index().pivot_table(index="serial_number", columns="year", values="n_days", aggfunc="sum")
+    for y in nd.columns:
+        dr[f"n_days_{y}"] = nd[y].reindex(dr.index).fillna(0).astype(int)
     dr.index.name = "serial_number"
     dr.reset_index().to_parquet(os.path.join(D, "drives.parquet"), index=False)
     pd.concat(ev_parts).to_parquet(os.path.join(D, "events.parquet"), index=False)
