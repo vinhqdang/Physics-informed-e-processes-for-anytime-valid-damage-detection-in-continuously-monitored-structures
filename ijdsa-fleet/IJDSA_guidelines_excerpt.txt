@@ -1,0 +1,101 @@
+Review paper: Systematic surveys or reviews.
+
+Regular paper: Original research involving new theories, methods, and technologies.
+
+Application paper: New technical developments, significant applications, lessons and high impact case studies.
+
+Manuscripts should be prepared in Springer’s LaTeX macro package with the formatting option “twocolumn” by following the instructions given below. Please follow the hyperlink “Submit online” on the right and upload all of your manuscript files.
+
+LaTeX and Online Submission
+
+All source files you upload in the online submission system will be automatically compiled into a single PDF file to be approved by you at the end of the submission process. While the compiled PDF will be used for peer-review purposes, your uploaded source files will be transferred to the publisher for publication upon acceptance.
+
+Please do not use subfolders for your LaTeX submission, e.g. for figures or bibliographic files. Further technical information on uploading and compiling your LaTeX submission can be found under
+
+Link
+
+Back to top
+Manuscript Submission
+Manuscript Submission
+
+Submission of a manuscript implies: that the work described has not been published before; that it is not under consideration for publication anywhere else; that its publication has been approved by all co-authors, if any, as well as by the responsible authorities – tacitly or explicitly – at the institute where the work has been carried out. The publisher will not be held legally responsible should there be any claims for compensation.
+
+Permissions
+
+Authors wishing to include figures, tables, or text passages that have already been published elsewhere are required to obtain permission from the copyright owner(s) for both the print and online format and to include evidence that such permission has been granted when submitting their papers. Any material received without such evidence will be assumed to originate from the authors.
+
+Online Submission
+
+Please follow the hyperlink “Submit manuscript” and upload all of your manuscript files following the instructions given on the screen.
+
+Source Files
+
+Please ensure you provide all relevant editable source files at every submission and revision. Failing to submit a complete set of editable source files will result in your article not being considered for review. For your manuscript text please always submit in common word processing formats such as .docx or LaTeX.
+
+Submitting Declarations
+
+Please note that Author Contribution information and Competing Interest information must be provided at submission via the submission interface. Only the information submitted via the interface will be used in the final published version. Please make sure that if you are an editorial board member and also a listed author that you also declare this information in the Competing Interest section of the interface.
+
+Please see the relevant sections in the submission guidelines for further information on these statements as well as possible other mandatory statements.
+
+Please note:
+
+It is the policy of the journal that no submission, or substantially overlapping submission, be published or be under review at another journal or conference at any time during the review process. Papers extending previously published conference papers are acceptable, as long as the journal submission provides a significant contribution beyond the conference paper. Such submissions are expected to contain additional original scientific contribution, to provide a more comprehensive coverage of the topic. When submitting authors must disclose the conference proceedings paper and outline the similarities/differences and be specific regarding what is contained in the additional material.
+
+Back to top
+Title Page
+
+Please make sure your title page contains the following information.
+
+Title
+
+The title should be concise and informative.
+
+Author information
+
+The name(s) of the author(s)
+The affiliation(s) of the author(s), i.e. institution, (department), city, (state), country
+A clear indication and an active e-mail address of the corresponding author
+If available, the 16-digit ORCID of the author(s)
+
+If address information is provided with the affiliation(s) it will also be published.
+
+For authors that are (temporarily) unaffiliated we will only capture their city and country of residence, not their e-mail address unless specifically requested.
+
+Large Language Models (LLMs), such as ChatGPT, do not currently satisfy our authorship criteria. Notably an attribution of authorship carries with it accountability for the work, which cannot be effectively applied to LLMs. Use of an LLM should be properly documented in the Methods section (and if a Methods section is not available, in a suitable alternative part) of the manuscript. The use of an LLM (or other AI-tool) for "AI assisted copy editing" purposes does not need to be declared. In this context, we define the term "AI assisted copy editing" as AI-assisted improvements to human-generated texts for readability and style, and to ensure that the texts are free of errors in grammar, spelling, punctuation and tone. These AI-assisted improvements may include wording and formatting changes to the texts, but do not include generative editorial work and autonomous content creation. In all cases, there must be human accountability for the final version of the text and agreement from the authors that the edits reflect their original work.
+
+Abstract
+
+Please provide an abstract of 150 to 250 words. The abstract should not contain any undefined abbreviations or unspecified references.
+
+For life science journals only (when applicable)
+
+Trial registration number and date of registration for prospectively registered trials
+Trial registration number and date of registration, followed by “retrospectively registered”, for retrospectively registered trials
+Keywords
+
+Please provide 4 to 6 keywords which can be used for indexing purposes.
+
+Statements and Declarations
+
+The following statements should be included under the heading "Statements and Declarations" for inclusion in the published paper. Please note that submissions that do not include relevant declarations will be returned as incomplete.
+
+Competing Interests: Authors are required to disclose financial or non-financial interests that are directly or indirectly related to the work submitted for publication. Please refer to “Competing Interests and Funding” below for more information on how to complete this section.
+
+Please see the relevant sections in the submission guidelines for further information as well as various examples of wording. Please revise/customize the sample statements according to your own needs.
+
+Back to top
+Text
+
+For LaTeX submissions we encourage authors to use the Springer Nature LaTeX template when preparing a submission.
+
+Please ensure you provide all relevant editable source files at every submission and revision.
+
+Text Formatting
+
+Manuscripts should be submitted in LaTeX. We recommend using Springer Nature’s LaTeX template and choosing the formatting option “[iicol]”.The submission should include the original source (including all style files and figures) and a PDF version of the compiled output.
+
+Word files are also accepted.
+
+Headings
+
