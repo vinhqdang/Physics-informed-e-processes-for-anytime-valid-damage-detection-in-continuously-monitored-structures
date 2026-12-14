@@ -26,7 +26,7 @@ def qkey(p):
 
 def main():
     files = sorted((f for f in glob.glob(os.path.join(D, "Q*_20*.parquet"))), key=qkey)
-    last = pd.DataFrame(columns=["serial_number"] + COLS + ["t"]).set_index("serial_number")
+    last = pd.DataFrame({c: pd.Series(dtype="float64") for c in COLS + ["t"]})
     sum_parts = []
     ev_parts = []
     for f in files:
@@ -39,8 +39,10 @@ def main():
         first = ~df["serial_number"].duplicated()
         inc = {}
         for c in COLS:
-            prev = df.groupby("serial_number")[c].shift(1)
-            prev[first] = df.loc[first, "serial_number"].map(last[c]).values
+            pv = df.groupby("serial_number")[c].shift(1).to_numpy(dtype="float64", copy=True)
+            fm = first.to_numpy()
+            pv[fm] = df.loc[fm, "serial_number"].map(last[c]).to_numpy(dtype="float64")
+            prev = pd.Series(pv, index=df.index)
             # carry forward missing values: compare with the last non-missing value
             prev = prev.groupby(df["serial_number"]).ffill() if prev.isna().any() else prev
             d = (df[c] - prev).clip(lower=0)
@@ -61,7 +63,7 @@ def main():
         # carry the last observed values (non-missing) and index
         lastq = df.groupby("serial_number")[COLS].last()
         lastq["t"] = g["t"].max()
-        last = lastq.combine_first(last)
+        last = lastq.astype("float64").combine_first(last)
         print(os.path.basename(f), "rows", len(df), "events", int(any_inc.sum()), flush=True)
     allq = pd.concat(sum_parts)
     g2 = allq.groupby(level=0)
