@@ -60,6 +60,22 @@ def main(methods=("pooled", "ctm", "ctmr")):
                              retired26_unflagged=float((~risk.loc[~fl, "seen26"]).mean()),
                              fa_rate=float(fh.mean()),
                              fa_rate_excl_fail26=float((fh & ~healthy_all["fail26"]).mean())))
+    # horizon-calibrated comparators: an alarm day >= 0 means flagged during 2024-2025
+    al = pd.read_parquet(os.path.join(ROOT, "results", "backblaze_baseline_alarms.parquet")).set_index("code")
+    cal = pd.read_csv(os.path.join(ROOT, "results", "backblaze_ctmr_calibration.csv"))
+    risk = dr[dr["model"].isin(cal["model"]) & (dr["failure"] == 0) & (dr["last"] >= end - 7)].copy()
+    risk["fail26"] = risk["drive_id"].isin(failed)
+    healthy_all = dr[dr["model"].isin(cal["model"]) & (dr["failure"] == 0)
+                     & (dr[["n_days_2024", "n_days_2025"]].sum(axis=1) > 0)].copy()
+    healthy_all["fail26"] = healthy_all["drive_id"].isin(failed)
+    for col in al.columns:
+        name, a = (col.split("@") + [np.nan])[:2]
+        fl = risk["code"].map(al[col]).fillna(-1) >= 0
+        fh = healthy_all["code"].map(al[col]).fillna(-1) >= 0
+        r1, r0 = risk.loc[fl, "fail26"].mean(), risk.loc[~fl, "fail26"].mean()
+        rows.append(dict(method=name, alpha=float(a), at_risk=len(risk), flagged=int(fl.sum()),
+                         fail26_flagged=r1, fail26_unflagged=r0, relative_risk=r1 / r0,
+                         fa_rate=float(fh.mean()), fa_rate_excl_fail26=float((fh & ~healthy_all["fail26"]).mean())))
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(ROOT, "results", "backblaze_followup.csv"), index=False)
     print(out.round(4).to_string(index=False))

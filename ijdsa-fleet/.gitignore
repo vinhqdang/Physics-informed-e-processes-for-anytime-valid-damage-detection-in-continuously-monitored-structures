@@ -1,3 +1,4 @@
 data/
 __pycache__/
 results/*_paths.parquet
+ijdsa-fleet/results/*_alarms.parquet

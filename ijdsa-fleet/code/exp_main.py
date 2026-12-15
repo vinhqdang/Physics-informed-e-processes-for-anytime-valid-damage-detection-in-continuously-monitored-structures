@@ -169,6 +169,31 @@ def solve_alloc(a, cF, A, lo, hi):
     return g(hi_nu)
 
 
+def empirical_alloc(models, idx, F, S, pi, cF, cD, A):
+    """Per-model alpha from the grid minimising estimated cost n_m (cF F_m + cD pi_m S_m) subject to
+    sum_i alpha_i <= A (Lagrangian bisection on nu; the guarantee only needs the budget)."""
+    n = np.bincount(idx, minlength=len(models)).astype(float)
+    cost = np.array([cF * F[m] + cD * pi[m] * S[m] for m in models])      # (M, len(ALPHAS))
+
+    def pick(nu):
+        j = np.argmin(cost + nu * ALPHAS[None, :], axis=1)
+        return ALPHAS[j]
+
+    a = pick(0.0)
+    if (n * a).sum() > A:
+        lo_nu, hi_nu = 0.0, 1.0
+        while (n * pick(hi_nu)).sum() > A:
+            hi_nu *= 2
+        for _ in range(100):
+            mid = 0.5 * (lo_nu + hi_nu)
+            if (n * pick(mid)).sum() > A:
+                lo_nu = mid
+            else:
+                hi_nu = mid
+        a = pick(hi_nu)
+    return a[idx]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("fleet", choices=list(FLEETS))
@@ -264,6 +289,20 @@ def main():
     cal["slope"] = [s_used[m] for m in models]
     cal["mean_shortfall_alpha01"] = [slopes[m][2][list(ALPHAS).index(0.01)] if m in slopes else np.nan
                                      for m in models]
+    # empirical curves on the calibration year: share of healthy drives flagged, F_m(alpha)
+    ch = cal_h[cal_h["model"].isin(models)]
+    if args.method == "pooled":
+        p_h = run_paths(cal_ev[cal_ev["code"].isin(ch["code"])], t0, mu_of_code)
+    else:
+        p_h = run_paths_ctm(cal_ev[cal_ev["code"].isin(ch["code"])], t0 - 1,
+                            adaptive=args.method == "ctmr")
+    mx_h = ch["code"].map(p_h.groupby("code")["lw"].max()).fillna(-np.inf).to_numpy()
+    F = {m: np.array([(mx_h[ch["model"].to_numpy() == m] >= np.log(1 / a)).mean() for a in ALPHAS])
+         for m in models}
+    S = {m: (slopes[m][2] if (m in slopes and slopes[m][1] >= 10) else pooled_means) for m in models}
+    for i, a in enumerate(ALPHAS):
+        cal[f"F_{a:g}"] = [F[m][i] for m in models]
+        cal[f"S_{a:g}"] = [S[m][i] for m in models]
     cal.to_csv(os.path.join(args.out, f"{args.fleet}_{args.method}_calibration.csv"))
     print(cal.round(5).to_string())
 
@@ -316,6 +355,7 @@ def main():
             pols["shrunk"] = solve_alloc(a_sh[idx], cF, A, lo, hi)
             rp = pi_m[idx]
             pols["risk_prop"] = np.clip(rp / rp.sum() * A, lo, hi)
+            pols["empirical"] = empirical_alloc(models, idx, F, S, cal["pi"], cF, cD, A)
             for name, al in pols.items():
                 ad = alarm_day(paths, codes, np.log(1.0 / al))
                 flagged = ad >= 0

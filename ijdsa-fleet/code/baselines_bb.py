@@ -46,7 +46,7 @@ def frames(files, cols):
 def prep(df, index, models):
     code = index.get_indexer(df["serial_number"])
     X = df[FEAT].astype(np.float32)
-    X["model"] = pd.Categorical(df["model"], categories=models)
+    X["model"] = pd.Categorical(df["model"].where(df["model"].isin(models)), categories=models)
     dd = df["date"].values.astype("datetime64[D]").astype(np.int64)
     return code, X, dd
 
@@ -166,6 +166,10 @@ def main():
                          median_lead=float(np.median(lead[det])) if det.any() else np.nan,
                          shortfall_days=float(sf.sum())))
 
+    alarms = pd.DataFrame({"code": mon_codes, "smart_rule": rule[mon_codes]})
+    for j, k in enumerate(keys):
+        alarms[f"{k[0]}@{k[1]}"] = first[mon_codes, j]
+    alarms.to_parquet(os.path.join(ROOT, "results", "backblaze_baseline_alarms.parquet"), index=False)
     summarise("smart_rule", np.nan, rule[mon_codes])
     for j, k in enumerate(keys):
         summarise(k[0], k[1], first[mon_codes, j])
