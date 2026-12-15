@@ -114,3 +114,13 @@ calibrated on one-year horizon and frozen for two years; fixed-grid conformal te
 
 Follow-up (RQ1b): drives flagged but not failed by 2025 are followed in 2026 Q1-Q3: relative risk
 of failure (flagged vs unflagged) and false-alarm rate excluding flagged drives that fail later.
+
+## v3: SCANIA scope test (code/exp_scania.py)
+
+Trucks split 40/20/40 (train/calibration/monitor). XGBoost score P(repair within 48 units) on
+readout-to-readout rates and histogram shares; per-vehicle ctmt monitor (burn-in 10, R = 10 readouts)
+versus quantile/LTT thresholds on calibration trucks' max score over the full study or up to t = 100.
+Result: per-vehicle monitor FA 24% at alpha = 0.01 (age-ranked score 14%); shuffled control 0.22%, so
+the excess comes from serial dependence (median lag-1 autocorrelation 0.28). Matched-horizon thresholds
+valid, short-horizon ones exceed the level about fivefold. CARE to Compare not added: Zenodo refused
+downloads from the compute environment.
