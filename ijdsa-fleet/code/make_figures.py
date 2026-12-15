@@ -33,7 +33,7 @@ plt.rcParams.update({
     "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2, "ytick.color": TEXT2,
     "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.4,
     "lines.markersize": 4.5, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5,
-    "legend.frameon": False, "ps.fonttype": 42, "savefig.dpi": 300,
+    "legend.frameon": False, "ps.fonttype": 42, "pdf.fonttype": 42, "savefig.dpi": 300,
 })
 
 
@@ -65,8 +65,8 @@ def fig1():
                 line(ax, d.alpha, d.fa_rate, m)
         a = np.array([5e-4, 0.3])
         ax.plot(a, a, color=TEXT2, lw=0.9, ls=(0, (2, 2)), zorder=0)
-        ax.text(2.2e-3, 3.0e-3, "realised = nominal", color=TEXT2, fontsize=6.5, rotation=31,
-                ha="center", va="bottom")
+        ax.text(4.0e-3, 3.2e-3, "realised = nominal", color=TEXT2, fontsize=6.5, rotation=31,
+                ha="center", va="top")
         ax.set_xscale("log")
         ax.set_yscale("log")
         ax.set_xlim(7e-4, 0.3)
@@ -99,7 +99,7 @@ def fig2():
     ax.set_xlabel("Share of non-failed drives flagged (2024–2025)")
     ax.set_ylabel("Share of failures flagged before failure")
     ax.set_ylim(0.2, 0.9)
-    ax.legend(loc="upper left", fontsize=6)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.42, -0.2), fontsize=5.6, ncol=2, columnspacing=0.8, handlelength=2.2)
     fig.tight_layout()
     save(fig, "Fig3")
 
