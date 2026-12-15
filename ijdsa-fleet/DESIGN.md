@@ -104,8 +104,8 @@ event-driven. The calibration year is used only for the allocation inputs (pi_m,
 Variants reported: pooled (v1), ctm (fixed step-calibrator grid), ctmr (adaptive, main).
 
 Fleets: Backblaze HDD 2023-2025 (main; follow-up 2026 Q1-Q3), Alibaba SSD 2018-2019 (6 models,
-475k drives, 16.3k failures; validity showcase, weak SMART precursors), SCANIA Component X and
-CARE to Compare (planned, small).
+475k drives, 16.3k failures; validity showcase, weak SMART precursors), SCANIA Component X
+(scope test). CARE to Compare dropped: Zenodo refused downloads from the compute environment.
 
 Comparators (RQ3): SMART first-increment rule; XGBoost daily classifier (Li et al. 2025 style) with
 (i) quantile threshold and (ii) Learn-then-Test threshold (Angelopoulos et al. 2025), both
