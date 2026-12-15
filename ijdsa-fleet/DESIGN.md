@@ -1,4 +1,4 @@
-# IJDSA application paper: design (draft v1, December 2026)
+# IJDSA application paper: design (draft v2, December 2026)
 
 Target: International Journal of Data Science and Analytics, "Applications" collection, Application paper.
 Format: Springer Nature LaTeX template, [iicol], numbered citations, abstract 150-250 words, 4-6 keywords,
@@ -81,3 +81,36 @@ bootstrap over drives for differences between policies.
 - Score too weak for some models (few counter increments before failure) -> report detection by model.
 - Label leakage -> variant without 5/187/197/198.
 - Heavy processing -> quarter-by-quarter streaming, keep only needed columns (parquet).
+
+
+## v2 changes (after the first real-data runs)
+
+Finding from v1: a monitor with a model-level null mean mu_m (calibrated on the first year)
+flags 2.0-3.2% of "healthy" Backblaze drives whatever alpha is (0.0001-0.2), and 0.3-0.9% of
+Alibaba SSDs. The flagged drives have sustained counter growth (median 11 event days in
+monitoring); 36% of drives with counter events in the calibration year are flagged. The pooled
+null is wrong for a heterogeneous fleet, and the failure label misses degrading drives that are
+kept in service.
+
+Method (v2): per-drive exchangeability null. Under H0 the daily scores of one drive are
+exchangeable (any drive-specific, possibly random, rate). Conservative conformal p-values
+p_t = #{s<=t: X_s >= X_t}/(t+1) (p = 1 on zero days); predictable step calibrators
+f_t(p) = 1 - delta_t + delta_t 1{p <= c_t}/c_t with c_t = (k_t+1)/(t+1), delta_t = min(rho c_t, 0.9)
+(k_t = past events), mixture over rho in {1,...,300} and over start times every 90 observed days.
+Validity: f_t non-increasing with integral one and predictable, so the product is dominated by a
+test martingale of smoothed conformal p-values (Ville). Ranks use the drive's whole history; bets
+start at the first monitoring day. Zero-day factors are deterministic, so computation is
+event-driven. The calibration year is used only for the allocation inputs (pi_m, detectability).
+Variants reported: pooled (v1), ctm (fixed step-calibrator grid), ctmr (adaptive, main).
+
+Fleets: Backblaze HDD 2023-2025 (main; follow-up 2026 Q1-Q3), Alibaba SSD 2018-2019 (6 models,
+475k drives, 16.3k failures; validity showcase, weak SMART precursors), SCANIA Component X and
+CARE to Compare (planned, small).
+
+Comparators (RQ3): SMART first-increment rule; XGBoost daily classifier (Li et al. 2025 style) with
+(i) quantile threshold and (ii) Learn-then-Test threshold (Angelopoulos et al. 2025), both
+calibrated on one-year horizon and frozen for two years; fixed-grid conformal test martingale
+(ctm, close to Vovk-style CTMs / Shaer et al. 2026); pooled-null e-process (v1).
+
+Follow-up (RQ1b): drives flagged but not failed by 2025 are followed in 2026 Q1-Q3: relative risk
+of failure (flagged vs unflagged) and false-alarm rate excluding flagged drives that fail later.
