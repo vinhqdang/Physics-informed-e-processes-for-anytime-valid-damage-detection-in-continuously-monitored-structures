@@ -23,7 +23,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from monitor import bet_grid, monitor_log_wealth
+from monitor import bet_grid, monitor_log_wealth, ctm_log_wealth, ctm_rate_log_wealth
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -101,6 +101,32 @@ def run_paths(ev_sub, t_offset, mu_of_code, R=90):
                          "lw": np.concatenate(out_lw)})
 
 
+def run_paths_ctm(ev_sub, s0_of_code, R=90, adaptive=False):
+    """Per-drive exchangeability monitor; ranks use the drive's whole history in ev_sub, bets start
+    after observed index s0_of_code[code]. Returns running-max log-wealth at event days after s0."""
+    out_code, out_day, out_lw = [], [], []
+    codes = ev_sub["code"].to_numpy()
+    days = ev_sub["day"].to_numpy()
+    ts = ev_sub["t"].to_numpy()
+    xs = ev_sub["x"].to_numpy()
+    bounds = np.flatnonzero(np.r_[True, codes[1:] != codes[:-1], True])
+    for a, b in zip(bounds[:-1], bounds[1:]):
+        c = codes[a]
+        s0 = s0_of_code[c]
+        t = ts[a:b]
+        if t[-1] <= s0:
+            continue
+        lw = ctm_rate_log_wealth(t, s0=s0, R=R) if adaptive else ctm_log_wealth(t, xs[a:b], s0=s0, R=R)
+        keep = t > s0
+        out_code.append(np.full(keep.sum(), c))
+        out_day.append(days[a:b][keep])
+        out_lw.append(np.maximum.accumulate(lw[keep]))
+    if not out_code:
+        return pd.DataFrame(columns=["code", "day", "lw"])
+    return pd.DataFrame({"code": np.concatenate(out_code), "day": np.concatenate(out_day),
+                         "lw": np.concatenate(out_lw)})
+
+
 def alarm_day(paths, codes, thresh):
     """First day on which running-max log-wealth >= thresh[i] for drive codes[i]; -1 if never."""
     res = np.full(len(codes), -1, dtype=np.int64)
@@ -151,6 +177,8 @@ def main():
     ap.add_argument("--min-drives", type=int, default=500)
     ap.add_argument("--W", type=int, default=30)
     ap.add_argument("--max-drives", type=int, default=0, help="subsample for a quick test")
+    ap.add_argument("--method", choices=["pooled", "ctm", "ctmr"], default="ctmr",
+                    help="pooled: model-level mean null (mu_m); ctm: per-drive exchangeability null")
     args = ap.parse_args()
     cfg = FLEETS[args.fleet]
     os.makedirs(args.out, exist_ok=True)
@@ -202,7 +230,11 @@ def main():
     # detectability slope from calibration-year failures (clock = observed days since study start)
     t0 = np.zeros(ncode, dtype=np.int64)
     cf = cal_fail[cal_fail["model"].isin(models)]
-    p_cal = run_paths(cal_ev[cal_ev["code"].isin(cf["code"])], t0, mu_of_code)
+    if args.method == "pooled":
+        p_cal = run_paths(cal_ev[cal_ev["code"].isin(cf["code"])], t0, mu_of_code)
+    else:
+        p_cal = run_paths_ctm(cal_ev[cal_ev["code"].isin(cf["code"])], t0 - 1,
+                              adaptive=args.method == "ctmr")
     X = np.log(1.0 / ALPHAS)
     slopes = {}
     pooled = []
@@ -232,16 +264,20 @@ def main():
     cal["slope"] = [s_used[m] for m in models]
     cal["mean_shortfall_alpha01"] = [slopes[m][2][list(ALPHAS).index(0.01)] if m in slopes else np.nan
                                      for m in models]
-    cal.to_csv(os.path.join(args.out, f"{args.fleet}_calibration.csv"))
+    cal.to_csv(os.path.join(args.out, f"{args.fleet}_{args.method}_calibration.csv"))
     print(cal.round(5).to_string())
 
     # ---- monitoring ----
     mon = mon_pop[mon_pop["model"].isin(models)].copy()
     t_off = np.zeros(ncode, dtype=np.int64)
     t_off[dr["code"]] = dr["n_cal"]          # clock restarts at the first monitoring day
-    mev = ev[(ev["day"] >= split) & ev["code"].isin(mon["code"])]
-    paths = run_paths(mev, t_off, mu_of_code)
-    paths.to_parquet(os.path.join(args.out, f"{args.fleet}_paths.parquet"), index=False)
+    if args.method == "pooled":
+        mev = ev[(ev["day"] >= split) & ev["code"].isin(mon["code"])]
+        paths = run_paths(mev, t_off, mu_of_code)
+    else:   # whole history for ranks, bets from the first monitoring day
+        paths = run_paths_ctm(ev[ev["code"].isin(mon["code"])], t_off - 1,
+                              adaptive=args.method == "ctmr")
+    paths.to_parquet(os.path.join(args.out, f"{args.fleet}_{args.method}_paths.parquet"), index=False)
     codes = mon["code"].to_numpy()
     maxlw = paths.groupby("code")["lw"].max().reindex(codes).fillna(-np.inf).to_numpy()
     mon["maxlw"] = maxlw
@@ -257,7 +293,7 @@ def main():
             rq1.append(dict(model=m, alpha=a, healthy=n, flagged=k, rate=k / max(n, 1)))
         rq1.append(dict(model="ALL", alpha=a, healthy=int(hmask.sum()),
                         flagged=int(flag[hmask].sum()), rate=flag[hmask].mean()))
-    pd.DataFrame(rq1).to_csv(os.path.join(args.out, f"{args.fleet}_rq1_validity.csv"), index=False)
+    pd.DataFrame(rq1).to_csv(os.path.join(args.out, f"{args.fleet}_{args.method}_rq1_validity.csv"), index=False)
 
     # RQ2: allocation
     N = len(mon)
@@ -293,7 +329,7 @@ def main():
                                 median_lead=float(np.median(lead[det])) if det.any() else np.nan,
                                 shortfall_days=float(sf.sum()), cost=cost))
     rq2 = pd.DataFrame(res)
-    rq2.to_csv(os.path.join(args.out, f"{args.fleet}_rq2_allocation.csv"), index=False)
+    rq2.to_csv(os.path.join(args.out, f"{args.fleet}_{args.method}_rq2_allocation.csv"), index=False)
     print(pd.DataFrame(rq1).query("model=='ALL'").to_string(index=False))
     print(rq2.round(3).to_string(index=False))
 

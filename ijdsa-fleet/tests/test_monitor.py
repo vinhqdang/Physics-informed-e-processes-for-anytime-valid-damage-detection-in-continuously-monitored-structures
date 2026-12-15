@@ -52,3 +52,62 @@ def test_detects_burst():
 def test_score_bounds():
     s = score(np.array([[0, 0, 0], [1, 0, 0], [1000, 50, 3]]), c=3.0)
     assert s[0] == 0 and 0 < s[1] < 1 and s[2] == 1
+
+
+def test_ctm_matches_dense():
+    from monitor import ctm_log_wealth, ctm_bets, ctm_factor
+    rng = np.random.default_rng(3)
+    T = 300
+    x = np.where(rng.random(T) < 0.03, rng.random(T), 0.0)
+    t_ev = np.flatnonzero(x > 0)
+    lw = ctm_log_wealth(t_ev, x[t_ev], s0=20, R=50)
+    d, c = ctm_bets()
+    # dense brute force
+    p = np.array([np.count_nonzero(x[: t + 1] >= x[t]) / (t + 1) for t in range(T)])
+    f = ctm_factor(p, d, c)
+    for j, t in enumerate(t_ev):
+        if t <= 20:
+            continue
+        tot = 0.0
+        for kk, s in enumerate(range(20, t, 50)):
+            w = 1.0 / ((kk + 1) * (kk + 2))
+            tot += w * np.prod(f[s + 1: t + 1], axis=0).mean()
+        assert np.isclose(lw[j], np.log(tot), rtol=1e-8, atol=1e-8)
+
+
+def test_ctm_valid_heterogeneous_rates():
+    """Exchangeable streams with drive-specific random rates: P(ever >= 1/alpha) <= alpha."""
+    from monitor import ctm_log_wealth
+    rng = np.random.default_rng(4)
+    alpha, n, T, hits = 0.05, 3000, 700, 0
+    for _ in range(n):
+        r = rng.choice([0.0005, 0.005, 0.05])
+        x = np.where(rng.random(T) < r, rng.random(T), 0.0)
+        t_ev = np.flatnonzero(x > 0)
+        if t_ev.size and ctm_log_wealth(t_ev, x[t_ev], s0=-1).max() >= np.log(1 / alpha):
+            hits += 1
+    assert hits / n <= alpha + 3 * np.sqrt(alpha * (1 - alpha) / n)
+
+
+def test_ctm_detects_rate_increase():
+    from monitor import ctm_log_wealth
+    rng = np.random.default_rng(5)
+    T = 600
+    x = np.where(rng.random(T) < 0.002, 1.0, 0.0)
+    x[500:] = np.where(rng.random(100) < 0.2, rng.random(100), 0.0)
+    t_ev = np.flatnonzero(x > 0)
+    assert ctm_log_wealth(t_ev, x[t_ev]).max() >= np.log(100)
+
+
+def test_ctm_rate_valid_and_powerful():
+    from monitor import ctm_rate_log_wealth
+    rng = np.random.default_rng(6)
+    alpha, n, T, hits = 0.05, 3000, 700, 0
+    for _ in range(n):
+        r = rng.choice([0.0005, 0.005, 0.05])
+        t_ev = np.flatnonzero(rng.random(T) < r)
+        if t_ev.size and ctm_rate_log_wealth(t_ev).max() >= np.log(1 / alpha):
+            hits += 1
+    assert hits / n <= alpha + 3 * np.sqrt(alpha * (1 - alpha) / n)
+    t_ev = np.array([387, 388, 389, 390])          # quiet drive, burst before failure
+    assert ctm_rate_log_wealth(t_ev, s0=362).max() >= np.log(100)
