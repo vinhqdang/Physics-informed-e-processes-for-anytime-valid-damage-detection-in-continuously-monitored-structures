@@ -22,7 +22,7 @@ D = os.path.join(ROOT, "data", "derived")
 ALPHAS = [0.1, 0.05, 0.01, 0.001]
 
 
-def main(methods=("pooled", "ctm", "ctmr")):
+def main(methods=("pooled", "ctm", "ctmt")):
     cfg = FLEETS["backblaze"]
     split, end = day(cfg["split"]), day(cfg["end"])
     dr = pd.read_parquet(os.path.join(D, "drives.parquet"))
@@ -62,7 +62,7 @@ def main(methods=("pooled", "ctm", "ctmr")):
                              fa_rate_excl_fail26=float((fh & ~healthy_all["fail26"]).mean())))
     # horizon-calibrated comparators: an alarm day >= 0 means flagged during 2024-2025
     al = pd.read_parquet(os.path.join(ROOT, "results", "backblaze_baseline_alarms.parquet")).set_index("code")
-    cal = pd.read_csv(os.path.join(ROOT, "results", "backblaze_ctmr_calibration.csv"))
+    cal = pd.read_csv(os.path.join(ROOT, "results", "backblaze_ctmt_calibration.csv"))
     risk = dr[dr["model"].isin(cal["model"]) & (dr["failure"] == 0) & (dr["last"] >= end - 7)].copy()
     risk["fail26"] = risk["drive_id"].isin(failed)
     healthy_all = dr[dr["model"].isin(cal["model"]) & (dr["failure"] == 0)

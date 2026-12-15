@@ -142,31 +142,36 @@ def ctm_log_wealth(t_ev, x_ev, s0=-1, deltas=DELTAS, cs=CS, R=R_START):
     return mixture_log_wealth(t_ev, log_up, log_dec, s0, R)
 
 
-# Adaptive version (main method). The bet on day t is predictable: with k_t events before day t,
-# c_t = (k_t + 1) / (t + 1) (an event's conservative p-value never exceeds it) and
-# delta_t = min(rho c_t, DELTA_MAX). Event day factor 1 - delta_t + delta_t / c_t (about 1 + rho),
-# zero day factor 1 - delta_t (about 1 - rho * past rate): a sequential test of "the drive's event
-# rate rose by a factor of about 1 + rho" against "its days are exchangeable". Mixture over rho
-# and over start times s = s0 + kR.
-RHOS = np.array([1.0, 3.0, 10.0, 30.0, 100.0, 300.0])
+# Time-scaled bet grid (main method). Bets are fixed functions of t, hence predictable in any
+# filtration: c_t = min(m/(t+1), 1), delta_t = min(rho c_t, DELTA_MAX) for m in M_GRID, rho in RHOS.
+# With a conservative p-value an event is a hit when #{s<=t: X_s >= X_t} <= m, i.e. for every
+# m above the drive's count of past events with a score at least as large. Because each f_t is
+# non-increasing in p and fixed in advance, the product over conservative p-values is bounded by
+# the product over smoothed conformal p-values, a test martingale under exchangeability (Ville).
+# The mixture over m adapts to the drive's own base rate without estimating it.
+M_GRID = np.array([1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0])
+RHOS = np.array([1.0, 3.0, 10.0, 30.0, 100.0])
 DELTA_MAX = 0.9
 
 
-def ctm_rate_log_wealth(t_ev, s0=-1, rhos=RHOS, R=R_START):
-    """Log-wealth of the adaptive per-drive exchangeability monitor at each event day."""
+def ctm_time_log_wealth(t_ev, x_ev, s0=-1, m_grid=M_GRID, rhos=RHOS, R=R_START):
+    """Log-wealth of the time-scaled per-drive exchangeability monitor at each event day."""
     out = np.full(t_ev.size, -np.inf)
     if t_ev.size == 0 or t_ev[-1] <= s0:
         return out
+    m, r = np.meshgrid(m_grid, rhos, indexing="ij")
+    m, r = m.ravel(), r.ravel()
+    L = m.size
     T = int(t_ev[-1]) + 1
-    tt = np.arange(T)
-    is_ev = np.zeros(T, dtype=bool)
-    is_ev[t_ev] = True
-    k_before = np.cumsum(is_ev) - is_ev            # events strictly before day t
-    c = (k_before + 1.0) / (tt + 1.0)
-    delta = np.minimum(rhos[None, :] * c[:, None], DELTA_MAX)
-    logf = np.where(is_ev[:, None], np.log1p(delta * (1.0 / c[:, None] - 1.0)), np.log1p(-delta))
-    C = np.concatenate([np.zeros((1, rhos.size)), np.cumsum(logf, axis=0)])  # C[t+1] = sum_{u<=t}
-    L = rhos.size
+    tt = np.arange(T, dtype=float)
+    c = np.minimum(m[None, :] / (tt[:, None] + 1.0), 1.0)
+    delta = np.minimum(r[None, :] * c, DELTA_MAX)
+    logf = np.log1p(-delta)                                   # zero days (p = 1)
+    n_ge = np.array([np.count_nonzero(x_ev[: j + 1] >= x_ev[j]) for j in range(t_ev.size)])
+    hit = n_ge[:, None] <= m[None, :]                          # p <= c  <=>  n_ge <= m (if m < t+1)
+    hit |= c[t_ev] >= 1.0
+    logf[t_ev] = np.log(1.0 - delta[t_ev] + delta[t_ev] * hit / c[t_ev])
+    C = np.concatenate([np.zeros((1, L)), np.cumsum(logf, axis=0)])
     for j, t in enumerate(t_ev):
         if t <= s0:
             continue
@@ -174,6 +179,6 @@ def ctm_rate_log_wealth(t_ev, s0=-1, rhos=RHOS, R=R_START):
         s = s0 + ks * R
         logw = C[t + 1][None, :] - C[s + 1]
         w = 1.0 / ((ks + 1.0) * (ks + 2.0))
-        m = logw.max()
-        out[j] = m + np.log(np.sum(w[:, None] * np.exp(logw - m)) / L)
+        mx = logw.max()
+        out[j] = mx + np.log(np.sum(w[:, None] * np.exp(logw - mx)) / L)
     return out

@@ -23,7 +23,7 @@ import os
 import numpy as np
 import pandas as pd
 
-from monitor import bet_grid, monitor_log_wealth, ctm_log_wealth, ctm_rate_log_wealth
+from monitor import bet_grid, monitor_log_wealth, ctm_log_wealth, ctm_time_log_wealth
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -116,7 +116,7 @@ def run_paths_ctm(ev_sub, s0_of_code, R=90, adaptive=False):
         t = ts[a:b]
         if t[-1] <= s0:
             continue
-        lw = ctm_rate_log_wealth(t, s0=s0, R=R) if adaptive else ctm_log_wealth(t, xs[a:b], s0=s0, R=R)
+        lw = ctm_time_log_wealth(t, xs[a:b], s0=s0, R=R) if adaptive else ctm_log_wealth(t, xs[a:b], s0=s0, R=R)
         keep = t > s0
         out_code.append(np.full(keep.sum(), c))
         out_day.append(days[a:b][keep])
@@ -202,7 +202,7 @@ def main():
     ap.add_argument("--min-drives", type=int, default=500)
     ap.add_argument("--W", type=int, default=30)
     ap.add_argument("--max-drives", type=int, default=0, help="subsample for a quick test")
-    ap.add_argument("--method", choices=["pooled", "ctm", "ctmr"], default="ctmr",
+    ap.add_argument("--method", choices=["pooled", "ctm", "ctmt"], default="ctmt",
                     help="pooled: model-level mean null (mu_m); ctm: per-drive exchangeability null")
     args = ap.parse_args()
     cfg = FLEETS[args.fleet]
@@ -259,7 +259,7 @@ def main():
         p_cal = run_paths(cal_ev[cal_ev["code"].isin(cf["code"])], t0, mu_of_code)
     else:
         p_cal = run_paths_ctm(cal_ev[cal_ev["code"].isin(cf["code"])], t0 - 1,
-                              adaptive=args.method == "ctmr")
+                              adaptive=args.method == "ctmt")
     X = np.log(1.0 / ALPHAS)
     slopes = {}
     pooled = []
@@ -295,7 +295,7 @@ def main():
         p_h = run_paths(cal_ev[cal_ev["code"].isin(ch["code"])], t0, mu_of_code)
     else:
         p_h = run_paths_ctm(cal_ev[cal_ev["code"].isin(ch["code"])], t0 - 1,
-                            adaptive=args.method == "ctmr")
+                            adaptive=args.method == "ctmt")
     mx_h = ch["code"].map(p_h.groupby("code")["lw"].max()).fillna(-np.inf).to_numpy()
     F = {m: np.array([(mx_h[ch["model"].to_numpy() == m] >= np.log(1 / a)).mean() for a in ALPHAS])
          for m in models}
@@ -315,7 +315,7 @@ def main():
         paths = run_paths(mev, t_off, mu_of_code)
     else:   # whole history for ranks, bets from the first monitoring day
         paths = run_paths_ctm(ev[ev["code"].isin(mon["code"])], t_off - 1,
-                              adaptive=args.method == "ctmr")
+                              adaptive=args.method == "ctmt")
     paths.to_parquet(os.path.join(args.out, f"{args.fleet}_{args.method}_paths.parquet"), index=False)
     codes = mon["code"].to_numpy()
     maxlw = paths.groupby("code")["lw"].max().reindex(codes).fillna(-np.inf).to_numpy()

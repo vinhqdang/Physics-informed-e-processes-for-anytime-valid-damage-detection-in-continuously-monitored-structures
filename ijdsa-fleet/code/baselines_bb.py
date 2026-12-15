@@ -59,7 +59,7 @@ def main():
     cfg = FLEETS["backblaze"]
     split, end = day(cfg["split"]), day(cfg["end"])
     dr, ev = load("backblaze", ROOT)
-    cal = pd.read_csv(os.path.join(ROOT, "results", "backblaze_ctmr_calibration.csv"))
+    cal = pd.read_csv(os.path.join(ROOT, "results", "backblaze_ctmt_calibration.csv"))
     models = list(cal["model"])
     index = pd.Index(dr["drive_id"])
     code_of = dr.set_index("drive_id")["code"]

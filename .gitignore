@@ -225,3 +225,9 @@ amms-budget/paper/*.aux
 amms-budget/paper/*.log
 amms-budget/paper/*.blg
 amms-budget/paper/*.out
+ijdsa-fleet/manuscript/*.aux
+ijdsa-fleet/manuscript/*.log
+ijdsa-fleet/manuscript/*.bbl
+ijdsa-fleet/manuscript/*.blg
+ijdsa-fleet/manuscript/*.out
+ijdsa-fleet/manuscript/*-eps-converted-to.pdf

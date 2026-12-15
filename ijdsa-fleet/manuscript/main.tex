@@ -1,0 +1,305 @@
+\documentclass[pdflatex,sn-mathphys-num,iicol]{sn-jnl}
+
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{url}%
+
+\theoremstyle{thmstyleone}%
+\newtheorem{proposition}{Proposition}%
+\theoremstyle{thmstyletwo}%
+\newtheorem{remark}{Remark}%
+
+\raggedbottom
+
+\begin{document}
+
+\title[Anytime-valid failure monitoring of storage fleets]{Anytime-valid failure monitoring of large storage fleets: per-drive exchangeability e-processes versus horizon-calibrated alarms}
+
+\author*[1]{\fnm{Quang-Vinh} \sur{Dang}}\email{vinh.dq4@buv.edu.vn}
+
+\affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
+
+\abstract{Operators of large storage fleets flag drives for replacement from SMART counters, and every alarm on a healthy drive costs a pull, a rebuild or an inspection. Most failure predictors calibrate their alarm threshold on a fixed period, while drives are monitored for years. We study alarms whose false-alarm guarantee holds over the whole, open-ended monitoring period. The data are 390,229 hard disk drives of 29 models monitored by Backblaze from 2023 to 2025, with a nine-month follow-up in 2026, and 475,056 solid-state drives of six models from Alibaba Cloud (2018--2019). An e-process that compares each drive with the mean behaviour of its model flags 2.2--3.0\% of non-failed drives at every nominal level from 0.001 to 0.1, because drives within a model differ. We therefore test, for each drive, whether its own sequence of counter increments is exchangeable, using conservative conformal p-values and a betting rule whose bet sizes scale with time. The guarantee needs no calibration data and no model of the drive's failure rate, and the monitor runs on event days only. At level 0.01 it flagged 0.86\% of non-failed Backblaze drives and 0.05\% of Alibaba drives. Gradient-boosted classifiers calibrated by quantiles or by Learn-then-Test on one year exceeded their nominal level by factors of 1.3 to 4.7 over two years. Drives that the monitor flagged without a recorded failure were @FU_CTMT_RR@ times more likely than unflagged drives to fail in the following nine months. Splitting the fleet budget across drive models changed costs by less than 8\%.}
+
+\keywords{Anytime-valid inference, E-process, Conformal test martingale, Predictive maintenance, Hard disk drive failure, False-alarm control}
+
+\maketitle
+
+\section{Introduction}\label{sec1}
+
+Cloud storage providers run hundreds of thousands of drives and replace the ones that look likely to fail. Self-Monitoring, Analysis and Reporting Technology (SMART) exposes counters such as reallocated sectors, pending sectors and uncorrectable errors, and a rise in these counters is the classic warning sign~\cite{hughes2002improved,murray2005machine}. Two decades of work have turned SMART logs into failure predictors, from rank-sum tests~\cite{hughes2002improved} and multiple-instance learning~\cite{murray2005machine} to tree ensembles~\cite{botezatu2016predicting,li2025explainable}, deep networks~\cite{ahmed2025survival} and pre-trained transformers~\cite{han2025diskadapt}; a recent survey covers the field~\cite{chakraborttii2026survey}.
+
+These predictors are evaluated by per-day or per-window detection and false-alarm rates on a held-out period, and their alarm threshold is set on a calibration period of fixed length. An operator, however, keeps a drive under watch for years. A threshold that flags 1\% of healthy drives over one year can flag more over two, and drift in the fleet adds to that~\cite{han2020adaptive,lyu2026recycle}. The quantity that matters to the operator is the probability that a healthy drive is ever flagged during its service life, and it is rarely reported.
+
+Anytime-valid inference controls exactly this quantity. An e-process is a non-negative process whose expected value under the null is at most one at every stopping time; by Ville's inequality~\cite{ville1939}, the probability that it ever exceeds $1/\alpha$ is at most $\alpha$, however long it runs~\cite{ramdas2023game,vovk2021evalues,howard2021timeuniform}. E-processes have been used for software deployment monitoring~\cite{lindon2022rapid} and conformal martingales for drift detection in process control~\cite{zhang2025semi}, and an earlier study by the author applied physics-informed e-processes to structural health monitoring under a lifetime false-alarm budget~\cite{dang2026phase}. We are not aware of a test of anytime-valid alarms on a large physical fleet with real failure records.
+
+This paper reports such a test on two public fleets: 390,229 Backblaze hard disk drives (HDDs) observed daily from 2023 to 2025 and followed up to September 2026~\cite{backblaze2026drivestats}, and 475,056 Alibaba solid-state drives (SSDs) observed daily in 2018 and 2019~\cite{xu2021general,alibaba2021ssd}. The application raised a problem that simulations do not show. The natural null hypothesis, that a healthy drive's counters rise no faster than the average healthy drive of its model, is false for a sizeable minority of drives that are kept in service. A monitor built on it flags a fixed share of the fleet whatever the nominal level. We replace it with a per-drive null, exchangeability of the drive's own daily scores, and monitor it with a conformal test martingale~\cite{vovk2003exchangeability,vovk2021testing,volkhonskiy2017inductive} adapted to sparse counter data.
+
+The contributions are as follows.
+\begin{enumerate}
+\item We show on two fleets that a model-level null fails: realised false-alarm rates of 2.2--3.2\% (HDD) and 0.3--0.9\% (SSD) that barely depend on the nominal level, driven by drives whose counters rise steadily without a recorded failure.
+\item We give a per-drive exchangeability monitor with time-scaled bets. Its guarantee holds for any drive-specific and possibly random event rate, needs no calibration data, and its computation touches only the days on which a counter increases (Proposition~\ref{prop1}).
+\item We compare it with horizon-calibrated alarms: a SMART rule and gradient-boosted classifiers~\cite{chen2016xgboost,li2025explainable} with quantile and Learn-then-Test~\cite{angelopoulos2025ltt} thresholds. The latter exceed their nominal level once monitoring outlasts the calibration year.
+\item A follow-up in 2026 shows that most alarms on drives without a recorded failure are early warnings, and we measure how much splitting a fleet budget across drive models is worth.
+\end{enumerate}
+
+Section~\ref{sec2} reviews related work, Section~\ref{sec3} describes the data, Section~\ref{sec4} the methods and Section~\ref{sec5} the results. Section~\ref{sec6} discusses practical use and limitations, and Section~\ref{sec7} concludes.
+
+\section{Related work}\label{sec2}
+
+\paragraph{Drive failure prediction.} Hughes et al.~\cite{hughes2002improved} and Murray et al.~\cite{murray2005machine} showed that SMART counters predict HDD failures at false-alarm rates near 0.1--1\% per drive over the test period. Since the Backblaze data became public, studies have used random forests and gradient boosting~\cite{botezatu2016predicting,li2025explainable}, anomaly detection and feature selection~\cite{yang2021evaluating}, cost-aware deep networks~\cite{ahmed2025survival}, stream mining for drift~\cite{han2020adaptive} and transfer across drive models~\cite{han2025diskadapt}. Xu et al.~\cite{xu2021general} released the Alibaba SSD data and found that the useful SMART attributes differ by drive model. Siemroth and Park~\cite{siemroth2026manufacturer} found large reliability differences between manufacturers after adjustment for age and capacity, and Lyu et al.~\cite{lyu2026recycle} studied retraining under drift for AIOps tasks including Backblaze failure prediction. All of these fix the threshold on a calibration or validation window and report rates over a test window of fixed length.
+
+\paragraph{Distribution-free alarm calibration.} Conformal prediction and its risk-control extensions give finite-sample guarantees without a model of the data. Learn-then-Test~\cite{angelopoulos2025ltt} selects a threshold whose risk is controlled with high probability, and conformal anomaly detection controls a per-test false-positive rate in predictive maintenance~\cite{kundacina2025conformal}. The author has used conformal calibration for graph-based intrusion detection~\cite{dang2026fuzzyconformal} and for competing-risk estimation~\cite{dang2026confide}. These guarantees hold for a fixed horizon or a fixed test point, not for a stream monitored indefinitely.
+
+\paragraph{E-processes and conformal martingales.} Testing by betting builds e-processes from products of bets on each new observation~\cite{ramdas2023game,waudbysmith2024betting}. Conformal test martingales bet on conformal p-values, which are independent and uniform when the data are exchangeable, and so test exchangeability online~\cite{vovk2003exchangeability,vovk2021testing}; inductive variants detect change points~\cite{volkhonskiy2017inductive}. Our monitor is a conformal test martingale with a bet schedule designed for sparse event data and a start-time mixture for late changes, used here on large fleets.
+
+\section{Data}\label{sec3}
+
+\paragraph{Backblaze HDD.} Backblaze publishes one record per operational drive per day, with model, capacity, a failure flag set on the drive's last day, and raw and normalised SMART attributes~\cite{backblaze2026drivestats}. We processed the daily files for 2023--2025 (314 million drive-days) and kept the raw values of attributes 5 (reallocated sectors), 187 (reported uncorrectable errors), 197 (current pending sectors) and 198 (offline uncorrectable). For the follow-up we read the failure flags of 2026 Q1--Q3. A failure in Backblaze is a removal from service for a hardware fault, which includes proactive pulls triggered by the same SMART attributes; part of any detection therefore re-finds the operator's own policy. Drives of models with at least 500 drives in the monitoring period and at least 200 drive-years in the calibration year were monitored (29 models).
+
+\paragraph{Alibaba SSD.} The Alibaba data contain daily SMART records of six SSD models in 2018 and 2019 and a list of 16,305 failures with time stamps~\cite{xu2021general,alibaba2021ssd}. Disk identifiers are unique within a model only, so a drive is identified by model and identifier. For each SMART counter we compared the daily rate of increments on drives that later failed with that on drives that did not, in a 2018 sample, and kept the counters whose rate was at least ten times higher on failing drives: 5, 170, 181, 182, 183, 184, 187, 197 and 198.
+
+\paragraph{Score and split.} For drive $i$ on its $t$-th observed day ($t=0,1,\dots$; missing days are skipped), let $\Delta_{ik}(t)\ge 0$ be the increase of counter $k$ since the drive's last report (decreases count as zero, and a missing value is compared with the last non-missing one). The daily score is
+\begin{equation}
+X_i(t) = \min\Big\{1,\ \tfrac{1}{3}\textstyle\sum_k \log\big(1+\Delta_{ik}(t)\big)\Big\} \in [0,1].
+\end{equation}
+Most scores are zero: 601,013 of 314 million Backblaze drive-days and 211,152 of 273 million Alibaba drive-days are positive. We call a day with a positive score an event. The first year of each fleet (Backblaze 2023, Alibaba 2018) is the calibration year, used only for the inputs of the budget allocation and for training and calibrating comparators. The remaining years are monitored prospectively. Table~\ref{tab1} summarises the two fleets.
+
+\begin{table}[h]
+\caption{The two fleets. Monitored drives are drives of the retained models that report in the monitoring period and had not failed before it}\label{tab1}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lrr}
+\toprule
+ & Backblaze HDD & Alibaba SSD \\
+\midrule
+Period & 2023--2025 & 2018--2019 \\
+Drives (all) & 390,229 & 475,056 \\
+Drive models (all / monitored) & 94 / 29 & 6 / 6 \\
+Drive-days (millions) & 314.5 & 273.1 \\
+Calibration year & 2023 & 2018 \\
+\quad drives / failures & 290,299 / 4,352 & 456,567 / 5,259 \\
+Monitoring period & 2024--2025 & 2019 \\
+\quad drives & 336,135 & 453,228 \\
+\quad of which new & 64,967 & 18,489 \\
+\quad failures & 8,540 & 10,968 \\
+Annual failure rate by model & 0.3--8.1\% & 0.4--7.6\% \\
+Follow-up & 2026 Q1--Q3 & none \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\section{Methods}\label{sec4}
+
+\subsection{Target guarantee}
+
+A monitor for drive $i$ is a stopping rule $\tau_i$ on the drive's own data, and the drive is flagged at $\tau_i$. Let $H_{0,i}$ be a null hypothesis describing healthy behaviour. We want $\Pr_{H_{0,i}}(\tau_i<\infty)\le\alpha_i$: a healthy drive is flagged with probability at most $\alpha_i$ over an unlimited monitoring period. If $\mathcal{H}_0$ is the set of drives for which the null holds, the expected number of false alarms in the fleet is at most $\sum_{i\in\mathcal{H}_0}\alpha_i\le A$ whenever the levels satisfy the budget $\sum_i\alpha_i\le A$. Such monitors are obtained from e-processes $W_i(t)$ with $\tau_i=\inf\{t: W_i(t)\ge 1/\alpha_i\}$.
+
+\subsection{A model-level null and why it fails}
+
+The first null we tried states that a healthy drive of model $m$ satisfies $\mathbb{E}[X_i(t)\mid\text{past}]\le\mu_m$ for every $t$, where $\mu_m$ is an upper confidence bound (empirical Bernstein, level 0.99) on the mean daily score of model-$m$ drives that never failed in the calibration year. For a bet $\lambda\in(0,1/\mu_m)$, $\prod_t\{1+\lambda(X_i(t)-\mu_m)\}$ is a non-negative supermartingale under this null~\cite{waudbysmith2024betting}. We mix twelve bets on a geometric grid and components started every $R=90$ observed days (weights $1/((k+1)(k+2))$ for the $k$-th start), as in our earlier monitor~\cite{dang2026phase}. Since $\mu_m$ is of order $10^{-5}$--$10^{-3}$, one or two events with a large score are enough to cross $1/\alpha$. Section~\ref{sec5.1} shows that this null is wrong for a minority of drives, and that the monitor then flags them at every level.
+
+\subsection{Per-drive exchangeability monitor}
+
+The per-drive null is
+\begin{equation}
+H_{0,i}:\ X_i(0), X_i(1), X_i(2),\dots \text{ are exchangeable.}
+\end{equation}
+It holds for independent and identically distributed scores with any drive-specific event rate and score distribution, and for mixtures of these (for example a rate drawn at random for each drive), so heterogeneity between drives does not violate it. It is violated when a drive's counters rise more often or by more as time goes on, which is the degradation we want to flag.
+
+\paragraph{Conformal p-values.} On day $t$ the conservative conformal p-value of drive $i$ is
+\begin{equation}
+p_t = \frac{\#\{s\le t: X_i(s)\ge X_i(t)\}}{t+1}.
+\end{equation}
+It equals one on a day without an event. On an event day it equals $n_t/(t+1)$, where $n_t$ is the number of events up to day $t$ whose score is at least $X_i(t)$. The smoothed p-value $\tilde p_t$ replaces the count of ties by a uniform random fraction of it; under exchangeability the $\tilde p_t$ are independent and uniform on $(0,1)$~\cite{vovk2003exchangeability}, and $\tilde p_t\le p_t$.
+
+\paragraph{Time-scaled bets.} For $m\in\mathcal{M}=\{1,2,4,\dots,64\}$ and $\rho\in\mathcal{P}=\{1,3,10,30,100\}$, let $c_t=\min\{m/(t+1),1\}$, $\delta_t=\min\{\rho c_t, 0.9\}$ and
+\begin{equation}
+f_t(p) = 1-\delta_t+\delta_t\,\frac{\mathbf{1}\{p\le c_t\}}{c_t}.
+\end{equation}
+The function $f_t$ is non-negative, non-increasing in $p$ and integrates to one on $(0,1)$. On a quiet day $f_t(1)=1-\delta_t$. On an event day the bet pays $1-\delta_t+\delta_t/c_t\approx1+\rho$ when $n_t\le m$, that is, when at most $m$ events so far have a score at least as large as today's. A drive with $k$ past events is thus matched by the components with $m>k$, and the mixture over $m$ adapts to each drive's own base rate without estimating it. The parameter $\rho$ is the factor by which the event rate is bet to rise. A component $(m,\rho)$ started at $s$ has wealth $\prod_{u=s+1}^{t} f_u(p_u)$, and the monitor is
+\begin{equation}
+\begin{split}
+W_i(t)=\sum_{k\ge0:\ s_k<t}&\frac{1}{(k+1)(k+2)}\\
+&\times\frac{1}{|\mathcal{M}||\mathcal{P}|}\sum_{m,\rho}\ \prod_{u=s_k+1}^{t} f_u^{(m,\rho)}(p_u),
+\end{split}
+\end{equation}
+with start times $s_k=s_0+kR$, $R=90$, where $s_0$ is the day before monitoring begins. Ranks use the drive's whole history from the start of the data, while bets start in the monitoring period. The start-time mixture lets the monitor react to degradation that begins late in a long quiet history.
+
+\begin{proposition}\label{prop1}
+Under $H_{0,i}$, $\Pr\big(\sup_t W_i(t)\ge 1/\alpha\big)\le\alpha$ for every $\alpha\in(0,1]$.
+\end{proposition}
+
+\begin{proof}
+Let $\tilde W_i$ be $W_i$ with each $p_u$ replaced by the smoothed p-value $\tilde p_u$. The bet schedule $(c_u,\delta_u)$ depends only on $u$, so each $f_u$ is fixed in advance. Since the $\tilde p_u$ are independent and uniform under $H_{0,i}$ and $\int_0^1 f_u=1$, every component $\prod_{u=s+1}^t f_u(\tilde p_u)$ is a non-negative martingale equal to one for $t\le s$. The weights sum to one, so $\tilde W_i$ is a non-negative martingale with $\tilde W_i(0)=1$, and Ville's inequality gives $\Pr(\sup_t\tilde W_i(t)\ge1/\alpha)\le\alpha$. Finally $p_u\ge\tilde p_u$ and each $f_u$ is non-increasing, so $W_i(t)\le\tilde W_i(t)$ for all $t$.
+\end{proof}
+
+\begin{remark}
+A tempting refinement sets $c_t$ from the drive's number of past events. The bet then depends on the raw data rather than on past p-values, and the martingale argument no longer applies; we found that such a rule detects more failures but has no guarantee, and do not use it. Under exchangeability, past smoothed p-values carry no information about the drive's event rate, which is why the adaptation is done by mixing over $m$.
+\end{remark}
+
+\paragraph{Event-driven computation.} On quiet days $p_t=1$, so the factor $1-\delta_t$ depends only on $t$. The log-wealth of each component is a cumulative sum of $\log(1-\delta_t)$ over quiet days plus the event-day terms, and $W_i$ can only increase on event days. The first crossing of $1/\alpha$ is therefore found by evaluating $W_i$ on event days only, and drives without events in the monitoring period are never flagged. We also report a variant with a fixed bet grid ($c\in[10^{-3},0.3]$ and $\delta\in[10^{-3},0.5]$, eight and six values on geometric grids), which is valid by the same argument.
+
+\subsection{Fleet budget allocation}
+
+Given a fleet budget $A$ (expected false alarms), the levels $\alpha_i$ may differ between drive models. With cost $c_F$ per false alarm and $c_D$ per day of a 30-day warning window missed before a failure, the expected cost of a model-$m$ drive is approximated by $J_m(\alpha)=c_F\alpha+c_D\pi_m\{\kappa_m+\log(1/\alpha)/\gamma_m\}$, where $\pi_m$ is its failure probability over the monitoring period and $1/\gamma_m$ the slope of the missed warning days against $\log(1/\alpha)$. Minimising $\sum_i J_{m(i)}(\alpha_i)$ subject to $\sum_i\alpha_i\le A$ gives the water-filling rule $\alpha_i=a_{m(i)}/(c_F+\nu)$, $a_m=c_D\pi_m/\gamma_m$, with the multiplier $\nu\ge0$ set by the budget. We estimated $\pi_m$ from the calibration-year failure rate and $1/\gamma_m$ by regressing the mean missed warning days of calibration-year failures on $\log(1/\alpha)$. We compared the uniform split $\alpha_i=A/N$, water-filling, water-filling with $a_m$ shrunk half-way to its mean, a split proportional to $\pi_m$, and an empirical rule that picks for each model the level on a grid minimising $c_F\hat F_m(\alpha)+c_D\pi_m\hat S_m(\alpha)$ plus $\nu\alpha$, with $\hat F_m$ and $\hat S_m$ the realised false-alarm share and missed warning days in the calibration year. Every split respects the budget, so the guarantee is unchanged.
+
+\subsection{Comparators}
+
+\paragraph{SMART rule.} Flag a drive on its first increase of a critical counter in the monitoring period. This is a common operational rule and has no tuning parameter.
+
+\paragraph{XGBoost with horizon-calibrated thresholds.} A gradient-boosted classifier~\cite{chen2016xgboost} predicts failure within 30 days from the raw values of SMART attributes 5, 9, 187, 188, 194, 197, 198 and 199, capacity and drive model, in the spirit of~\cite{li2025explainable}. It was trained on 2023 with positives from the 30 days before each failure and negatives sampled from half of the healthy drives. The other half calibrated the threshold on the per-drive maximum score over 2023: (i) the $(1-\alpha)$ quantile, and (ii) Learn-then-Test~\cite{angelopoulos2025ltt}, the smallest threshold on a grid whose Clopper--Pearson upper bound (confidence 0.9) on the share of healthy drives flagged within the year is at most $\alpha$, tested in fixed sequence from the largest threshold. Both thresholds were then frozen for 2024--2025. This is the setting the guarantee of (ii) was not designed for, and the comparison measures what happens when monitoring outlasts the calibration horizon.
+
+\subsection{Evaluation}
+
+For each method and level we report the share of non-failed monitored drives ever flagged (the realised false-alarm rate, to be compared with $\alpha$), the share of failures flagged on or before the failure day, and the lead time from the first alarm to the failure. Because a drive without a recorded failure may still be degrading, we followed the Backblaze drives that were still reporting in the last week of 2025 through 2026 Q1--Q3 and compared the failure rate of flagged and unflagged drives. For allocation we report the realised cost $c_F\times$(false alarms)$+c_D\times$(missed warning days) relative to the uniform split, for $A/N\in\{0.01,0.05\}$ and $c_D\cdot30/c_F\in\{1,10,100\}$.
+
+\paragraph{Implementation.} All code is in Python (NumPy, pandas, PyArrow, XGBoost). Unit tests check the event-driven computation against a direct day-by-day computation and check validity by simulation on 3,000 exchangeable streams with drive-specific rates. Generative AI tools were used to support the writing of this manuscript and the development of the analysis code. The research ideas and the algorithms are the author's own. The author reviewed and edited all content and code and takes full responsibility for the content of the publication.
+
+\section{Results}\label{sec5}
+
+\subsection{The model-level null fails}\label{sec5.1}
+
+Figure~\ref{fig1} shows the realised false-alarm rate against the nominal level. With the model-level null, the share of non-failed Backblaze drives ever flagged is 2.2\% at $\alpha=0.001$ and 3.0\% at $\alpha=0.1$, and for Alibaba 0.34\% and 0.72\%. The curves are almost flat: the same drives are flagged at every level. Figure~\ref{fig2} shows that this holds within most of the 29 Backblaze models, with realised rates above 1\% at $\alpha=0.01$ in 24 of the 29 models (11 with the per-drive monitor).
+
+The flagged drives are not random. Their median number of event days in the monitoring period is 11 (Backblaze; 10\% have 68 or more), and 36\% of the non-failed drives that already had events in the calibration year are flagged, against 2.2\% of drives that were quiet in 2023 and 0.4\% of drives that entered the fleet during monitoring. These drives have counters that rise repeatedly while they remain in service. For them $\mathbb{E}[X_i(t)]\le\mu_m$ is false, so the monitor is right to reject; the problem is that the null does not describe the population that the operator considers healthy.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig1}
+\caption{Realised false-alarm rate (share of non-failed monitored drives ever flagged) against the nominal level per drive. Dashed: realised equals nominal. The XGBoost thresholds were calibrated on 2023 and kept for 2024--2025}\label{fig1}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Fig2}
+\caption{Realised false-alarm rate by Backblaze drive model at $\alpha=0.01$ for the model-level null and the per-drive monitor. Number of non-failed monitored drives in brackets; zero rates are drawn at the left edge}\label{fig2}
+\end{figure}
+
+\subsection{Validity of the per-drive monitor}
+
+The per-drive monitor lowers the realised rate by a factor of 2.7--3.1 on Backblaze and 8.5--9 on Alibaba (Fig.~\ref{fig1}, Table~\ref{tab2}). At $\alpha=0.01$ it flags 0.86\% of non-failed Backblaze drives and 0.05\% of Alibaba drives. The realised rate is below the nominal level for $\alpha\ge0.01$ on Backblaze and for every level down to 0.001 on Alibaba. On Backblaze it flattens at about 0.7\% for smaller levels. Proposition~\ref{prop1} bounds the false-alarm probability of exchangeable drives; a drive whose counters keep rising is not exchangeable, and the follow-up in Section~\ref{sec5.4} shows that most of these drives fail soon after. The fixed bet grid gives almost the same rates (0.81\% at $\alpha=0.01$).
+
+\begin{table*}[t]
+\caption{Backblaze, monitoring 2024--2025: realised false-alarm rate (FA, \% of 327,595 non-failed drives), share of 8,540 failures detected (Det, \%) and median lead time in days (Lead). XGBoost thresholds were calibrated on 2023. The SMART rule has no level: FA 5.92, Det 79.4, Lead 113}\label{tab2}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{$\alpha=0.1$} & \multicolumn{3}{c}{$\alpha=0.05$} & \multicolumn{3}{c}{$\alpha=0.01$} & \multicolumn{3}{c}{$\alpha=0.001$} \\
+\cmidrule{2-4}\cmidrule{5-7}\cmidrule{8-10}\cmidrule{11-13}
+Method & FA & Det & Lead & FA & Det & Lead & FA & Det & Lead & FA & Det & Lead \\
+\midrule
+Per-drive, time-scaled bets & 1.10 & 44.7 & 51 & 1.01 & 42.4 & 50 & 0.86 & 38.2 & 45 & 0.72 & 33.4 & 42 \\
+Per-drive, fixed bet grid & 1.02 & 42.2 & 50 & 0.94 & 40.4 & 49 & 0.81 & 36.7 & 44 & 0.70 & 32.6 & 41 \\
+Model-level null & 2.97 & 71.6 & 87 & 2.81 & 70.1 & 82 & 2.51 & 67.7 & 79 & 2.21 & 64.3 & 75 \\
+XGBoost + quantile & 13.04 & 81.5 & 131 & 8.49 & 78.6 & 121 & 2.40 & 64.5 & 75 & 0.47 & 30.1 & 32 \\
+XGBoost + LTT & 13.00 & 81.5 & 131 & 7.32 & 78.4 & 121 & 2.33 & 63.9 & 75 & 0.37 & 26.7 & 29 \\
+\botrule
+\end{tabular*}
+\end{table*}
+
+\subsection{Comparison with horizon-calibrated alarms}
+
+The XGBoost thresholds were calibrated to flag a share $\alpha$ of healthy drives within 2023. Over 2024--2025 they flagged 1.3 times that share at $\alpha=0.1$, 1.5--1.7 times at 0.05, 2.3--2.4 times at 0.01 and 3.7--4.7 times at 0.001 (Table~\ref{tab2}). Learn-then-Test, whose guarantee holds with confidence 0.9 over the calibration year, behaves like the plain quantile once the horizon is passed. The excess grows as $\alpha$ falls because a drive needs only one day above the threshold, and two years offer more days than one. The SMART rule flags 5.9\% of non-failed drives.
+
+Figure~\ref{fig3} shows detection against the realised false-alarm rate. The classifier, which uses more attributes and is trained on failure labels, and the model-level null lie on nearly the same curve: both detect about 64\% of failures at a realised rate of 2.2--2.3\%. The per-drive monitor detects 45\% at 1.1\% and 38\% at 0.86\%, close to the extension of that curve to lower rates. The per-drive monitor operates in the low false-alarm region, where its realised rate is set in advance by $\alpha$ and does not grow with the length of monitoring. Its lead times are shorter (median 45 days at $\alpha=0.01$) because it reacts to a change in the drive's own behaviour rather than to a high level of the counters.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Fig3}
+\caption{Backblaze 2024--2025: share of failures flagged before failure against the realised false-alarm rate. Each marker is one nominal level}\label{fig3}
+\end{figure}
+
+\subsection{Follow-up of alarms without a recorded failure}\label{sec5.4}
+
+Of the 302,139 monitored Backblaze drives that had not failed and were still reporting at the end of 2025, @FU_CTMT_FLAG@ were flagged by the per-drive monitor at $\alpha=0.01$. In the first nine months of 2026, @FU_CTMT_FAIL@ of them failed, against @FU_CTMT_UNF@ of unflagged drives, a relative risk of @FU_CTMT_RR@ (Fig.~\ref{fig4}, Table~\ref{tab3}). The relative risk is about 38 for the model-level null, 30 for the XGBoost thresholds and 26 for the SMART rule. Counting flagged drives that failed in 2026 as early warnings, the realised false-alarm rate of the per-drive monitor falls to @FU_CTMT_EXCL@ at $\alpha=0.01$. Drives were rarely retired without failure in this period, so the comparison is not confounded by removal.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Fig4}
+\caption{Failure rate in 2026 Q1--Q3 of Backblaze drives without a recorded failure by the end of 2025, flagged (filled) and not flagged (open) in 2024--2025 at $\alpha=0.01$; relative risk in brackets}\label{fig4}
+\end{figure}
+
+\begin{table}[h]
+\caption{Backblaze follow-up at $\alpha=0.01$: drives flagged among 302,139 drives at risk, failure rate in 2026 Q1--Q3 of flagged and unflagged drives (\%), relative risk (RR) and realised false-alarm rate excluding drives that failed in 2026 (FA$^*$, \%)}\label{tab3}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lrrrrr}
+\toprule
+Method & Flagged & Flag. & Unfl. & RR & FA$^*$ \\
+\midrule
+@FU_TABLE@
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Value of budget allocation}
+
+Table~\ref{tab4} gives the realised cost of each split relative to the uniform split. When false alarms and missed warnings cost about the same ($c_D\cdot30/c_F=1$), water-filling lowers cost by 2--4\% on Backblaze and 1\% on Alibaba, by spending less than the budget on low-risk models. When missed warnings are 10 or 100 times more costly, water-filling raises cost by up to 7\% on Backblaze, and the split proportional to failure risk is the only one that improves on uniform, by about 1\%. The water-filling rule assumes that the expected number of false alarms equals $\alpha$ and that missed warning days fall linearly in $\log(1/\alpha)$. In both fleets the realised false-alarm rate changes little with $\alpha$ (Fig.~\ref{fig1}), so the rule saves false alarms that would not have happened. The empirical rule, which uses calibration-year curves instead, stays within 1\% of uniform. Allocation matters much less here than the choice of null.
+
+\begin{table}[h]
+\caption{Realised cost relative to the uniform split (per-drive monitor). WF: water-filling; Shr.: shrunk water-filling; Risk: proportional to failure risk; Emp.: empirical curves. $A/N$: budget per drive; $r=c_D\cdot30/c_F$}\label{tab4}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}llrrrr}
+\toprule
+Fleet, $A/N$ & $r$ & WF & Shr. & Risk & Emp. \\
+\midrule
+Backblaze, 0.01 & 1 & 0.981 & 0.982 & 1.002 & 0.996 \\
+ & 10 & 1.030 & 1.029 & 0.996 & 1.009 \\
+ & 100 & 1.001 & 0.998 & 0.995 & 1.010 \\
+Backblaze, 0.05 & 1 & 0.962 & 0.964 & 1.001 & 0.992 \\
+ & 10 & 1.074 & 1.073 & 0.990 & 1.011 \\
+ & 100 & 1.026 & 1.021 & 0.988 & 1.012 \\
+Alibaba, 0.01 & 1 & 0.994 & 0.994 & 1.000 & 0.995 \\
+ & 10 & 1.001 & 1.001 & 1.000 & 1.000 \\
+ & 100 & 1.001 & 1.001 & 1.000 & 1.000 \\
+Alibaba, 0.05 & 1 & 0.989 & 0.990 & 1.000 & 0.991 \\
+ & 10 & 1.003 & 1.003 & 1.000 & 0.998 \\
+ & 100 & 1.003 & 1.003 & 1.000 & 0.998 \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Solid-state drives}
+
+On Alibaba the per-drive monitor flags 0.04--0.08\% of non-failed drives for $\alpha$ between 0.001 and 0.1, well below every nominal level, but detects only 0.4--1.2\% of failures (the model-level null detects 4.7--8.3\%). Most SSD failures in these data are not preceded by any increase of the retained counters, in line with the finding of Xu et al.~\cite{xu2021general} that SSD failure signals are weak and model-specific. The SSD fleet thus supports the validity result but shows that the method can only flag what the counters reveal.
+
+\section{Discussion}\label{sec6}
+
+\paragraph{What the guarantee means in practice.} The per-drive guarantee is a statement about exchangeability, not about the failure label. It says that a drive whose counter increments occur at a constant rate, whatever that rate, is flagged with probability at most $\alpha$ over its whole life. A drive whose increments speed up is flagged, failed or not. On Backblaze this distinction mattered: about a third of the drives flagged without a recorded failure failed within nine months. For an operator, the realised false-alarm rate against failure labels is therefore an upper bound on the rate of truly unnecessary alarms, and the gap is largest exactly where the monitor is most useful.
+
+\paragraph{Choosing between a classifier and a monitor.} A classifier trained on failure labels reaches higher detection at higher realised false-alarm rates and should be preferred when labels are plentiful, many alarms are acceptable and the operator re-calibrates often. Its threshold, however, controls false alarms only over the calibration horizon, and our data show the excess growing with the length of use and with the stringency of the level. The per-drive monitor needs no labels, no training and no calibration data, its level is fixed for the drive's lifetime, and new drive models are covered from their first day. The two can be combined: a classifier score could serve as the conformity score of the monitor, which keeps the guarantee as long as the score of a day depends on that day's data only.
+
+\paragraph{Limitations.} First, failure records in Backblaze include proactive replacements based on the same SMART attributes, so detection partly re-finds the operator's policy. Second, exchangeability is judged on observed days; missing days and firmware changes that reset counters could create spurious events. Third, wear-out raises the event rate of ageing drives, so the monitor flags old drives whose rate rises slowly; whether that is desirable depends on the replacement policy. Fourth, the bet grid and the 90-day start interval were set before the analysis and not tuned; a different grid would trade detection against lead time. Fifth, our allocation inputs were estimated in one calibration year, and the small gains may differ in fleets where false-alarm and detection curves respond more to the level. Finally, the classifier comparators use raw SMART values; richer features~\cite{li2025explainable} or quarterly retraining~\cite{lyu2026recycle} would raise detection but would not remove the horizon effect.
+
+\section{Conclusion}\label{sec7}
+
+On two public fleets with more than 865,000 drives, a model-level null hypothesis for anytime-valid failure monitoring broke down, because drives within a model are heterogeneous and some degrade without being recorded as failed. A per-drive exchangeability monitor with time-scaled bets kept the realised false-alarm rate below the nominal level for $\alpha\ge0.01$ on HDDs and at every level tested on SSDs, without calibration data, while thresholds calibrated on one year exceeded their level once monitoring continued. Alarms without a recorded failure were strong predictors of failure in the following months. Splitting the budget across drive models brought little. For fleet operators, the choice of null hypothesis matters more than the choice of allocation, and a per-drive null is a practical default when alarms must remain valid for years.
+
+\backmatter
+
+\bmhead{Acknowledgements}
+The author thanks Backblaze and Alibaba Cloud for making their drive data public.
+
+\section*{Statements and Declarations}
+
+\bmhead{Funding} The author received no funding for this work.
+
+\bmhead{Competing interests} The author has no competing interests to declare that are relevant to the content of this article.
+
+\bmhead{Data availability} The Backblaze Drive Stats data are publicly available from Backblaze~\cite{backblaze2026drivestats}. The Alibaba SSD data are available from the Tianchi platform (dataset 95044) under the CC BY-NC-SA 4.0 licence~\cite{alibaba2021ssd}. Raw data are not redistributed. Scripts that download and process the data and the derived aggregate tables are available from the author on reasonable request and will be released in a public repository on acceptance.
+
+\bmhead{Code availability} The analysis code (data processing, monitors, comparators, figures and unit tests) will be made publicly available on acceptance.
+
+\bmhead{Author contribution} Q.-V.D. conceived the study, designed the methods, carried out the analysis and wrote the manuscript.
+
+\bmhead{Ethics approval} Not applicable. The study uses public, anonymised machine data only.
+
+\bibliography{refs}
+
+\end{document}

@@ -99,15 +99,33 @@ def test_ctm_detects_rate_increase():
     assert ctm_log_wealth(t_ev, x[t_ev]).max() >= np.log(100)
 
 
-def test_ctm_rate_valid_and_powerful():
-    from monitor import ctm_rate_log_wealth
+def test_ctm_time_valid_powerful_and_dense():
+    from monitor import ctm_time_log_wealth, M_GRID, RHOS, DELTA_MAX
     rng = np.random.default_rng(6)
     alpha, n, T, hits = 0.05, 3000, 700, 0
     for _ in range(n):
         r = rng.choice([0.0005, 0.005, 0.05])
         t_ev = np.flatnonzero(rng.random(T) < r)
-        if t_ev.size and ctm_rate_log_wealth(t_ev).max() >= np.log(1 / alpha):
+        x = rng.random(t_ev.size)
+        if t_ev.size and ctm_time_log_wealth(t_ev, x).max() >= np.log(1 / alpha):
             hits += 1
     assert hits / n <= alpha + 3 * np.sqrt(alpha * (1 - alpha) / n)
-    t_ev = np.array([387, 388, 389, 390])          # quiet drive, burst before failure
-    assert ctm_rate_log_wealth(t_ev, s0=362).max() >= np.log(100)
+    assert ctm_time_log_wealth(np.arange(387, 395), np.ones(8), s0=362).max() >= np.log(100)
+    # dense brute force on a short stream
+    x = np.where(rng.random(200) < 0.05, rng.random(200), 0.0)
+    t_ev = np.flatnonzero(x > 0)
+    lw = ctm_time_log_wealth(t_ev, x[t_ev], s0=10, R=40)
+    m, r = np.meshgrid(M_GRID, RHOS, indexing="ij")
+    m, r = m.ravel(), r.ravel()
+    f = np.ones((200, m.size))
+    for t in range(200):
+        p = np.count_nonzero(x[: t + 1] >= x[t]) / (t + 1) if x[t] > 0 else 1.0
+        c = np.minimum(m / (t + 1), 1.0)
+        d = np.minimum(r * c, DELTA_MAX)
+        f[t] = 1 - d + d * (p <= c) / c
+    for j, t in enumerate(t_ev):
+        if t <= 10:
+            continue
+        tot = sum(1.0 / ((k + 1) * (k + 2)) * np.prod(f[s + 1: t + 1], axis=0).mean()
+                  for k, s in enumerate(range(10, t, 40)))
+        assert np.isclose(lw[j], np.log(tot))
