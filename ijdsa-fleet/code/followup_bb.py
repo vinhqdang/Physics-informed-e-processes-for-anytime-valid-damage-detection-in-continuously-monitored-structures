@@ -22,7 +22,7 @@ D = os.path.join(ROOT, "data", "derived")
 ALPHAS = [0.1, 0.05, 0.01, 0.001]
 
 
-def main(methods=("pooled", "ctm", "ctmt")):
+def main(methods=("pooled", "ctm", "ctmt", "ctmtl")):
     cfg = FLEETS["backblaze"]
     split, end = day(cfg["split"]), day(cfg["end"])
     dr = pd.read_parquet(os.path.join(D, "drives.parquet"))

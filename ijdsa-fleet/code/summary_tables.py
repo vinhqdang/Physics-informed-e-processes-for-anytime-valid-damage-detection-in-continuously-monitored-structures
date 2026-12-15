@@ -22,7 +22,7 @@ def main(fleet):
     dr, _ = load(fleet, ROOT)
     mon_cols = [f"n_days_{y}" for y in cfg["mon_years"]]
     rows = []
-    for m in ("pooled", "ctm", "ctmt"):
+    for m in ("pooled", "ctm", "ctmt", "ctmtl"):
         cal = pd.read_csv(os.path.join(ROOT, "results", f"{fleet}_{m}_calibration.csv"))
         p = pd.read_parquet(os.path.join(ROOT, "results", f"{fleet}_{m}_paths.parquet"))
         mon = dr[dr["model"].isin(cal["model"]) & (dr[mon_cols].sum(axis=1) > 0)

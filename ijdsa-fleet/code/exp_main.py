@@ -64,6 +64,51 @@ def load(fleet, data_root):
     return dr, ev.reset_index(drop=True)
 
 
+def learned_events(fleet, data_root, dr, W=30, seed=0):
+    """STEP-L score: x = g(same-day counter increments, model, capacity), g a gradient-boosted
+    classifier of failure within W days trained on calibration-year event days, monotone increasing
+    in every increment and cross-fitted over two drive folds, so that a drive's score never depends
+    on its own data. Days without any counter increase keep x = 0 (not listed)."""
+    import xgboost as xgb
+    cfg = FLEETS[fleet]
+    split = day(cfg["split"])
+    raw = pd.read_parquet(os.path.join(data_root, cfg["folder"], "events.parquet"))
+    cnt = [c for c in raw.columns if c not in ("code", "day", "t")]
+    inc = np.log1p(np.clip(raw[cnt].to_numpy(np.float64), 0, None))
+    inc = np.nan_to_num(inc)
+    keep = inc.sum(axis=1) > 0
+    raw, inc = raw.loc[keep].reset_index(drop=True), inc[keep]
+    ncode = int(dr["code"].max()) + 1
+    fail_day = np.full(ncode, -1, dtype=np.int64)
+    fail_day[dr["code"]] = dr["fail_day"]
+    cap = np.zeros(ncode)
+    cap[dr["code"]] = dr["capacity"].fillna(0).to_numpy()
+    models = sorted(dr["model"].unique())
+    mcode = np.zeros(ncode, dtype=np.int32)
+    mcode[dr["code"]] = pd.Categorical(dr["model"], categories=models).codes
+    code, dd = raw["code"].to_numpy(), raw["day"].to_numpy()
+    fd = fail_day[code]
+    y = ((fd >= 0) & (fd - dd >= 0) & (fd - dd < W)).astype(np.int8)
+    X = pd.DataFrame(inc.astype(np.float32), columns=cnt)
+    X["capacity"] = cap[code].astype(np.float32)
+    X["model"] = pd.Categorical.from_codes(mcode[code], categories=models)
+    fold = (code * 2654435761 % 2**32) % 2
+    x = np.zeros(len(raw))
+    mono = tuple([1] * len(cnt) + [0, 0])
+    for f in (0, 1):
+        tr = (dd < split) & (fold != f) & ((fd < 0) | (dd <= fd))
+        clf = xgb.XGBClassifier(n_estimators=200, max_depth=4, learning_rate=0.05, subsample=0.8,
+                                tree_method="hist", enable_categorical=True, monotone_constraints=mono,
+                                scale_pos_weight=float((y[tr] == 0).sum() / max(1, y[tr].sum())),
+                                n_jobs=4, random_state=seed)
+        clf.fit(X[tr], y[tr])
+        te = fold == f
+        x[te] = clf.predict_proba(X[te])[:, 1]
+        print("STEP-L fold", f, "train events", int(tr.sum()), "positives", int(y[tr].sum()), flush=True)
+    ev = pd.DataFrame({"code": code, "day": dd, "t": raw["t"].to_numpy(), "x": x})
+    return ev.sort_values(["code", "t"]).reset_index(drop=True)
+
+
 def bernstein_ub(sum_x, sum_x2, n, delta=0.01):
     m = sum_x / n
     v = max(sum_x2 / n - m * m, 0.0)
@@ -202,12 +247,14 @@ def main():
     ap.add_argument("--min-drives", type=int, default=500)
     ap.add_argument("--W", type=int, default=30)
     ap.add_argument("--max-drives", type=int, default=0, help="subsample for a quick test")
-    ap.add_argument("--method", choices=["pooled", "ctm", "ctmt"], default="ctmt",
+    ap.add_argument("--method", choices=["pooled", "ctm", "ctmt", "ctmtl"], default="ctmt",
                     help="pooled: model-level mean null (mu_m); ctm: per-drive exchangeability null")
     args = ap.parse_args()
     cfg = FLEETS[args.fleet]
     os.makedirs(args.out, exist_ok=True)
     dr, ev = load(args.fleet, args.data_root)
+    if args.method == "ctmtl":
+        ev = learned_events(args.fleet, args.data_root, dr, W=args.W)
     if args.max_drives:
         keep = dr.sample(min(args.max_drives, len(dr)), random_state=0)["code"]
         dr = dr[dr["code"].isin(keep)]
@@ -259,7 +306,7 @@ def main():
         p_cal = run_paths(cal_ev[cal_ev["code"].isin(cf["code"])], t0, mu_of_code)
     else:
         p_cal = run_paths_ctm(cal_ev[cal_ev["code"].isin(cf["code"])], t0 - 1,
-                              adaptive=args.method == "ctmt")
+                              adaptive=args.method in ("ctmt", "ctmtl"))
     X = np.log(1.0 / ALPHAS)
     slopes = {}
     pooled = []
@@ -295,7 +342,7 @@ def main():
         p_h = run_paths(cal_ev[cal_ev["code"].isin(ch["code"])], t0, mu_of_code)
     else:
         p_h = run_paths_ctm(cal_ev[cal_ev["code"].isin(ch["code"])], t0 - 1,
-                            adaptive=args.method == "ctmt")
+                            adaptive=args.method in ("ctmt", "ctmtl"))
     mx_h = ch["code"].map(p_h.groupby("code")["lw"].max()).fillna(-np.inf).to_numpy()
     F = {m: np.array([(mx_h[ch["model"].to_numpy() == m] >= np.log(1 / a)).mean() for a in ALPHAS])
          for m in models}
@@ -315,7 +362,7 @@ def main():
         paths = run_paths(mev, t_off, mu_of_code)
     else:   # whole history for ranks, bets from the first monitoring day
         paths = run_paths_ctm(ev[ev["code"].isin(mon["code"])], t_off - 1,
-                              adaptive=args.method == "ctmt")
+                              adaptive=args.method in ("ctmt", "ctmtl"))
     paths.to_parquet(os.path.join(args.out, f"{args.fleet}_{args.method}_paths.parquet"), index=False)
     codes = mon["code"].to_numpy()
     maxlw = paths.groupby("code")["lw"].max().reindex(codes).fillna(-np.inf).to_numpy()
