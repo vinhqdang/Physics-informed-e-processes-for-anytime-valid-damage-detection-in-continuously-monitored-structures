@@ -20,8 +20,8 @@ MM = 1 / 25.4
 TEXT, TEXT2, GRID = "#191919", "#666666", "#d9d9d9"
 # fixed method -> (label, colour, marker, linestyle); colours: validated default slots 1-5
 STYLE = {
-    "ctmt": ("Per-drive, time-scaled bets (proposed)", "#257de0", "o", "-"),
-    "ctm": ("Per-drive, fixed bet grid", "#f47230", "s", "--"),
+    "ctmt": ("STEP (proposed)", "#257de0", "o", "-"),
+    "ctm": ("STEP, fixed bet grid", "#f47230", "s", "--"),
     "pooled": ("Model-level null", "#00b894", "^", "-."),
     "xgb_ltt": ("XGBoost + LTT (1-year horizon)", "#f2a600", "D", ":"),
     "xgb_quantile": ("XGBoost + quantile (1-year horizon)", "#ee7fac", "v", (0, (5, 2, 1, 2))),
@@ -119,7 +119,7 @@ def fig3():
         ax.text(r.fail26_flagged * 1.35, y, f"{r.fail26_flagged:.0%}  (×{r.relative_risk:.0f})",
                 va="center", fontsize=6.5, color=TEXT)
     ax.set_yticks(range(len(keys)))
-    ax.set_yticklabels([STYLE[m][0].replace(" (proposed)", "*").replace(" (1-year horizon)", "")
+    ax.set_yticklabels([STYLE[m][0].replace(" (proposed)", "").replace(" (1-year horizon)", "")
                         for m, _ in keys][::-1], fontsize=6.5)
     ax.set_xscale("log")
     ax.set_xlim(2e-3, 1.5)
