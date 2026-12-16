@@ -31,7 +31,7 @@
 
 \affil*[1]{\orgname{British University Vietnam}, \orgaddress{\city{Hung Yen}, \country{Vietnam}}}
 
-\abstract{Operators of large storage fleets replace drives flagged from SMART counters, and every alarm on a healthy drive costs a pull or a rebuild. Failure predictors set their alarm threshold on a calibration period of fixed length, yet drives stay in service for years. We study alarms whose false-alarm guarantee covers the whole open-ended service life. We propose LEDGER, a fleet alarm policy that gives each drive model a lifetime budget of $\alpha$ false alarms per drive. Each alarm is charged against the budget and refunded if the drive fails within a year, and the budget is spent on the drives ranked highest by a periodically retrained classifier. The number of unconfirmed alarms never exceeds $\alpha$ times the fleet size, whatever the data. If the drives of a fixed fleet are exchangeable, the probability that a drive is flagged and does not fail within a year is at most $\alpha$. On 336,135 Backblaze hard disk drives monitored over 2024--2025, LEDGER was compared with five methods published in 2025--2026. Its realised false-alarm rate stayed below the nominal level at all seven levels from 0.001 to 0.1, and at level 0.01 in each of the 29 drive models. It was the only method to do so while detecting a substantial share of failures. Simulations with known ground truth confirmed the bound under fleet growth and ageing. At level 0.01 it flagged 0.63\% of non-failed drives and 41\% of failures, a median of 43 days ahead. Classifier thresholds exceeded their level by factors of up to 5. The conformal methods either exceeded their level or detected few failures. A label-free per-drive monitor, STEP, is a useful complement, and 475,056 Alibaba SSDs and 23,550 trucks delimit its scope; on the trucks, where serially correlated scores defeat STEP, LEDGER still met its level.}
+\abstract{Every alarm on a healthy drive costs a storage fleet a replacement. Failure predictors calibrate their alarm threshold over a period of fixed length, yet drives stay in service for years, so the share of healthy drives flagged exceeds the nominal level. LEDGER keeps any learned ranking and replaces the threshold with a lifetime budget of false alarms. Each alarm is charged when raised and refunded if the drive fails within a year. The number of unconfirmed alarms never exceeds $\alpha$ times the number of drives, whatever the data, and for a fixed fleet of exchangeable drives the probability that a drive is flagged without failing within a year is at most $\alpha$. On 336,135 Backblaze hard drives monitored over 2024--2025 and against five methods published in 2025--2026, LEDGER met all seven levels from 0.001 to 0.1, whereas calibrated classifier thresholds overshot by up to five times. With one budget for the fleet, it detected the most failures at every level among the methods that met it, 51\% at level 0.01, and matched the best classifier threshold chosen in hindsight at equal false-alarm rate. Simulations, 475,056 Alibaba SSDs and 23,550 trucks confirm the bound and delimit a label-free complement, STEP.}
 
 \keywords{Anytime-valid inference, False-alarm budget, Conformal test martingale, Predictive maintenance, Hard disk drive failure, Fleet monitoring}
 
@@ -59,18 +59,18 @@ We organise the study around four research questions.
 \item[RQ4] Where do per-unit nulls stop being credible, and what do alarms without a recorded failure mean?
 \end{description}
 
-In brief, the answer to RQ1 is no. Classifier thresholds calibrated over one year flagged 1.3 to 5.3 times their nominal share over two years, also when retrained every quarter, and the distribution-free monitors met their level only when their null, a per-drive one, was appropriate. For RQ2, LEDGER met its level at all seven levels, and at $\alpha=0.01$ in each of the 29 drive models. For RQ3, at equal realised false-alarm rate it matched or exceeded every comparator except the retrained classifier with a threshold chosen after the fact, which detected about seven points more. For RQ4, serial correlation in operational data breaks per-unit exchangeability, and many alarms without a recorded failure were early warnings.
+In brief, the answer to RQ1 is no. Classifier thresholds calibrated over one year flagged 1.3 to 5.3 times their nominal share over two years, also when retrained every quarter, and the distribution-free monitors met their level only when their null, a per-drive one, was appropriate. For RQ2, LEDGER met its level at all seven levels, and at $\alpha=0.01$ in each of the 29 drive models. For RQ3, among the methods that met their level, LEDGER with one budget for the fleet (LEDGER-F) detected the most failures at every level, and at equal realised false-alarm rate it matched the best classifier threshold chosen after the fact; per-model budgets cost 5--12 percentage points of detection. For RQ4, serial correlation in operational data breaks per-unit exchangeability, and many alarms without a recorded failure were early warnings.
 
 The contributions are as follows.
 \begin{enumerate}
 \item We show on two fleets that a model-level null fails, with realised false-alarm rates of 2.2--3.0\% (HDD) and 0.34--0.72\% (SSD) at levels from 0.001 to 0.1 that barely depend on the nominal level.
-\item We give LEDGER, a budgeted alarm policy with refunds for confirmed alarms. Its fleet-level bound holds without assumptions, and its per-drive bound needs only exchangeability of drives (Proposition~\ref{prop2}).
+\item We give LEDGER, a budgeted alarm policy with refunds for confirmed alarms. Its count bound holds without assumptions, and its per-drive bound needs only exchangeability of drives (Proposition~\ref{prop2}). The budget can be kept per drive model or for the whole fleet (LEDGER-F), which trades a per-model guarantee for detection.
 \item We give STEP (sparse-event time-scaled exchangeability process), a label-free per-drive monitor whose guarantee needs no calibration data (Proposition~\ref{prop1}).
-\item We compare both with five methods published in 2025--2026: conditional conformal test martingales~\cite{shaer2026cctm}, conformal anomaly detection with Benjamini--Hochberg control~\cite{hennhofer2026nonconform}, window-feature gradient boosting~\cite{li2025explainable} with and without quarterly retraining~\cite{lyu2026recycle}, and a cost-aware convolutional network~\cite{ahmed2025survival}. LEDGER and conformal BH are the only methods that meet their nominal level at all seven levels from 0.001 to 0.1, and LEDGER detects far more failures than conformal BH.
+\item We compare both with five methods published in 2025--2026: conditional conformal test martingales~\cite{shaer2026cctm}, conformal anomaly detection with Benjamini--Hochberg control~\cite{hennhofer2026nonconform}, window-feature gradient boosting~\cite{li2025explainable} with and without quarterly retraining~\cite{lyu2026recycle}, and a cost-aware convolutional network~\cite{ahmed2025survival}. Under a level committed in advance, LEDGER-F detects the most failures at all seven levels from 0.001 to 0.1 (Table~\ref{tabmain}), and at equal realised false-alarm rate it matches the best classifier threshold chosen in hindsight (Table~\ref{tabmatch}). The classifiers meet none of the seven levels.
 \item A follow-up in 2026 shows that most alarms on drives without a recorded failure are early warnings. On truck readouts with serially correlated scores, the per-unit null fails, which locates the scope of STEP.
 \end{enumerate}
 
-Section~\ref{sec2} reviews related work and Section~\ref{secpf} formulates the problem and explains why calibrated thresholds lose their level. Section~\ref{sec3} describes the data and Section~\ref{sec4} the methods. Section~\ref{secsim} reports a simulation study and Section~\ref{sec5} the results on the three fleets. Section~\ref{sec6} discusses deployment and limitations, and Section~\ref{sec7} concludes. The appendices give implementation details, the budget-allocation analysis and complete result tables.
+Section~\ref{sec2} reviews related work and positions the proposed methods. Section~\ref{secpf} formulates the problem and explains why calibrated thresholds lose their level. Section~\ref{sec4} presents STEP and LEDGER. Section~\ref{secsetup} describes the data sets, comparators and evaluation protocol, and Section~\ref{sec5} reports the experiments: a simulation study, the comparison with the state of the art, analyses of validity, dynamics and individual drives, and results on the SSD and truck fleets. Section~\ref{sec6} discusses deployment and limitations, and Section~\ref{sec7} concludes. The appendices give implementation details, the budget-allocation analysis and complete result tables.
 
 \section{Related work}\label{sec2}
 
@@ -95,6 +95,31 @@ Sequential change detection has a long history in quality control, from Page's C
 \subsection{Error spending}
 
 Group-sequential clinical trials spend a type I error budget over interim analyses according to a spending function~\cite{lan1983spending}, so that the total error over a planned number of looks stays below $\alpha$. LEDGER borrows the idea of a spending function, with two differences. Its horizon is open-ended, so the spending function never reaches one. It also spends a count of alarms over a population of units rather than an error probability over looks at one hypothesis, and alarms confirmed by a failure are returned to the budget. To our knowledge, this combination of a population budget, an open horizon and refunds has not been studied.
+
+\subsection{Positioning of this work}\label{sec2.pos}
+
+Table~\ref{tabpos} places the proposed methods among the families above along four properties: whether the method uses failure labels and a learned score, what it guarantees about false alarms, over which horizon the guarantee holds, and whether the operator can check the guarantee from the alarm log alone. Two groups emerge. Learned predictors with calibrated thresholds~\cite{li2025explainable,ahmed2025survival,lyu2026recycle,angelopoulos2025ltt} use failure labels and detect many failures, but their guarantee, where there is one, refers to the calibration horizon. Sequential tests~\cite{vovk2021testing,shaer2026cctm,dang2026phase} control the probability of ever flagging a unit, but under a null that describes a healthy unit without labels, and their detection is limited by how well that null separates healthy from failing units. No existing method combines a learned predictor with a false-alarm level that holds over an open-ended service life and that can be audited. LEDGER fills this gap by moving the guarantee from the score to the alarm policy: it keeps any learned ranking and bounds the count of unconfirmed alarms. STEP is a label-free complement for fleets without a reliable failure record.
+
+\begin{table}[h]
+\caption{Positioning of the proposed methods. Labels: uses failure labels or a learned score. Audit: the guarantee can be checked from the alarm log without a model of the data. FDR: false discovery rate; ARL: average run length}\label{tabpos}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}p{3.4cm}cp{4.0cm}p{2.1cm}c}
+\toprule
+Method family & Labels & Guarantee on false alarms & Horizon & Audit \\
+\midrule
+Classifier with calibrated threshold~\cite{li2025explainable,ahmed2025survival} & yes & none beyond the test window & fixed window & no \\
+Periodic retraining~\cite{han2020adaptive,lyu2026recycle} & yes & none beyond the test window & fixed window & no \\
+Learn-then-Test~\cite{angelopoulos2025ltt} & yes & risk $\le\alpha$ with high probability & calibration horizon & no \\
+Conformal AD + BH~\cite{kundacina2025conformal,hennhofer2026nonconform} & no & daily FDR $\le\alpha$ & one day & no \\
+CUSUM and variants~\cite{page1954cusum,lorden1971procedures} & no & ARL to false alarm & expected time & no \\
+Conformal test martingales, CCTM~\cite{vovk2021testing,shaer2026cctm} & no & $\Pr(\text{ever flagged})\le\alpha$ under a reference null & lifetime & no \\
+E-process with lifetime budget~\cite{dang2026phase} & no & $\Pr(\text{ever flagged})\le\alpha$ under a model-based null & lifetime & no \\
+\midrule
+STEP (this paper) & no & $\Pr(\text{ever flagged})\le\alpha$ under per-drive exchangeability & lifetime & no \\
+LEDGER (this paper) & yes & unconfirmed alarms $\le\lfloor\alpha g N\rfloor$ always; per-drive bound under exchangeability & lifetime & yes \\
+\botrule
+\end{tabular*}
+\end{table}
 
 \section{Problem formulation}\label{secpf}
 
@@ -125,7 +150,7 @@ $W_i(t)$ & wealth of the STEP monitor of drive $i$ \\
 \end{tabular*}
 \end{table}
 
-\subsection{Three notions of false-alarm control}
+\subsection{Notions of false-alarm control}
 
 \begin{definition}\label{def1}
 Let $H_0$ denote the set of drives that are healthy in the sense of a given null hypothesis, and $\mathcal{T}$ a monitoring period.
@@ -138,7 +163,7 @@ Let $H_0$ denote the set of drives that are healthy in the sense of a given null
 
 Per-test control (a) is what conformal anomaly detection and BH provide; summed over hundreds of days it allows a large probability that a healthy drive is flagged at some point. Horizon control (b) is what a threshold calibrated on the per-drive maximum score over one year provides, by the quantile or by Learn-then-Test. Lifetime control (c) is what an operator with a budget for unnecessary pulls needs. E-processes provide (c) for a null about each drive's own data. LEDGER provides (c) under exchangeability of drives and, without any assumption, a fleet-level version: the number of unconfirmed alarms never exceeds $\alpha$ times the fleet size.
 
-\subsection{Why horizon control does not give lifetime control}
+\subsection{Horizon control versus lifetime control}
 
 A threshold $\lambda$ calibrated over one year satisfies $\Pr(\max_{\tau\le H} S_j(\tau)\ge\lambda)\approx\alpha$ for a healthy drive, with $H$ one year. Used for $K$ years, it flags the drive if any of $K$ yearly maxima crosses $\lambda$. The following proposition bounds what can happen.
 
@@ -163,75 +188,20 @@ Proposition~\ref{prop0} predicts what we observe. With two years of monitoring a
 
 These considerations lead to four goals for a fleet alarm policy: (G1) a false-alarm level that is fixed in advance and holds for the whole service life; (G2) the use of failure labels and a learned predictor when they are available, so that detection is not sacrificed; (G3) a guarantee that the operator can audit from the alarm log, without trusting a model of the data; and (G4) linear cost in the number of drive-days, so that fleets of hundreds of thousands of drives can be monitored daily. STEP meets G1, G3 and G4 under a per-drive null, but not G2. LEDGER is designed to meet all four.
 
-\section{Data}\label{sec3}
+\section{Proposed methods}\label{sec4}
 
-\paragraph{Backblaze HDD.} Backblaze publishes one record per operational drive per day, with model, capacity, a failure flag set on the drive's last day, and raw and normalised SMART attributes~\cite{backblaze2026drivestats}. We processed the daily files for 2023--2025 (314 million drive-days) and kept the raw values of attributes 5 (reallocated sectors), 187 (reported uncorrectable errors), 197 (current pending sectors) and 198 (offline uncorrectable). For the follow-up we read the failure flags of 2026 Q1--Q3. A failure in Backblaze is a removal from service for a hardware fault, which includes proactive pulls triggered by the same SMART attributes; part of any detection therefore re-finds the operator's own policy. Drives of models with at least 500 drives in the monitoring period and at least 200 drive-years in the calibration year were monitored (29 models).
+\subsection{Event score}\label{sec4.score}
 
-\paragraph{Alibaba SSD.} The Alibaba data contain daily SMART records of six SSD models in 2018 and 2019 and a list of 16,305 failures with time stamps~\cite{xu2021general,alibaba2021ssd}. Disk identifiers are unique within a model only, so a drive is identified by model and identifier. For each SMART counter we compared the daily rate of increments on drives that later failed with that on drives that did not, in a 2018 sample, and kept the counters whose rate was at least ten times higher on failing drives: 5, 170, 181, 182, 183, 184, 187, 197 and 198.
-
-\paragraph{SCANIA trucks.} The SCANIA Component X data contain, for 23,550 trucks, irregular readouts of 105 cumulative operational variables (single counters and histograms of anonymised quantities), eight categorical specifications and the time of a repair of an anonymised component X, which occurred for 2,272 trucks~\cite{kharazian2025scania}. Time is in anonymised units; trucks have a median of 42 readouts. We use the training split, whose repair times are public. This fleet has no sparse counters, so it is used only in Section~\ref{sec5.7} to test the scope of the per-unit null.
-
-\paragraph{Score and split.} For drive $i$ on its $t$-th observed day ($t=0,1,\dots$; missing days are skipped), let $\Delta_{ik}(t)\ge 0$ be the increase of counter $k$ since the drive's last report (decreases count as zero, and a missing value is compared with the last non-missing one). The daily score is
+For drive $i$ on its $t$-th observed day ($t=0,1,\dots$; missing days are skipped), let $\Delta_{ik}(t)\ge 0$ be the increase of counter $k$ since the drive's last report (decreases count as zero, and a missing value is compared with the last non-missing one). The daily score is
 \begin{equation}
 X_i(t) = \min\Big\{1,\ \tfrac{1}{3}\textstyle\sum_k \log\big(1+\Delta_{ik}(t)\big)\Big\} \in [0,1].
 \end{equation}
-Most scores are zero: 601,013 of 314 million Backblaze drive-days and 211,152 of 273 million Alibaba drive-days are positive. We call a day with a positive score an event. The first year of each fleet (Backblaze 2023, Alibaba 2018) is the calibration year, used only for training and calibrating the classifiers and for the reference sets of the comparators. The remaining years are monitored prospectively. Table~\ref{tab1} summarises the two fleets.
-
-\begin{table}[h]
-\caption{The two fleets (Backblaze: HDD; Alibaba: SSD; AFR: annual failure rate). Monitored drives are drives of the retained models that report in the monitoring period and had not failed before it}\label{tab1}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lrr}
-\toprule
- & Backblaze & Alibaba \\
-\midrule
-Period & 2023--2025 & 2018--2019 \\
-Drives (all) & 390,229 & 475,056 \\
-Models (all / monitored) & 94 / 29 & 6 / 6 \\
-Drive-days (millions) & 314.5 & 273.1 \\
-Calibration year & 2023 & 2018 \\
-\quad drives/failures & 290,299 / 4,352 & 456,567 / 5,259 \\
-Monitoring period & 2024--2025 & 2019 \\
-\quad drives & 336,135 & 453,228 \\
-\quad of which new & 64,967 & 18,489 \\
-\quad failures & 8,540 & 10,968 \\
-AFR by model & 0.3--8.1\% & 0.4--7.6\% \\
-Follow-up & 2026 Q1--Q3 & none \\
-\botrule
-\end{tabular*}
-\end{table}
-
-\paragraph{Heterogeneity within drive models.} The model-level null of Section~\ref{sec4.pooled} assumes that healthy drives of one model share a common event rate. Table~\ref{tabhet} tests this on the calibration year. For each of the twelve largest monitored models it compares the share of healthy drives with at least one event in 2023 with the share expected if all drives of the model had the model's mean rate (a Poisson model). The observed share is two to twelve times lower than the Poisson share, and the variance of the event count is 5 to 129 times its mean, against one under the Poisson model. In nine of the twelve models the top 1\% of drives account for 80\% or more of all events. Events are thus concentrated on a small group of drives that report counter increases again and again while staying in service. This is the structure that breaks a model-level null and that motivates both a per-drive null (STEP) and a budget shared within each model (LEDGER).
-
-\begin{table}[h]
-\caption{Event-rate heterogeneity among healthy Backblaze drives in 2023, twelve largest monitored models. Events: days with an increase of SMART 5, 187, 197 or 198. Any: share of drives with at least one event; Poisson: share expected under a common rate per model; V/M: variance-to-mean ratio of the event count (one under the Poisson model); Top 1\%: share of all events from the 1\% of drives with most events}\label{tabhet}
-\footnotesize
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrr}
-\toprule
-Model & Drives & Mean events & Any (\%) & Poisson (\%) & V/M & Top 1\% (\%) \\
-\midrule
-TOSHIBA MG07ACA14TA & 37,196 & 0.013 & 0.65 & 1.31 & 5.4 & 100 \\
-TOSHIBA MG08ACA16TA & 33,023 & 0.040 & 1.80 & 3.93 & 29.2 & 80 \\
-ST16000NM001G & 27,305 & 0.034 & 0.88 & 3.37 & 17.9 & 100 \\
-WDC WUH721816ALE6L4 & 21,372 & 0.007 & 0.20 & 0.65 & 11.3 & 100 \\
-ST12000NM0008 & 18,494 & 0.110 & 2.29 & 10.41 & 24.3 & 87 \\
-ST4000DM000 & 17,546 & 0.102 & 2.72 & 9.70 & 35.1 & 79 \\
-ST8000NM0055 & 13,297 & 0.666 & 9.85 & 48.62 & 79.6 & 70 \\
-ST12000NM001G & 12,837 & 0.228 & 1.63 & 20.35 & 128.7 & 97 \\
-HGST HMS5C4040BLE640 & 12,717 & 0.086 & 0.73 & 8.25 & 46.9 & 100 \\
-HGST HUH721212ALE604 & 12,427 & 0.054 & 1.45 & 5.26 & 29.1 & 92 \\
-ST14000NM001G & 10,423 & 0.132 & 2.01 & 12.40 & 56.9 & 91 \\
-HGST HUH721212ALN604 & 9,587 & 0.284 & 6.20 & 24.70 & 22.6 & 57 \\
-\botrule
-\end{tabular*}
-\end{table}
-
-\section{Methods}\label{sec4}
 
 \subsection{Target guarantee}\label{sec4.target}
 
 A monitor for drive $i$ is a stopping rule $\tau_i$ on the drive's own data, and the drive is flagged at $\tau_i$. Let $H_{0,i}$ be a null hypothesis describing healthy behaviour. We want $\Pr_{H_{0,i}}(\tau_i<\infty)\le\alpha_i$: a healthy drive is flagged with probability at most $\alpha_i$ over an unlimited monitoring period. If $\mathcal{H}_0$ is the set of drives for which the null holds, the expected number of false alarms in the fleet is at most $\sum_{i\in\mathcal{H}_0}\alpha_i\le A$ whenever the levels satisfy the budget $\sum_i\alpha_i\le A$. Such monitors are obtained from e-processes $W_i(t)$ with $\tau_i=\inf\{t: W_i(t)\ge 1/\alpha_i\}$.
 
-\subsection{A model-level null and why it fails}\label{sec4.pooled}
+\subsection{Model-level null}\label{sec4.pooled}
 
 The first null we tried states that a healthy drive of model $m$ satisfies $\mathbb{E}[X_i(t)\mid\text{past}]\le\mu_m$ for every $t$, where $\mu_m$ is an upper confidence bound (empirical Bernstein, level 0.99) on the mean daily score of model-$m$ drives that never failed in the calibration year. For a bet $\lambda\in(0,1/\mu_m)$, $\prod_t\{1+\lambda(X_i(t)-\mu_m)\}$ is a non-negative supermartingale under this null~\cite{waudbysmith2024betting}. We mix twelve bets on a geometric grid and components started every $R=90$ observed days (weights $1/((k+1)(k+2))$ for the $k$-th start), as in our earlier monitor~\cite{dang2026phase}. Since $\mu_m$ is of order $10^{-5}$--$10^{-3}$, one or two events with a large score are enough to cross $1/\alpha$. Section~\ref{sec5.1} shows that this null is wrong for a minority of drives, and that the monitor then flags them at every level.
 
@@ -295,7 +265,7 @@ Algorithm~\ref{alg:step} summarises the computation for one drive. Its cost is $
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Budgeted fleet alarms with refunds (LEDGER)}\label{sec4.ledger}
+\subsection{Budgeted fleet alarm policy with refunds (LEDGER)}\label{sec4.ledger}
 
 STEP uses no failure labels. Operators have them, and a classifier trained on them ranks drives far better than any per-drive test, but its threshold controls false alarms only over the horizon on which it was calibrated. LEDGER keeps the classifier's ranking and replaces the threshold with a budget that is never reset.
 
@@ -365,9 +335,73 @@ Part (i) holds at every data-dependent stopping time. An auditor who inspects th
 Corollary~\ref{cor1} sums the bound of Proposition~\ref{prop2}(i) over models; a drive that never fails and is flagged stays in the charged set. For Corollary~\ref{cor2}, the proof of Proposition~\ref{prop2}(i) uses only that the charged count decreases through refunds and increases only through alarms that the policy checks against (\ref{eq:budget}); it does not matter on which day a refund is booked. Corollary~\ref{cor3} holds because (\ref{eq:budget}) holds on every day deterministically.
 \end{proof}
 
-\paragraph{Choice of the spending function.} The spending function trades early detection against protection of the future. With $g\equiv1$ the whole budget is available on the first day, and the policy is still valid by Proposition~\ref{prop2}; but a fleet that will be monitored for many years would exhaust its budget in the first months whenever the predictor ranks some healthy drives above the failing ones. The choice $g(\tau)=(\tau+\ell)/(\tau+\ell+\tau_0)$ makes a fixed fraction $\ell/(\ell+\tau_0)$ of the budget available at the start and releases the rest slowly, so that the policy keeps some capacity for drives that join or degrade in later years. Other non-decreasing functions with $g<1$ are equally valid. Section~\ref{sec5.abl} measures the cost of the reserve over two years.
+\paragraph{Spending function.} The spending function trades early detection against protection of the future. With $g\equiv1$ the whole budget is available on the first day, and the policy is still valid by Proposition~\ref{prop2}; but a fleet that will be monitored for many years would exhaust its budget in the first months whenever the predictor ranks some healthy drives above the failing ones. The choice $g(\tau)=(\tau+\ell)/(\tau+\ell+\tau_0)$ makes a fixed fraction $\ell/(\ell+\tau_0)$ of the budget available at the start and releases the rest slowly, so that the policy keeps some capacity for drives that join or degrade in later years. Other non-decreasing functions with $g<1$ are equally valid. Section~\ref{sec5.abl} measures the cost of the reserve over two years.
 
-\paragraph{Choice of the score floor.} The floor prevents the policy from flagging drives merely because they rank highest on a day when no drive looks risky. Setting it to the threshold that Learn-then-Test would choose at level $\alpha$ over one year makes LEDGER at least as selective as a calibrated threshold on each day; the budget then caps the total number of unconfirmed alarms that the threshold could produce over a long horizon. The floor is a function of the calibration drives only, and so preserves the symmetry used in Proposition~\ref{prop2}(ii).
+\paragraph{Score floor.} The floor prevents the policy from flagging drives merely because they rank highest on a day when no drive looks risky. Setting it to the threshold that Learn-then-Test would choose at level $\alpha$ over one year makes LEDGER at least as selective as a calibrated threshold on each day; the budget then caps the total number of unconfirmed alarms that the threshold could produce over a long horizon. The floor is a function of the calibration drives only, and so preserves the symmetry used in Proposition~\ref{prop2}(ii).
+
+\paragraph{Budget scope (LEDGER-F).} The groups that share a ledger are a design choice. By default each drive model has its own ledger, so that Proposition~\ref{prop2} holds model by model and a model with many failures cannot absorb the budget of the others. An operator who budgets unnecessary replacements for the fleet as a whole can instead keep a single ledger for all drives, with $N(\tau)$ the number of drives in the fleet. We call this variant LEDGER-F. Proposition~\ref{prop2}(i) then bounds the fleet total, and (ii) holds if all drives of the fleet are exchangeable, which is less plausible across drive models than within one. In return, budget left unused by models with few risky drives is spent where the score finds them, which raises detection (Section~\ref{sec5.3}). The realised rate of LEDGER-F can therefore exceed $\alpha$ in individual models (Section~\ref{sec5.model}).
+
+\section{Experimental setup}\label{secsetup}
+
+This section describes the three data sets, the five comparators published in 2025--2026 and the evaluation protocol shared by all experiments.
+
+\subsection{Data sets}\label{sec3}
+
+\paragraph{Backblaze HDD.} Backblaze publishes one record per operational drive per day, with model, capacity, a failure flag set on the drive's last day, and raw and normalised SMART attributes~\cite{backblaze2026drivestats}. We processed the daily files for 2023--2025 (314 million drive-days) and kept the raw values of attributes 5 (reallocated sectors), 187 (reported uncorrectable errors), 197 (current pending sectors) and 198 (offline uncorrectable). For the follow-up we read the failure flags of 2026 Q1--Q3. A failure in Backblaze is a removal from service for a hardware fault, which includes proactive pulls triggered by the same SMART attributes; part of any detection therefore re-finds the operator's own policy. Drives of models with at least 500 drives in the monitoring period and at least 200 drive-years in the calibration year were monitored (29 models).
+
+\paragraph{Alibaba SSD.} The Alibaba data contain daily SMART records of six SSD models in 2018 and 2019 and a list of 16,305 failures with time stamps~\cite{xu2021general,alibaba2021ssd}. Disk identifiers are unique within a model only, so a drive is identified by model and identifier. For each SMART counter we compared the daily rate of increments on drives that later failed with that on drives that did not, in a 2018 sample, and kept the counters whose rate was at least ten times higher on failing drives: 5, 170, 181, 182, 183, 184, 187, 197 and 198.
+
+\paragraph{SCANIA trucks.} The SCANIA Component X data contain, for 23,550 trucks, irregular readouts of 105 cumulative operational variables (single counters and histograms of anonymised quantities), eight categorical specifications and the time of a repair of an anonymised component X, which occurred for 2,272 trucks~\cite{kharazian2025scania}. Time is in anonymised units; trucks have a median of 42 readouts. We use the training split, whose repair times are public. This fleet has no sparse counters, so it is used only in Section~\ref{sec5.7} to test the scope of the per-unit null.
+
+\paragraph{Events and data split.} Most scores are zero: 601,013 of 314 million Backblaze drive-days and 211,152 of 273 million Alibaba drive-days are positive. We call a day with a positive score an event. The first year of each fleet (Backblaze 2023, Alibaba 2018) is the calibration year, used only for training and calibrating the classifiers and for the reference sets of the comparators. The remaining years are monitored prospectively. Table~\ref{tab1} summarises the two fleets.
+
+\begin{table}[h]
+\caption{The two fleets (Backblaze: HDD; Alibaba: SSD; AFR: annual failure rate). Monitored drives are drives of the retained models that report in the monitoring period and had not failed before it}\label{tab1}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep\fill}lrr}
+\toprule
+ & Backblaze & Alibaba \\
+\midrule
+Period & 2023--2025 & 2018--2019 \\
+Drives (all) & 390,229 & 475,056 \\
+Models (all / monitored) & 94 / 29 & 6 / 6 \\
+Drive-days (millions) & 314.5 & 273.1 \\
+Calibration year & 2023 & 2018 \\
+\quad drives/failures & 290,299 / 4,352 & 456,567 / 5,259 \\
+Monitoring period & 2024--2025 & 2019 \\
+\quad drives & 336,135 & 453,228 \\
+\quad of which new & 64,967 & 18,489 \\
+\quad failures & 8,540 & 10,968 \\
+AFR by model & 0.3--8.1\% & 0.4--7.6\% \\
+Follow-up & 2026 Q1--Q3 & none \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Heterogeneity within drive models.} The model-level null of Section~\ref{sec4.pooled} assumes that healthy drives of one model share a common event rate. Table~\ref{tabhet} tests this on the calibration year. For each of the twelve largest monitored models it compares the share of healthy drives with at least one event in 2023 with the share expected if all drives of the model had the model's mean rate (a Poisson model). The observed share is two to twelve times lower than the Poisson share, and the variance of the event count is 5 to 129 times its mean, against one under the Poisson model. In nine of the twelve models the top 1\% of drives account for 80\% or more of all events. Events are thus concentrated on a small group of drives that report counter increases again and again while staying in service. This is the structure that breaks a model-level null and that motivates both a per-drive null (STEP) and a budget shared within each model (LEDGER).
+
+\begin{table}[h]
+\caption{Event-rate heterogeneity among healthy Backblaze drives in 2023, twelve largest monitored models. Events: days with an increase of SMART 5, 187, 197 or 198. Any: share of drives with at least one event; Poisson: share expected under a common rate per model; V/M: variance-to-mean ratio of the event count (one under the Poisson model); Top 1\%: share of all events from the 1\% of drives with most events}\label{tabhet}
+\footnotesize
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrr}
+\toprule
+Model & Drives & Mean events & Any (\%) & Poisson (\%) & V/M & Top 1\% (\%) \\
+\midrule
+TOSHIBA MG07ACA14TA & 37,196 & 0.013 & 0.65 & 1.31 & 5.4 & 100 \\
+TOSHIBA MG08ACA16TA & 33,023 & 0.040 & 1.80 & 3.93 & 29.2 & 80 \\
+ST16000NM001G & 27,305 & 0.034 & 0.88 & 3.37 & 17.9 & 100 \\
+WDC WUH721816ALE6L4 & 21,372 & 0.007 & 0.20 & 0.65 & 11.3 & 100 \\
+ST12000NM0008 & 18,494 & 0.110 & 2.29 & 10.41 & 24.3 & 87 \\
+ST4000DM000 & 17,546 & 0.102 & 2.72 & 9.70 & 35.1 & 79 \\
+ST8000NM0055 & 13,297 & 0.666 & 9.85 & 48.62 & 79.6 & 70 \\
+ST12000NM001G & 12,837 & 0.228 & 1.63 & 20.35 & 128.7 & 97 \\
+HGST HMS5C4040BLE640 & 12,717 & 0.086 & 0.73 & 8.25 & 46.9 & 100 \\
+HGST HUH721212ALE604 & 12,427 & 0.054 & 1.45 & 5.26 & 29.1 & 92 \\
+ST14000NM001G & 10,423 & 0.132 & 2.01 & 12.40 & 56.9 & 91 \\
+HGST HUH721212ALN604 & 9,587 & 0.284 & 6.20 & 24.70 & 22.6 & 57 \\
+\botrule
+\end{tabular*}
+\end{table}
 
 \subsection{Comparators}\label{sec4.comp}
 
@@ -385,7 +419,7 @@ Corollary~\ref{cor1} sums the bound of Proposition~\ref{prop2}(i) over models; a
 
 \paragraph{CCTM~\cite{shaer2026cctm}.} The conditional conformal test martingale is run on each drive's daily score $X_i(t)$. Each score is mapped through the randomised empirical distribution function of a fixed reference set, the 2023 drive-day scores of healthy calibration drives of the same model. The bet is corrected by the Dvoretzky--Kiefer--Wolfowitz band of the reference (confidence 0.9), its size is updated by online Newton steps, and the authors' default settings are used. The drive is flagged when the martingale reaches $1/\alpha$. The guarantee is anytime-valid, conditional on the reference set, under the null that the drive's scores follow the reference distribution, which is again a model-level null.
 
-\subsection{Evaluation}\label{sec4.eval}
+\subsection{Evaluation protocol}\label{sec4.eval}
 
 For each method and level we report the share of non-failed monitored drives ever flagged (the realised false-alarm rate, to be compared with $\alpha$), the share of failures flagged on or before the failure day, and the lead time from the first alarm to the failure. The per-drive monitors (STEP and the model-level null) and LEDGER were run on the whole fleet. The classifiers need daily feature windows, so all methods were also compared on a common evaluation sample. With a fixed seed, the evaluation sample was formed from all 8,540 drives that failed in 2024--2025 and the healthy monitored drives each included independently with probability 0.25 (82,106 drives). From the healthy drives of the retained models not in the sample, we then drew 25,000 training drives and 30,000 calibration drives. Because the healthy drives of the sample are a random sample of the healthy monitored drives, the realised false-alarm rate on the sample estimates the fleet rate without bias (standard error about 0.03 percentage points at 0.6\%). LEDGER was run on the whole fleet without the training drives, and its alarms were then read off on the sample.
 
@@ -393,7 +427,18 @@ Because a drive without a recorded failure may still be degrading, we followed t
 
 \paragraph{Implementation.} All code is in Python (NumPy, pandas, PyArrow, XGBoost, scikit-learn, PyTorch and \texttt{nonconform}~2.3). Unit tests check the event-driven computation against a direct day-by-day computation and check validity by simulation on 3,000 exchangeable streams with drive-specific rates. Generative AI tools were used to support the writing of this manuscript and the development of the analysis code. The research ideas and the algorithms are the author's own. The author reviewed and edited all content and code and takes full responsibility for the content of the publication.
 
-\section{Simulation study}\label{secsim}
+\section{Experimental results}\label{sec5}
+
+We first check the guarantees on simulated fleets with known ground truth (Section~
+ef{secsim}), then compare all methods on Backblaze (Sections~
+ef{sec5.3} and 
+ef{sec5.ops}), examine validity, dynamics, ablations and individual drives on Backblaze (Sections~
+ef{sec5.1}--
+ef{sec5.4}), and finally apply the methods to the SSD fleet and the truck fleet (Sections~
+ef{sec5.6} and 
+ef{sec5.7}).
+
+\subsection{Simulation study}\label{secsim}
 
 Before turning to the fleets, we check Proposition~\ref{prop2} and the horizon effect of Proposition~\ref{prop0} on synthetic fleets whose ground truth is known.
 
@@ -430,9 +475,112 @@ Ageing & 0.05 & 3.95 & 41.8 & 31.46 & 95.7 & 34.02 & 96.2 \\
 \caption{Simulation: share of drives flagged without a failure within one year, with 95\% intervals over 200 replications. Dashed: nominal level}\label{fig8}
 \end{figure*}
 
-\section{Results}\label{sec5}
+\subsection{Comparison with state-of-the-art methods}\label{sec5.3}
 
-\subsection{The model-level null fails}\label{sec5.1}
+\paragraph{Detection under a committed level.} An operator fixes the level before monitoring starts and cannot change it once the realised rate is known. Table~\ref{tabmain} therefore asks, for each nominal level, how many failures each method detects if it keeps its realised false-alarm rate at or below that level, and by what factor it overruns the level otherwise. LEDGER-F detects the most failures at every one of the seven levels: 81.6\% at $\alpha=0.1$, 51.3\% at $\alpha=0.01$ and 15.0\% at $\alpha=0.001$. LEDGER, with one ledger per drive model, comes second at every level except $\alpha=0.05$, where the model-level null detects more. LEDGER, LEDGER-F and conformal BH are the only methods that meet all seven levels, and conformal BH detects almost nothing below $\alpha=0.1$. None of the three classifiers meets any level. STEP and CCTM meet the four largest levels and exceed the three smallest.
+
+\begin{table}[h]
+\caption{Backblaze evaluation sample, monitoring 2024--2025: share of the 8,540 failures detected (\%) by each method at each nominal level $\alpha$, if its realised false-alarm rate among the 82,106 non-failed drives is at most $\alpha$. Otherwise the entry gives the ratio of the realised rate to $\alpha$ (for example, $\times$2.5: the method flagged 2.5 times the committed share of healthy drives). Bold: highest detection among the methods that meet the level. Met: number of levels met out of seven}\label{tabmain}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrrrc}
+\toprule
+Method & 0.1 & 0.05 & 0.02 & 0.01 & 0.005 & 0.002 & 0.001 & Met \\
+\midrule
+LEDGER-F (proposed) & \textbf{81.6} & \textbf{76.8} & \textbf{65.4} & \textbf{51.3} & \textbf{37.4} & \textbf{22.7} & \textbf{15.0} & 7 \\
+LEDGER (proposed) & 76.1 & 66.2 & 53.3 & 41.1 & 28.6 & 13.6 & 6.6 & 7 \\
+STEP (proposed) & 44.7 & 42.4 & 39.8 & 38.2 & $\times$1.7 & $\times$3.9 & $\times$7.5 & 4 \\
+\midrule
+Model-level null & 71.6 & 70.1 & $\times$1.3 & $\times$2.5 & $\times$4.9 & $\times$11.6 & $\times$22.3 & 2 \\
+CCTM~\cite{shaer2026cctm} & 27.4 & 23.8 & 20.6 & 19.0 & $\times$1.1 & $\times$2.0 & $\times$3.5 & 4 \\
+Conformal AD + BH~\cite{hennhofer2026nonconform} & 31.7 & 9.0 & 1.5 & 0.4 & 0.0 & 0.0 & 0.0 & 7 \\
+XGB-Li + LTT~\cite{li2025explainable} & $\times$1.1 & $\times$1.5 & $\times$2.0 & $\times$2.5 & $\times$2.7 & $\times$2.6 & $\times$2.3 & 0 \\
+Retrained XGB-Li + LTT~\cite{lyu2026recycle} & $\times$1.3 & $\times$1.6 & $\times$1.6 & $\times$1.7 & $\times$1.8 & $\times$2.0 & $\times$1.6 & 0 \\
+Cost-aware CNN + LTT~\cite{ahmed2025survival} & $\times$1.5 & $\times$2.2 & $\times$3.7 & $\times$4.0 & $\times$4.0 & $\times$4.0 & $\times$3.1 & 0 \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Overrun of calibrated thresholds.} Table~\ref{tab3} and Fig.~\ref{fig3} give the realised rates in full. XGB-Li flags 2.5--2.6 times the nominal share at $\alpha=0.01$, quarterly retraining reduces this to 1.7--1.9 times, and the cost-aware CNN flags 4.0--4.4 times. At $\alpha=0.001$ the excess is 1.6--5.3 times. Retraining every quarter on the most recent year does not remove the horizon effect. A threshold that flags a share $\alpha$ of healthy drives within one year flags more of them when a drive can cross it on any day of two years, whatever model produced the score. CCTM meets its level for $\alpha\ge0.01$ but exceeds it below, and its realised rate, like that of the model-level null, comes from drives that differ from the reference of their model. Conformal anomaly detection with BH meets every level, but controls a daily false discovery rate. With tens of thousands of drives reporting each day, BH rejects almost nothing at small levels, and it detects 0.4\% of failures at $\alpha=0.01$.
+
+\paragraph{Detection at equal realised rates.} At the same nominal level the classifiers detect more failures than LEDGER, but they also raise more false alarms. A fair comparison of ranking quality holds the realised rate fixed, which is possible only after the fact: it corresponds to a threshold chosen in hindsight so as to produce exactly the number of false alarms that LEDGER-F produced. Table~\ref{tabmatch} gives this comparison, interpolated linearly in the logarithm of the realised rate between nominal levels. At the realised rate of LEDGER-F at $\alpha=0.01$ (0.70\%), LEDGER-F detects 51.3\% of failures, the retrained XGB-Li with a hindsight threshold 50.7\%, XGB-Li 42.6\%, the cost-aware CNN 33.6\% and CCTM 18.6\%. LEDGER-F is ahead of every hindsight threshold at realised rates from 0.36\% to 1.40\%, and within 0.6 percentage points of the best one at the two largest rates. At the two smallest rates no classifier threshold, even at $\alpha=0.001$, flags as few healthy drives as LEDGER-F does. LEDGER-F thus attains the detection of the best threshold that could have been chosen with knowledge of the outcome, while its realised rate was fixed in advance. LEDGER gives up 5--12 percentage points of this detection in exchange for a guarantee that holds in each drive model.
+
+\begin{table}[h]
+\caption{Detection (\%) at equal realised false-alarm rate on the Backblaze evaluation sample. For each nominal level, FA is the realised rate of LEDGER-F; the other columns give the detection of each method interpolated at that rate (linear in the logarithm of the realised rate). For the classifiers and CCTM this is the detection of a threshold chosen after the fact. --: the method never reached that rate. Bold: highest in the row}\label{tabmatch}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrrr}
+\toprule
+$\alpha$ & FA (\%) & LEDGER-F & LEDGER & Retrained XGB-Li & XGB-Li & Cost-aware CNN & CCTM \\
+\midrule
+0.1 & 7.80 & 81.6 & -- & \textbf{82.0} & 81.9 & 76.9 & -- \\
+0.05 & 3.74 & 76.8 & 67.7 & \textbf{77.4} & 76.4 & 67.4 & 25.0 \\
+0.02 & 1.40 & \textbf{65.4} & 54.8 & 64.9 & 57.7 & 49.2 & 21.0 \\
+0.01 & 0.70 & \textbf{51.3} & 43.0 & 50.7 & 42.6 & 33.6 & 18.6 \\
+0.005 & 0.36 & \textbf{37.4} & 31.7 & 36.1 & 29.3 & 22.9 & 15.5 \\
+0.002 & 0.14 & \textbf{22.7} & 19.1 & -- & -- & -- & -- \\
+0.001 & 0.07 & \textbf{15.0} & 11.2 & -- & -- & -- & -- \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Unknown overrun and the score floor.} An operator who knew in advance that retrained thresholds overshoot by a factor of about two over two years could set $\alpha=0.005$ and obtain 56.8\% detection at a realised rate of 0.92\%. That factor, however, is not known when the threshold is chosen. It grows with the length of monitoring (Fig.~\ref{fig5}) and with the stringency of the level (Table~\ref{tab3}), and it differs between predictors (Fig.~\ref{fig3}a). The score floor matters: without it, LEDGER spends much of its first-day budget on drives with moderate scores, and it detects 36.5\% of failures at a realised rate of 0.75\% at $\alpha=0.01$.
+
+\begin{table*}[t]
+\caption{Backblaze evaluation sample, monitoring 2024--2025: realised false-alarm rate (FA, \% of 82,106 non-failed drives) and share of 8,540 failures detected (Det, \%). $^\dagger$: realised rate above the nominal level. Classifier thresholds were calibrated over one year (retrained models: the year before each quarter). The SMART rule has no level: FA 5.87, Det 79.4}\label{tab3}
+\footnotesize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{$\alpha=0.1$} & \multicolumn{2}{c}{$\alpha=0.05$} & \multicolumn{2}{c}{$\alpha=0.01$} & \multicolumn{2}{c}{$\alpha=0.005$} & \multicolumn{2}{c}{$\alpha=0.001$} \\
+\cmidrule{2-3}\cmidrule{4-5}\cmidrule{6-7}\cmidrule{8-9}\cmidrule{10-11}
+Method & FA & Det & FA & Det & FA & Det & FA & Det & FA & Det \\
+\midrule
+LEDGER-F (proposed) & 7.80 & 81.6 & 3.74 & 76.8 & 0.70 & 51.3 & 0.36 & 37.4 & 0.07 & 15.0 \\
+LEDGER (proposed) & 7.18 & 76.1 & 3.33 & 66.2 & 0.63 & 41.1 & 0.30 & 28.6 & 0.04 & 6.6 \\
+\quad without score floor & 7.96 & 72.6 & 3.97 & 62.3 & 0.75 & 36.5 & 0.35 & 26.5 & 0.07 & 9.3 \\
+STEP (proposed) & 1.11 & 44.7 & 1.03 & 42.4 & 0.88 & 38.2 & 0.83$^\dagger$ & 36.5 & 0.75$^\dagger$ & 33.4 \\
+CCTM~\cite{shaer2026cctm} & 6.12 & 27.4 & 2.92 & 23.8 & 0.78 & 19.0 & 0.53$^\dagger$ & 17.5 & 0.35$^\dagger$ & 15.1 \\
+Conformal AD + BH~\cite{hennhofer2026nonconform} & 1.27 & 31.7 & 0.07 & 9.0 & 0.00 & 0.4 & 0.00 & 0.0 & 0.00 & 0.0 \\
+XGB-Li + quantile~\cite{li2025explainable} & 11.34$^\dagger$ & 83.1 & 7.70$^\dagger$ & 81.9 & 2.61$^\dagger$ & 71.6 & 1.53$^\dagger$ & 59.2 & 0.37$^\dagger$ & 28.7 \\
+XGB-Li + LTT & 11.08$^\dagger$ & 83.1 & 7.58$^\dagger$ & 81.8 & 2.49$^\dagger$ & 70.7 & 1.36$^\dagger$ & 57.0 & 0.23$^\dagger$ & 20.8 \\
+\quad retrained + quantile~\cite{lyu2026recycle} & 13.38$^\dagger$ & 83.8 & 8.20$^\dagger$ & 82.3 & 1.86$^\dagger$ & 70.3 & 1.02$^\dagger$ & 59.0 & 0.26$^\dagger$ & 30.1 \\
+\quad retrained + LTT & 13.10$^\dagger$ & 83.7 & 7.95$^\dagger$ & 82.1 & 1.74$^\dagger$ & 69.1 & 0.92$^\dagger$ & 56.8 & 0.16$^\dagger$ & 21.3 \\
+Cost-aware CNN + quantile~\cite{ahmed2025survival} & 14.80$^\dagger$ & 83.5 & 11.12$^\dagger$ & 82.4 & 4.36$^\dagger$ & 69.7 & 2.15$^\dagger$ & 59.5 & 0.53$^\dagger$ & 28.3 \\
+Cost-aware CNN + LTT & 14.65$^\dagger$ & 83.5 & 10.97$^\dagger$ & 82.3 & 3.97$^\dagger$ & 68.4 & 1.99$^\dagger$ & 57.6 & 0.31$^\dagger$ & 20.4 \\
+\botrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Fig3}
+\caption{Backblaze evaluation sample, 2024--2025. (a) Realised false-alarm rate against the nominal level; dashed: realised equals nominal; levels at which a method flags no healthy drive are not drawn. (b) Share of failures flagged before failure against the realised false-alarm rate; each marker is one nominal level}\label{fig3}
+\end{figure*}
+
+\subsection{Operating points}\label{sec5.ops}
+
+Table~\ref{tabops} translates the operating points at $\alpha=0.01$ into counts for a fleet of 100,000 drives with the failure share of Backblaze in 2024--2025, and gives 95\% Wilson intervals for the realised rates on the evaluation sample. An operator who sets $\alpha=0.01$ has budgeted 1,000 unnecessary pulls. LEDGER-F uses 684 of them and detects 1,404 failures, LEDGER uses 615 and detects 1,125, and STEP uses 853 and detects 1,045. The detection intervals of the three do not overlap. The classifiers with calibrated thresholds detect 1,870--1,935 failures but overrun the budget by 695--2,862 pulls, that is, by 70\% to 286\%. Whether that trade is worthwhile depends on the relative cost of a missed failure and an unnecessary pull. But an operator who has committed to a budget, for spare parts, technician hours or customer agreements, cannot know the overrun in advance. Among the methods that stayed within the budget, LEDGER-F detected the most failures, and it detected 73\% of the failures that XGB-Li detected while making 28\% of its unnecessary pulls.
+
+\begin{table}[h]
+\caption{Operating points at $\alpha=0.01$ on the Backblaze evaluation sample, with 95\% Wilson intervals, and the implied counts over two years for a fleet of 100,000 drives (2,735 failures, 97,265 healthy drives): unnecessary pulls, pulls beyond the budget of $\alpha\times100{,}000=1{,}000$, failures detected and missed}\label{tabops}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrr}
+\toprule
+Method & FA (\%) & Det (\%) & Pulls & Over budget & Detected & Missed \\
+\midrule
+LEDGER-F & 0.70 (0.65--0.76) & 51.3 (50.3--52.4) & 684 & 0 & 1,404 & 1,331 \\
+LEDGER & 0.63 (0.58--0.69) & 41.1 (40.1--42.2) & 615 & 0 & 1,125 & 1,610 \\
+STEP & 0.88 (0.82--0.94) & 38.2 (37.2--39.3) & 853 & 0 & 1,045 & 1,690 \\
+CCTM & 0.78 (0.72--0.84) & 19.0 (18.2--19.8) & 758 & 0 & 519 & 2,216 \\
+Conformal AD + BH & 0.00 (0.00--0.01) & 0.4 (0.3--0.5) & 2 & 0 & 11 & 2,724 \\
+XGB-Li + LTT & 2.49 (2.39--2.60) & 70.7 (69.8--71.7) & 2,425 & 1,425 & 1,935 & 800 \\
+Retrained XGB-Li + LTT & 1.74 (1.66--1.83) & 69.1 (68.1--70.1) & 1,695 & 695 & 1,890 & 845 \\
+Cost-aware CNN + LTT & 3.97 (3.84--4.11) & 68.4 (67.4--69.4) & 3,862 & 2,862 & 1,870 & 865 \\
+Model-level null & 2.53 (2.42--2.64) & 67.7 (66.7--68.7) & 2,458 & 1,458 & 1,852 & 883 \\
+SMART rule (no level) & 5.87 (5.71--6.03) & 79.4 (78.5--80.3) & 5,710 & 4,710 & 2,172 & 563 \\
+\botrule
+\end{tabular*}
+\end{table}
+
+\subsection{Failure of the model-level null}\label{sec5.1}
 
 Figure~\ref{fig1} shows the realised false-alarm rate against the nominal level. With the model-level null, the share of non-failed Backblaze drives ever flagged is 2.2\% at $\alpha=0.001$ and 3.0\% at $\alpha=0.1$, and for Alibaba 0.34\% and 0.72\%. The curves are almost flat: the same drives are flagged at every level. Figure~\ref{fig2} shows that this holds within most of the 29 Backblaze models, with realised rates above 1\% at $\alpha=0.01$ in 24 of the 29 models (11 with STEP).
 
@@ -475,89 +623,9 @@ XGBoost + LTT & 13.00 & 81.5 & 131 & 7.32 & 78.4 & 121 & 2.33 & 63.9 & 75 & 0.37
 \end{tabular*}
 \end{table*}
 
-\subsection{Comparison with methods from 2025--2026}\label{sec5.3}
-
-Table~\ref{tab3} and Fig.~\ref{fig3} compare all methods on the evaluation sample. LEDGER and conformal BH are the only methods whose realised false-alarm rate is below the nominal level at all seven levels, and conformal BH detects almost nothing at small levels. The classifiers exceed theirs at every level. XGB-Li flags 2.5--2.6 times the nominal share at $\alpha=0.01$, quarterly retraining reduces this to 1.7--1.9 times, and the cost-aware CNN flags 4.0--4.4 times. At $\alpha=0.001$ the excess is 1.6--5.3 times. Retraining every quarter on the most recent year does not remove the horizon effect. A threshold that flags a share $\alpha$ of healthy drives within one year flags more of them when a drive can cross it on any day of two years, whatever model produced the score. CCTM meets its level for $\alpha\ge0.01$ but exceeds it below, and its realised rate, like that of the model-level null, comes from drives that differ from the reference of their model. Conformal anomaly detection with BH meets every level, but controls a daily false discovery rate. With tens of thousands of drives reporting each day, BH rejects almost nothing at small levels, and it detects 0.4\% of failures at $\alpha=0.01$.
-
-Among the methods that meet their level, LEDGER detects the most failures at every level: 41.1\% at $\alpha=0.01$ against 38.2\% for STEP, 19.0\% for CCTM and 0.4\% for conformal BH, and 76.1\% at $\alpha=0.1$ against 44.7\%, 27.4\% and 31.7\%. Against the classifiers, the comparison must be made at equal realised rates, which is possible only after the fact. Interpolated linearly in the logarithm of the realised rate at the realised rate of LEDGER at $\alpha=0.01$ (0.63\%), the detection of XGB-Li is 40.3\%, of the cost-aware CNN 31.9\% and of conformal BH 26.4\%, all below LEDGER. The retrained XGB-Li, whose score LEDGER uses, reaches 48.3\% (Fig.~\ref{fig3}b). An operator who knew in advance that retrained thresholds overshoot by a factor of about two over two years could therefore set $\alpha=0.005$ and obtain 56.8\% detection at a realised rate of 0.92\%. That factor, however, is not known when the threshold is chosen. It grows with the length of monitoring (Fig.~\ref{fig5}) and with the stringency of the level (Table~\ref{tab3}), and it differs between predictors (Fig.~\ref{fig3}a). LEDGER gives up part of the detection of an oracle threshold in exchange for a realised rate that is fixed in advance. The score floor matters: without it, the policy spends much of its first-day budget on drives with moderate scores, and it detects 36.5\% of failures at a realised rate of 0.75\% at $\alpha=0.01$.
-
-\begin{table*}[t]
-\caption{Backblaze evaluation sample, monitoring 2024--2025: realised false-alarm rate (FA, \% of 82,106 non-failed drives) and share of 8,540 failures detected (Det, \%). $^\dagger$: realised rate above the nominal level. Classifier thresholds were calibrated over one year (retrained models: the year before each quarter). The SMART rule has no level: FA 5.87, Det 79.4}\label{tab3}
-\footnotesize\setlength{\tabcolsep}{2.5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrrrrrr}
-\toprule
- & \multicolumn{2}{c}{$\alpha=0.1$} & \multicolumn{2}{c}{$\alpha=0.05$} & \multicolumn{2}{c}{$\alpha=0.01$} & \multicolumn{2}{c}{$\alpha=0.005$} & \multicolumn{2}{c}{$\alpha=0.001$} \\
-\cmidrule{2-3}\cmidrule{4-5}\cmidrule{6-7}\cmidrule{8-9}\cmidrule{10-11}
-Method & FA & Det & FA & Det & FA & Det & FA & Det & FA & Det \\
-\midrule
-LEDGER (proposed) & 7.18 & 76.1 & 3.33 & 66.2 & 0.63 & 41.1 & 0.30 & 28.6 & 0.04 & 6.6 \\
-\quad without score floor & 7.96 & 72.6 & 3.97 & 62.3 & 0.75 & 36.5 & 0.35 & 26.5 & 0.07 & 9.3 \\
-STEP (proposed) & 1.11 & 44.7 & 1.03 & 42.4 & 0.88 & 38.2 & 0.83$^\dagger$ & 36.5 & 0.75$^\dagger$ & 33.4 \\
-CCTM~\cite{shaer2026cctm} & 6.12 & 27.4 & 2.92 & 23.8 & 0.78 & 19.0 & 0.53$^\dagger$ & 17.5 & 0.35$^\dagger$ & 15.1 \\
-Conformal AD + BH~\cite{hennhofer2026nonconform} & 1.27 & 31.7 & 0.07 & 9.0 & 0.00 & 0.4 & 0.00 & 0.0 & 0.00 & 0.0 \\
-XGB-Li + quantile~\cite{li2025explainable} & 11.34$^\dagger$ & 83.1 & 7.70$^\dagger$ & 81.9 & 2.61$^\dagger$ & 71.6 & 1.53$^\dagger$ & 59.2 & 0.37$^\dagger$ & 28.7 \\
-XGB-Li + LTT & 11.08$^\dagger$ & 83.1 & 7.58$^\dagger$ & 81.8 & 2.49$^\dagger$ & 70.7 & 1.36$^\dagger$ & 57.0 & 0.23$^\dagger$ & 20.8 \\
-\quad retrained + quantile~\cite{lyu2026recycle} & 13.38$^\dagger$ & 83.8 & 8.20$^\dagger$ & 82.3 & 1.86$^\dagger$ & 70.3 & 1.02$^\dagger$ & 59.0 & 0.26$^\dagger$ & 30.1 \\
-\quad retrained + LTT & 13.10$^\dagger$ & 83.7 & 7.95$^\dagger$ & 82.1 & 1.74$^\dagger$ & 69.1 & 0.92$^\dagger$ & 56.8 & 0.16$^\dagger$ & 21.3 \\
-Cost-aware CNN + quantile~\cite{ahmed2025survival} & 14.80$^\dagger$ & 83.5 & 11.12$^\dagger$ & 82.4 & 4.36$^\dagger$ & 69.7 & 2.15$^\dagger$ & 59.5 & 0.53$^\dagger$ & 28.3 \\
-Cost-aware CNN + LTT & 14.65$^\dagger$ & 83.5 & 10.97$^\dagger$ & 82.3 & 3.97$^\dagger$ & 68.4 & 1.99$^\dagger$ & 57.6 & 0.31$^\dagger$ & 20.4 \\
-\botrule
-\end{tabular*}
-\end{table*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{Fig3}
-\caption{Backblaze evaluation sample, 2024--2025. (a) Realised false-alarm rate against the nominal level; dashed: realised equals nominal; levels at which a method flags no healthy drive are not drawn. (b) Share of failures flagged before failure against the realised false-alarm rate; each marker is one nominal level}\label{fig3}
-\end{figure*}
-
-\subsection{What the operating points mean for an operator}\label{sec5.ops}
-
-Table~\ref{tabops} translates the operating points at $\alpha=0.01$ into counts for a fleet of 100,000 drives with the failure share of Backblaze in 2024--2025, and gives 95\% Wilson intervals for the realised rates on the evaluation sample. An operator who sets $\alpha=0.01$ has budgeted 1,000 unnecessary pulls. LEDGER uses 615 of them and detects 1,125 failures; STEP uses 853 and detects 1,045. The intervals of LEDGER and STEP for detection do not overlap. The classifiers with calibrated thresholds detect 1,870--1,935 failures but overrun the budget by 695--2,862 pulls, that is, by 70\% to 286\%. Whether that trade is worthwhile depends on the relative cost of a missed failure and an unnecessary pull. But an operator who has committed to a budget, for spare parts, technician hours or customer agreements, cannot know the overrun in advance, and among the methods that stayed within it, LEDGER detected the most failures.
-
-\begin{table}[h]
-\caption{Operating points at $\alpha=0.01$ on the Backblaze evaluation sample, with 95\% Wilson intervals, and the implied counts over two years for a fleet of 100,000 drives (2,735 failures, 97,265 healthy drives): unnecessary pulls, pulls beyond the budget of $\alpha\times100{,}000=1{,}000$, failures detected and missed}\label{tabops}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep\fill}lrrrrrr}
-\toprule
-Method & FA (\%) & Det (\%) & Pulls & Over budget & Detected & Missed \\
-\midrule
-LEDGER & 0.63 (0.58--0.69) & 41.1 (40.1--42.2) & 615 & 0 & 1,125 & 1,610 \\
-STEP & 0.88 (0.82--0.94) & 38.2 (37.2--39.3) & 853 & 0 & 1,045 & 1,690 \\
-CCTM & 0.78 (0.72--0.84) & 19.0 (18.2--19.8) & 758 & 0 & 519 & 2,216 \\
-Conformal AD + BH & 0.00 (0.00--0.01) & 0.4 (0.3--0.5) & 2 & 0 & 11 & 2,724 \\
-XGB-Li + LTT & 2.49 (2.39--2.60) & 70.7 (69.8--71.7) & 2,425 & 1,425 & 1,935 & 800 \\
-Retrained XGB-Li + LTT & 1.74 (1.66--1.83) & 69.1 (68.1--70.1) & 1,695 & 695 & 1,890 & 845 \\
-Cost-aware CNN + LTT & 3.97 (3.84--4.11) & 68.4 (67.4--69.4) & 3,862 & 2,862 & 1,870 & 865 \\
-Model-level null & 2.53 (2.42--2.64) & 67.7 (66.7--68.7) & 2,458 & 1,458 & 1,852 & 883 \\
-SMART rule (no level) & 5.87 (5.71--6.03) & 79.4 (78.5--80.3) & 5,710 & 4,710 & 2,172 & 563 \\
-\botrule
-\end{tabular*}
-\end{table}
-
-\subsection{The horizon effect over time}\label{sec5.time}
-
-Figure~\ref{fig5} follows the realised false-alarm rate month by month at $\alpha=0.01$. The calibrated classifiers accumulate false alarms almost linearly. XGB-Li crosses the nominal level after about ten months, before the end of the first year, which indicates that 2024 already differed from the calibration year 2023; it reaches 2.5\% after two years. The retrained XGB-Li stays close to the level during the first year (0.99\% at its end) and then keeps rising to 1.74\%, the pattern that Proposition~\ref{prop0} predicts for a threshold calibrated over one year without drift. The cost-aware CNN reaches 4.0\%. The model-level null starts lower but grows like the classifiers. STEP flags few drives in the first year (0.27\%) and accelerates in the second (0.88\% at the end), as the start-time mixture picks up drives whose counters began to rise during monitoring; it approaches but does not reach the level. LEDGER rises to 0.39\% in the first year and 0.63\% in the second, with a slope that decreases as its unconfirmed alarms approach the budget, and it stays below the cap $\alpha g(\tau)$, which is 0.8\% after two years. CCTM follows a similar path to LEDGER at a lower detection.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.75\textwidth]{Fig5}
-\caption{Backblaze evaluation sample: share of non-failed drives flagged by the end of each month at $\alpha=0.01$. Dashed: nominal level; dotted: budget cap $\alpha g(\tau)$ of LEDGER; the vertical line marks the end of the first year}\label{fig5}
-\end{figure}
-
-\subsection{Budget dynamics of LEDGER}\label{sec5.budget}
-
-Figure~\ref{fig6} shows how the budget is used on the whole fleet at $\alpha=0.01$. On the first day of monitoring LEDGER flags 702 drives, the drives whose scores are already above the floor, out of a budget of 1,663. During the first months alarms grow faster than the budget, but refunds follow: by the end of 2025 LEDGER has raised 5,443 alarms, of which 3,317 were refunded because the drive failed within a year. The charged count, 2,126 at the end of 2025, stays below the budget (2,482 at the end) throughout. Refunds thus more than double the number of alarms that a fixed budget without refunds would allow, and they do so because the predictor is good: 61\% of LEDGER's alarms were confirmed by a failure within a year.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.6\textwidth]{Fig6}
-\caption{LEDGER on the whole Backblaze fleet at $\alpha=0.01$, summed over drive models: budget $\lfloor\alpha g(\tau)N_m(\tau)\rfloor$, alarms raised, alarms refunded because the drive failed within one year, and charged alarms}\label{fig6}
-\end{figure}
-
 \subsection{Validity by drive model}\label{sec5.model}
 
-Because LEDGER keeps a separate budget for each drive model, its guarantee holds model by model. Figure~\ref{fig2} and Table~\ref{tabmodel} show the realised false-alarm rate at $\alpha=0.01$ for each of the 29 monitored models. LEDGER stays below 1\% in every model, with a maximum of 0.87\% (ST12000NM0007). STEP exceeds 1\% in 11 models and the model-level null in 24. Several of the models where STEP exceeds the level, such as ST8000NM0055 (variance-to-mean ratio 80 in Table~\ref{tabhet}), are strongly heterogeneous, but the relation is not tight: ST12000NM001G, the most overdispersed of the large models, stays at 0.93\%. Detection by LEDGER varies widely across models, from 0\% in four small models with at most ten failures to 75\%, which reflects how well the SMART attributes predict failures of each model rather than the budget. In models with few failures and a low predictor score, LEDGER flags fewer than $\alpha$ of the drives, because the floor keeps the budget unspent.
+Because LEDGER keeps a separate budget for each drive model, its guarantee holds model by model. Figure~\ref{fig2} and Table~\ref{tabmodel} show the realised false-alarm rate at $\alpha=0.01$ for each of the 29 monitored models. LEDGER stays below 1\% in every model, with a maximum of 0.87\% (ST12000NM0007). STEP exceeds 1\% in 11 models and the model-level null in 24. Several of the models where STEP exceeds the level, such as ST8000NM0055 (variance-to-mean ratio 80 in Table~\ref{tabhet}), are strongly heterogeneous, but the relation is not tight: ST12000NM001G, the most overdispersed of the large models, stays at 0.93\%. Detection by LEDGER varies widely across models, from 0\% in four small models with at most ten failures to 75\%, which reflects how well the SMART attributes predict failures of each model rather than the budget. In models with few failures and a low predictor score, LEDGER flags fewer than $\alpha$ of the drives, because the floor keeps the budget unspent. LEDGER-F shows the other side of this choice. With one ledger for the fleet, its alarms move to the models with the highest scores: it stays below 1\% in 18 models but exceeds it in 11, reaching 3.6\% in HGST HUH721212ALN604 and 7.6\% in ST12000NM0007, models with many failures relative to their size. A fleet budget is therefore appropriate when the cost of an unnecessary replacement is the same for all models and the operator is accountable for the fleet total; per-model ledgers are appropriate when each model has its own budget, supplier agreement or service team.
 
 \begin{table}[h]
 \caption{Realised false-alarm rate (\%) by Backblaze drive model at $\alpha=0.01$, 2024--2025, whole fleet: model-level null and STEP on all non-failed monitored drives ($n$), LEDGER on the non-failed drives not used for training ($n_L$), with its detection (Det, \%) among $f$ failures}\label{tabmodel}
@@ -599,7 +667,27 @@ Seagate BarraCuda SSD & 524 & 0.00 & 0.00 & 486 & 10 & 0.00 & 0.0 \\
 \end{tabular*}
 \end{table}
 
-\subsection{Ablation of LEDGER}\label{sec5.abl}
+\subsection{Horizon effect over time}\label{sec5.time}
+
+Figure~\ref{fig5} follows the realised false-alarm rate month by month at $\alpha=0.01$. The calibrated classifiers accumulate false alarms almost linearly. XGB-Li crosses the nominal level after about ten months, before the end of the first year, which indicates that 2024 already differed from the calibration year 2023; it reaches 2.5\% after two years. The retrained XGB-Li stays close to the level during the first year (0.99\% at its end) and then keeps rising to 1.74\%, the pattern that Proposition~\ref{prop0} predicts for a threshold calibrated over one year without drift. The cost-aware CNN reaches 4.0\%. The model-level null starts lower but grows like the classifiers. STEP flags few drives in the first year (0.27\%) and accelerates in the second (0.88\% at the end), as the start-time mixture picks up drives whose counters began to rise during monitoring; it approaches but does not reach the level. LEDGER rises to 0.39\% in the first year and 0.63\% in the second, with a slope that decreases as its unconfirmed alarms approach the budget, and it stays below the cap $\alpha g(\tau)$, which is 0.8\% after two years. CCTM follows a similar path to LEDGER at a lower detection.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{Fig5}
+\caption{Backblaze evaluation sample: share of non-failed drives flagged by the end of each month at $\alpha=0.01$. Dashed: nominal level; dotted: budget cap $\alpha g(\tau)$ of LEDGER; the vertical line marks the end of the first year}\label{fig5}
+\end{figure}
+
+\subsection{Budget dynamics of LEDGER}\label{sec5.budget}
+
+Figure~\ref{fig6} shows how the budget is used on the whole fleet at $\alpha=0.01$. On the first day of monitoring LEDGER flags 702 drives, the drives whose scores are already above the floor, out of a budget of 1,663. During the first months alarms grow faster than the budget, but refunds follow: by the end of 2025 LEDGER has raised 5,443 alarms, of which 3,317 were refunded because the drive failed within a year. The charged count, 2,126 at the end of 2025, stays below the budget (2,482 at the end) throughout. Refunds thus more than double the number of alarms that a fixed budget without refunds would allow, and they do so because the predictor is good: 61\% of LEDGER's alarms were confirmed by a failure within a year.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\textwidth]{Fig6}
+\caption{LEDGER on the whole Backblaze fleet at $\alpha=0.01$, summed over drive models: budget $\lfloor\alpha g(\tau)N_m(\tau)\rfloor$, alarms raised, alarms refunded because the drive failed within one year, and charged alarms}\label{fig6}
+\end{figure}
+
+\subsection{Ablation study}\label{sec5.abl}
 
 Table~\ref{tababl} and Fig.~\ref{fig7} remove one component of LEDGER at a time, on the whole fleet. All variants remain valid, as Proposition~\ref{prop2} guarantees, and they differ in how much of the budget they turn into detections. Refunds are the most important component. Without them, the budget is consumed by confirmed alarms as well as false ones, and detection at $\alpha=0.01$ falls from 41.1\% to 17.7\%, with a realised false-alarm rate of only 0.28\%. At equal realised rate the variant without refunds also lies below the default (Fig.~\ref{fig7}b). Removing the spending function ($g\equiv1$) raises detection at $\alpha=0.01$ to 44.6\% at a realised rate of 0.78\%; over two years, the reserve kept for later years costs about three points of detection, a premium that buys capacity for a longer service life. A stricter floor, at the one-year threshold for $\alpha/2$, makes the policy more selective and, at $\alpha=0.01$, lowers both rates; at equal realised rate it detects slightly more than the default, which suggests that the floor could be tuned further on a calibration period. A looser floor, at the threshold for $2\alpha$, spends more of the budget on moderate scores and detects less at the same realised rate. Without any floor (Table~\ref{tab3}) detection falls to 36.5\% at a realised rate of 0.75\%.
 
@@ -627,7 +715,7 @@ Floor at LTT($2\alpha$) & -- & -- & 3.77 & 64.8 & 0.66 & 39.1 & 0.05 & 8.1 \\
 \caption{Ablation of LEDGER on the whole Backblaze fleet. (a) Realised against nominal level; dashed: realised equals nominal. (b) Detection against realised false-alarm rate}\label{fig7}
 \end{figure*}
 
-\subsection{Sensitivity to the refund window and spending offset}\label{sec5.sens}
+\subsection{Sensitivity analysis}\label{sec5.sens}
 
 The refund window $W_c$ and the spending offset $\ell$ were chosen on design grounds: one year is the horizon over which operators judge an alarm, and $\ell=730$ releases two thirds of the budget at the start. They were not tuned on a separate period, so Table~\ref{tab4} reports the whole grid at $\alpha=0.01$ on the fleet. The realised false-alarm rate stays between 0.48\% and 0.73\%, below the level for every setting, and detection ranges from 35.0\% to 43.8\%. A longer refund window spends more budget and detects more; a larger offset helps for refund windows of one and two years and makes little difference at 180 days. A refund window of 180 days costs about six points of detection, because many failures occur more than six months after the first alarm.
 
@@ -651,7 +739,7 @@ $W_c$ & $\ell$ & FA & Det & Lead \\
 \end{tabular*}
 \end{table}
 
-\subsection{Three example drives}\label{sec5.case}
+\subsection{Case study of three drives}\label{sec5.case}
 
 Figure~\ref{fig10} shows how the two proposed methods see three drives, chosen as the median case of three archetypes. Drive A failed in month 10. Its counters rose repeatedly in the last month, STEP's wealth crossed $1/\alpha$ 20 days before the failure, and the classifier score crossed the floor two days before it, when LEDGER flagged it. Drive B did not fail. Its counters started to rise in month 17 and kept rising, so STEP flagged it in month 19; it is the kind of drive that the follow-up in Section~\ref{sec5.4} shows to be at high risk. Its classifier score exceeded the floor on 18 days in the last months of 2025, but on each of those days the budget of its model was fully charged (299--302 unconfirmed alarms against a budget of 299--302), so LEDGER did not flag it. Drive C failed in month 10. Its score jumped above the floor in month 7, when a slot was free, and LEDGER flagged it 93 days ahead. Its counter increments came at a slowly increasing rate that STEP did not distinguish from its history before the failure. The examples illustrate the complementarity reported in the follow-up: STEP responds to changes in a drive's own behaviour, LEDGER to the level of risk relative to the other drives of the model, and LEDGER's decisions depend on the state of the budget.
 
@@ -671,7 +759,7 @@ A detection is useful only if it comes early enough to plan a replacement. Figur
 \caption{Backblaze evaluation sample: cumulative distribution of lead times of detected failures at $\alpha=0.01$ (logarithmic scale above 10 days)}\label{fig9}
 \end{figure}
 
-\subsection{Follow-up of alarms without a recorded failure}\label{sec5.4}
+\subsection{Follow-up of unconfirmed alarms}\label{sec5.4}
 
 Of the 75,749 drives of the evaluation sample that had not failed and were still reporting at the end of 2025, LEDGER at $\alpha=0.01$ had flagged 460. In the first nine months of 2026, 22.4\% of them failed, against 0.86\% of unflagged drives, a relative risk of 26 (Fig.~\ref{fig4}, Table~\ref{tab5}). On the whole fleet the relative risk is 25. STEP has the highest relative risk, 45, with 32.4\% of its flagged drives failing. The classifiers reach 25--40 and CCTM 20. The two proposed methods are thus complementary. LEDGER detects more recorded failures because its classifier score responds to the level of the counters, while STEP flags the drives whose behaviour changes and which then fail. Counting drives that failed in 2026 as early warnings, the realised false-alarm rate at $\alpha=0.01$ falls to 0.50\% for LEDGER and 0.59\% for STEP. Drives were rarely retired without failure in this period, so the comparison is not confounded by removal.
 
@@ -704,7 +792,7 @@ SMART rule & 4,601 & 10.3 & 0.39 & 27 & 5.25 & 5.87 \\
 
 On Alibaba, STEP flags 0.04--0.08\% of non-failed drives for $\alpha$ between 0.001 and 0.1, well below every nominal level, but detects only 0.4--1.2\% of failures (the model-level null detects 4.7--8.3\%). Most SSD failures in these data are not preceded by any increase of the retained counters, in line with the finding of Xu et al.~\cite{xu2021general} that SSD failure signals are weak and model-specific. The SSD fleet thus supports the validity result but shows that the method can only flag what the counters reveal.
 
-\subsection{Truck operational data: the limit of the per-unit null}\label{sec5.7}
+\subsection{Truck operational data}\label{sec5.7}
 
 The SCANIA fleet tests the per-unit null where its assumption is least plausible. Trucks were split at random into 40\% for training, 20\% for calibration and 40\% for monitoring (9,449 trucks, 886 with a repair). For each readout we computed the increase of every cumulative variable since the previous readout divided by the elapsed time, and the share of each histogram's increase falling in each bin. An XGBoost classifier on the training trucks gives a fixed score, the probability of a repair within 48 time units, the shortest-horizon class boundary of the data set~\cite{kharazian2025scania,dimidov2025empirical}. STEP (Section~\ref{sec4}) was run on each truck's sequence of scores, with a burn-in of 10 readouts and start times every 10 readouts. Classifier thresholds were set by quantile and Learn-then-Test on the maximum score of healthy calibration trucks, observed either over the whole study (matched horizon) or up to time 100 only (short horizon).
 
@@ -735,25 +823,25 @@ LEDGER (floor: LTT, short) & 0.02 & 0.6 & 0.74 & 4.7 & 7.93 & 26.1 \\
 
 \section{Discussion}\label{sec6}
 
-\paragraph{What the guarantees mean in practice.} The two proposed methods guarantee different things. LEDGER bounds a count that the operator can audit at any time: the number of drives of a model flagged without a failure within a year never exceeds $\alpha$ times the number of drives. The bound holds whatever the classifier, the drift or the arrival of new drives, and for a fixed fleet of exchangeable drives it becomes a bound on each drive's probability of being flagged without a failure within a year. STEP bounds the probability of flagging a drive whose counter increments occur at a constant rate, whatever that rate. A drive whose increments speed up is flagged, failed or not. On Backblaze this distinction mattered: about a third of the drives that STEP flagged without a recorded failure failed within nine months. For both methods, the realised false-alarm rate against failure labels is therefore an upper bound on the rate of truly unnecessary alarms.
+\paragraph{Interpretation of the guarantees.} The two proposed methods guarantee different things. LEDGER bounds a count that the operator can audit at any time: the number of drives of a model flagged without a failure within a year never exceeds $\alpha$ times the number of drives. The bound holds whatever the classifier, the drift or the arrival of new drives, and for a fixed fleet of exchangeable drives it becomes a bound on each drive's probability of being flagged without a failure within a year. STEP bounds the probability of flagging a drive whose counter increments occur at a constant rate, whatever that rate. A drive whose increments speed up is flagged, failed or not. On Backblaze this distinction mattered: about a third of the drives that STEP flagged without a recorded failure failed within nine months. For both methods, the realised false-alarm rate against failure labels is therefore an upper bound on the rate of truly unnecessary alarms.
 
-\paragraph{Why a budget beats a threshold.} A threshold calibrated on one year controls the share of healthy drives that cross it within one year. Over a longer service life more drives cross it (Proposition~\ref{prop0}), and quarterly retraining reduces the excess without removing it, because part of the excess comes from the extra days rather than from an outdated model. A budget controls the number of crossings directly. Refunds let it adapt to the predictor: when the alarms are good, refunded slots are spent again on the next drives in the ranking. The cost is that the budget is shared among the drives of a model, so a drive's chance of being flagged depends on the other drives. This is why the per-drive guarantee in Proposition~\ref{prop2}(ii) requires exchangeability across drives rather than within a drive.
+\paragraph{Budgets versus thresholds.} A threshold calibrated on one year controls the share of healthy drives that cross it within one year. Over a longer service life more drives cross it (Proposition~\ref{prop0}), and quarterly retraining reduces the excess without removing it, because part of the excess comes from the extra days rather than from an outdated model. A budget controls the number of crossings directly. Refunds let it adapt to the predictor: when the alarms are good, refunded slots are spent again on the next drives in the ranking. The cost is that the budget is shared among the drives of a model, so a drive's chance of being flagged depends on the other drives. This is why the per-drive guarantee in Proposition~\ref{prop2}(ii) requires exchangeability across drives rather than within a drive.
 
-\paragraph{Choosing a method.} When failure labels are available and the fleet is large, LEDGER is the natural choice. It detected the most failures among the methods that met their level, and its level does not depend on how long the fleet is monitored. When labels are scarce, for a new drive model or a new kind of device, STEP needs no labels, no training and no calibration data, and its alarms had the highest positive predictive value in the follow-up. The two can run side by side: STEP flags drives whose behaviour changes, LEDGER flags drives whose counters are high. A classifier with a threshold calibrated over a horizon remains appropriate when many alarms are acceptable and the threshold is recalibrated against realised alarm counts.
+\paragraph{Method selection.} When failure labels are available and the fleet is large, LEDGER is the natural choice, with one ledger for the fleet if unnecessary replacements are budgeted for the fleet as a whole, and one per model otherwise. LEDGER-F detected the most failures among the methods that met their level, and the level of both variants does not depend on how long the fleet is monitored. When labels are scarce, for a new drive model or a new kind of device, STEP needs no labels, no training and no calibration data, and its alarms had the highest positive predictive value in the follow-up. The two can run side by side: STEP flags drives whose behaviour changes, LEDGER flags drives whose counters are high. A classifier with a threshold calibrated over a horizon remains appropriate when many alarms are acceptable and the threshold is recalibrated against realised alarm counts.
 
-\paragraph{Splitting the budget across models.} LEDGER allocates its budget per drive model by construction, which makes its guarantee hold model by model (Table~\ref{tabmodel}). For STEP, whose levels can be chosen per model, we tested whether an uneven split informed by a cost model improves on the uniform one. The gains were small, within a few per cent of the realised cost, because the realised false-alarm rates of STEP respond little to the level; Appendix~\ref{appB} gives the details.
+\paragraph{Budget allocation across models.} LEDGER allocates its budget per drive model by construction, which makes its guarantee hold model by model (Table~\ref{tabmodel}). For STEP, whose levels can be chosen per model, we tested whether an uneven split informed by a cost model improves on the uniform one. The gains were small, within a few per cent of the realised cost, because the realised false-alarm rates of STEP respond little to the level; Appendix~\ref{appB} gives the details.
 
-\paragraph{Deploying LEDGER.} The policy needs four inputs, each of which has an operational meaning. (1) The level $\alpha$ is the number of unnecessary replacements per drive that the operator is willing to pay for over the life of the fleet; for 100,000 drives, $\alpha=0.01$ means at most 1,000 drives pulled without a failure in the following year, however long the fleet runs. (2) The refund window $W_c$ defines which alarms count as confirmed, and should match the horizon over which the operator judges whether a replacement was justified. (3) The spending function sets how much of the budget is kept for the future; a fleet planned for five years warrants a larger reserve than one planned for two. (4) The score can be any predictor the operator already runs, retrained as often as desired, because Proposition~\ref{prop2}(i) does not depend on the score. The floor follows from the predictor's calibration data. Day to day, the policy is a sort of the candidate drives and a comparison of two counters per model, and the alarm log is sufficient to audit it (Corollary~\ref{cor3}).
+\paragraph{Deployment.} The policy needs four inputs, each of which has an operational meaning. (1) The level $\alpha$ is the number of unnecessary replacements per drive that the operator is willing to pay for over the life of the fleet; for 100,000 drives, $\alpha=0.01$ means at most 1,000 drives pulled without a failure in the following year, however long the fleet runs. (2) The refund window $W_c$ defines which alarms count as confirmed, and should match the horizon over which the operator judges whether a replacement was justified. (3) The spending function sets how much of the budget is kept for the future; a fleet planned for five years warrants a larger reserve than one planned for two. (4) The score can be any predictor the operator already runs, retrained as often as desired, because Proposition~\ref{prop2}(i) does not depend on the score. The floor follows from the predictor's calibration data. Day to day, the policy is a sort of the candidate drives and a comparison of two counters per model, and the alarm log is sufficient to audit it (Corollary~\ref{cor3}).
 
 \paragraph{Generalisation beyond storage.} Nothing in LEDGER is specific to drives. The policy applies to any fleet of similar units with a failure record and a learned risk score, such as pumps, batteries, wind turbine gearboxes or vehicles. The fleet-level bound requires only that failures are eventually recorded. The per-unit bound requires that units of a group be exchangeable, which is a statement about how units are assigned to groups, not about the time series of a unit; it can hold even when, as for the trucks of Section~\ref{sec5.7}, each unit's readouts are serially correlated. On the trucks LEDGER met its level at every level tested, where STEP failed (Section~\ref{sec5.7}). STEP, by contrast, relies on exchangeability within a unit and is restricted to sparse event data.
 
-\paragraph{Directions for improvement.} Three extensions are open. First, the ranking could combine the classifier score with the evidence of STEP, so that drives whose behaviour changes are preferred among drives with similar scores. Because Proposition~\ref{prop2} holds for any score, such a combination keeps the guarantee. Second, the floor and the spending function could be chosen on a calibration period by simulation of the policy, since the ablation suggests that a stricter floor is slightly better at equal realised rate. Third, budgets could be shared across models in proportion to their failure risk, with exchange of unused slots, while keeping a separate cap for each model.
+\paragraph{Future work.} Three extensions are open. First, the ranking could combine the classifier score with the evidence of STEP, so that drives whose behaviour changes are preferred among drives with similar scores. Because Proposition~\ref{prop2} holds for any score, such a combination keeps the guarantee. Second, the floor and the spending function could be chosen on a calibration period by simulation of the policy, since the ablation suggests that a stricter floor is slightly better at equal realised rate. Third, budgets could be shared across models in proportion to their failure risk, with exchange of unused slots, while keeping a separate cap for each model.
 
 \paragraph{Limitations.} First, failure records in Backblaze include proactive replacements based on the same SMART attributes, so detection partly re-finds the operator's policy. Second, exchangeability is judged on observed days; missing days and firmware changes that reset counters could create spurious events. Third, the refund window, spending function and floor of LEDGER were fixed on design grounds and their sensitivity was examined on the same period that is reported (Tables~\ref{tab4} and~\ref{tababl}); every setting met the level, but the detection of the default should be read with this in mind. Fourth, refunds require timely failure records; delayed records postpone refunds and make LEDGER more conservative, not less valid. Fifth, Proposition~\ref{prop2}(ii) assumes a fixed fleet of exchangeable drives; with drives joining over time only part (i) holds exactly. Sixth, LEDGER was evaluated on HDDs only; we did not train a classifier for the SSD fleet, where most failures are not preceded by counter increases (Section~\ref{sec5.6}). Seventh, STEP assumes that a healthy unit's scores are exchangeable, which excludes serial dependence. Sparse counter increments come close to this; continuous operational scores do not (Section~\ref{sec5.7}), and some of the Backblaze plateau near 0.7\% may reflect bursts of correlated events on the same drive. Finally, the comparators are our implementations of published methods on a common data set and are not tuned beyond the published settings.
 
 \section{Conclusion}\label{sec7}
 
-On public fleets with more than 865,000 drives, alarms calibrated over a fixed horizon did not keep their false-alarm level once monitoring continued, including those of five methods published in 2025--2026 and those of a classifier retrained every quarter. A model-level null hypothesis for anytime-valid monitoring broke down because drives within a model differ. LEDGER, a budgeted alarm policy with refunds for confirmed alarms, kept the realised false-alarm rate below the nominal level at all seven levels from 0.001 to 0.1. Among the methods that met their level, it detected the most failures, and it met the level in every drive model. Its fleet-level bound holds without assumptions, and simulations confirmed it when the fleet grows and when healthy scores drift, whereas calibrated thresholds exceeded their level, by a factor of up to 13 under ageing. Refunds for confirmed alarms were the component that made the budget useful: without them, detection fell by more than half. A label-free per-drive exchangeability monitor, STEP, kept its level for $\alpha\ge0.01$ on HDDs and at every level on SSDs, and its alarms without a recorded failure were strong predictors of failure in the following months. On truck readouts with serially correlated scores the per-vehicle null did not hold, while LEDGER, which needs exchangeability only between vehicles, kept its level. For fleet operators, a lifetime budget with refunds is a practical way to use a strong classifier without giving up a false-alarm guarantee that lasts as long as the fleet.
+On public fleets with more than 865,000 drives, alarms calibrated over a fixed horizon did not keep their false-alarm level once monitoring continued, including those of five methods published in 2025--2026 and those of a classifier retrained every quarter. A model-level null hypothesis for anytime-valid monitoring broke down because drives within a model differ. LEDGER, a budgeted alarm policy with refunds for confirmed alarms, kept the realised false-alarm rate below the nominal level at all seven levels from 0.001 to 0.1. With one budget per drive model it met the level in every model. With one budget for the fleet, it detected the most failures at every level among the methods that met it, and as many as the best classifier threshold chosen in hindsight at the same false-alarm rate. Its fleet-level bound holds without assumptions, and simulations confirmed it when the fleet grows and when healthy scores drift, whereas calibrated thresholds exceeded their level, by a factor of up to 13 under ageing. Refunds for confirmed alarms were the component that made the budget useful: without them, detection fell by more than half. A label-free per-drive exchangeability monitor, STEP, kept its level for $\alpha\ge0.01$ on HDDs and at every level on SSDs, and its alarms without a recorded failure were strong predictors of failure in the following months. On truck readouts with serially correlated scores the per-vehicle null did not hold, while LEDGER, which needs exchangeability only between vehicles, kept its level. For fleet operators, a lifetime budget with refunds is a practical way to use a strong classifier without giving up a false-alarm guarantee that lasts as long as the fleet.
 
 \begin{appendices}
 
@@ -821,6 +909,8 @@ Table~\ref{tabfull} gives the realised false-alarm rate and the detection of eve
 \toprule
 Method & & 0.1 & 0.05 & 0.02 & 0.01 & 0.005 & 0.002 & 0.001 \\
 \midrule
+LEDGER-F & FA & 7.80 & 3.74 & 1.40 & 0.70 & 0.36 & 0.14 & 0.07 \\
+ & Det & 81.6 & 76.8 & 65.4 & 51.3 & 37.4 & 22.7 & 15.0 \\
 LEDGER & FA & 7.18 & 3.33 & 1.25 & 0.63 & 0.30 & 0.09 & 0.04 \\
  & Det & 76.1 & 66.2 & 53.3 & 41.1 & 28.6 & 13.6 & 6.6 \\
 LEDGER, no floor & FA & 7.96 & 3.97 & 1.53 & 0.75 & 0.35 & 0.13 & 0.07 \\

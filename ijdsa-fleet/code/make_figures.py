@@ -27,6 +27,7 @@ STYLE = {
     "xgb_li_ltt": ("XGB-Li + LTT", "#f2a600", "D", ":"),
     "xgb_li_retrain_ltt": ("XGB-Li, quarterly retrain + LTT", "#ee7fac", "v", (0, (5, 2, 1, 2))),
     "ledger": ("LEDGER (proposed)", "#008a17", "P", "-"),
+    "ledger_fleet": ("LEDGER-F (proposed)", "#003d1f", "s", "-"),
     "cctm": ("CCTM", "#6a4ce2", "h", "--"),
     "conformal_bh": ("Conformal AD + BH", "#ec4647", "<", "-."),
     "cnn_ltt": ("Cost-aware CNN + LTT", "#666666", ">", (0, (1, 1.5))),
@@ -81,7 +82,7 @@ def fig1():
     save(fig, "Fig1")
 
 
-CMP = ["ledger", "ctmt", "cctm", "conformal_bh", "xgb_li_ltt", "xgb_li_retrain_ltt", "cnn_ltt"]
+CMP = ["ledger_fleet", "ledger", "ctmt", "cctm", "conformal_bh", "xgb_li_ltt", "xgb_li_retrain_ltt", "cnn_ltt"]
 
 
 def fig2():
@@ -119,7 +120,7 @@ def fig2():
     ax.set_ylabel("Share of failures flagged before failure")
     ax.set_title("(b) Detection against realised false-alarm rate", loc="left", color=TEXT)
     h, l = axes[1].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.13))
+    fig.legend(h, l, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.13))
     fig.tight_layout()
     save(fig, "Fig3")
 
