@@ -1,0 +1,32 @@
+"""Detection of each method interpolated at a given realised false-alarm rate (Backblaze evaluation sample).
+
+Interpolation is linear in the logarithm of the realised false-alarm rate between the method's
+nominal levels (levels with no flagged healthy drive are dropped). The target is the realised rate
+of LEDGER at alpha = 0.01. Output: results/backblaze_interp.csv
+"""
+import os
+
+import numpy as np
+import pandas as pd
+
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+
+
+def main():
+    d = pd.read_csv(os.path.join(R, "backblaze_compare.csv"))
+    x0 = float(d[(d.method == "ledger") & (d.alpha == 0.01)].fa_rate.iloc[0])
+    rows = []
+    for m, e in d[d.fa_rate > 0].groupby("method"):
+        e = e.sort_values("fa_rate")
+        if len(e) < 2 or not (e.fa_rate.min() <= x0 <= e.fa_rate.max()):
+            rows.append(dict(method=m, target_fa=x0, det_interp=np.nan))
+            continue
+        rows.append(dict(method=m, target_fa=x0,
+                         det_interp=float(np.interp(np.log(x0), np.log(e.fa_rate), e.det_rate))))
+    out = pd.DataFrame(rows)
+    out.to_csv(os.path.join(R, "backblaze_interp.csv"), index=False)
+    print(out.round(4).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
