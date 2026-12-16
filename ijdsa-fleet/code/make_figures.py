@@ -154,12 +154,15 @@ def fig4():
     a = 0.01
     p = pr[(pr.alpha == a) & (pr.model != "ALL")].set_index("model")
     c = cr[(cr.alpha == a) & (cr.model != "ALL")].set_index("model")
-    d = pd.DataFrame({"pooled": p.rate, "ctmt": c.rate, "n": p.healthy}).sort_values("pooled")
+    lg = pd.read_csv(os.path.join(RES, "backblaze_ledger_by_model.csv")).set_index("model")
+    d = pd.DataFrame({"pooled": p.rate, "ctmt": c.rate, "ledger": lg.fa_rate.reindex(p.index),
+                      "n": p.healthy}).sort_values("pooled")
     fig, ax = plt.subplots(figsize=(84 * MM, 105 * MM))
     y = np.arange(len(d))
     floor = 2e-4
-    ax.hlines(y, np.maximum(d.ctmt, floor), np.maximum(d.pooled, floor), color=GRID, lw=1.5)
-    for m in ["pooled", "ctmt"]:
+    lo = np.minimum(np.minimum(d.ctmt, d.ledger.fillna(1)), d.pooled)
+    ax.hlines(y, np.maximum(lo, floor), np.maximum(d.pooled, floor), color=GRID, lw=1.5)
+    for m in ["pooled", "ctmt", "ledger"]:
         ax.plot(np.maximum(d[m], floor), y, STYLE[m][2], color=STYLE[m][1], linestyle="none",
                 markeredgecolor="white", markeredgewidth=0.5, label=STYLE[m][0])
     ax.axvline(a, color=TEXT2, lw=0.9, ls=(0, (2, 2)))
@@ -175,9 +178,177 @@ def fig4():
     save(fig, "Fig2")
 
 
+def fig5():
+    p = pd.read_csv(os.path.join(RES, "backblaze_time_profile.csv"))
+    fig, ax = plt.subplots(figsize=(120 * MM, 72 * MM))
+    for m in ["ledger", "ctmt", "cctm", "xgb_li_ltt", "xgb_li_retrain_ltt", "cnn_ltt", "pooled"]:
+        d = p[p.method == m]
+        lab, col, mk, ls = STYLE[m]
+        ax.plot(d.months, d.fa, color=col, linestyle=ls, marker=mk, markevery=3, label=lab,
+                markeredgecolor="white", markeredgewidth=0.6)
+    t = np.linspace(0, 24, 200)
+    ax.plot(t, 0.01 * (t / 12 + 2) / (t / 12 + 3), color="#008a17", lw=0.9, ls=(0, (1, 1)))
+    ax.text(19.5, 0.0084, r"LEDGER cap $\alpha g(\tau)$", color="#008a17", fontsize=6.5)
+    ax.axhline(0.01, color=TEXT2, lw=0.9, ls=(0, (2, 2)))
+    ax.text(0.3, 0.0105, r"$\alpha = 0.01$", color=TEXT2, fontsize=6.5)
+    ax.axvline(12, color=GRID, lw=1)
+    ax.set_xlim(0, 24.5)
+    ax.set_ylim(0, 0.042)
+    ax.set_xlabel("Months of monitoring (from January 2024)")
+    ax.set_ylabel("Share of non-failed drives flagged so far")
+    ax.legend(loc="upper left", fontsize=6, ncol=1)
+    fig.tight_layout()
+    save(fig, "Fig5")
+
+
+def fig6():
+    b = pd.read_csv(os.path.join(RES, "backblaze_ledger_budget.csv"))
+    g = b.groupby("day")[["N", "alarms", "refunds", "charged", "budget"]].sum().reset_index()
+    t = (g.day - g.day.min()) / 30.44
+    fig, ax = plt.subplots(figsize=(84 * MM, 62 * MM))
+    ax.plot(t, g.budget, color=TEXT, lw=1.2, label=r"Budget $\lfloor\alpha g N\rfloor$, summed over models")
+    ax.plot(t, g.alarms, color="#257de0", lw=1.4, label="Alarms raised")
+    ax.plot(t, g.refunds, color="#f47230", lw=1.4, ls="--", label="Refunded (failed within 1 year)")
+    ax.plot(t, g.charged, color="#008a17", lw=1.6, ls="-.", label="Charged (unconfirmed)")
+    ax.set_xlabel("Months of monitoring")
+    ax.set_ylabel(r"Drives (whole fleet, $\alpha = 0.01$)")
+    ax.set_xlim(0, 24.2)
+    ax.legend(loc="upper left", fontsize=6)
+    fig.tight_layout()
+    save(fig, "Fig6")
+
+
+def fig7():
+    a = pd.read_csv(os.path.join(RES, "backblaze_ledger_ablation.csv"))
+    sty = {"default": ("LEDGER (default)", "#008a17", "P", "-"),
+           "no_refund": ("No refunds", "#ec4647", "X", "--"),
+           "no_spending": (r"No spending function ($g = 1$)", "#6a4ce2", "h", "-."),
+           "floor_half_alpha": (r"Floor at LTT($\alpha/2$)", "#f2a600", "D", ":"),
+           "floor_two_alpha": (r"Floor at LTT($2\alpha$)", "#666666", ">", (0, (1, 1.5)))}
+    fig, axes = plt.subplots(1, 2, figsize=(174 * MM, 68 * MM))
+    for v, (lab, col, mk, ls) in sty.items():
+        d = a[a.variant == v].sort_values("alpha")
+        axes[0].plot(d.alpha, d.fa_rate, color=col, marker=mk, linestyle=ls, label=lab,
+                     markeredgecolor="white", markeredgewidth=0.6)
+        d = d.sort_values("fa_rate")
+        axes[1].plot(d.fa_rate, d.det_rate, color=col, marker=mk, linestyle=ls, label=lab,
+                     markeredgecolor="white", markeredgewidth=0.6)
+    x = np.array([5e-4, 0.15])
+    axes[0].plot(x, x, color=TEXT2, lw=0.9, ls=(0, (2, 2)), zorder=0)
+    for ax in axes:
+        ax.set_xscale("log")
+    axes[0].set_yscale("log")
+    axes[0].set_xlim(7e-4, 0.13)
+    axes[0].set_xlabel(r"Nominal level $\alpha$")
+    axes[0].set_ylabel("Share of non-failed drives ever flagged")
+    axes[0].set_title("(a) Realised against nominal level", loc="left", color=TEXT)
+    axes[1].set_xlabel("Share of non-failed drives ever flagged")
+    axes[1].set_ylabel("Share of failures flagged before failure")
+    axes[1].set_title("(b) Detection against realised false-alarm rate", loc="left", color=TEXT)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.08))
+    fig.tight_layout()
+    save(fig, "Fig7")
+
+
+def fig8():
+    s = pd.read_csv(os.path.join(RES, "sim_ledger_summary.csv"))
+    sty = {"ledger": ("LEDGER", "#008a17", "P"), "threshold_ltt": ("Threshold, LTT", "#f2a600", "D"),
+           "threshold_quantile": ("Threshold, quantile", "#ee7fac", "v")}
+    scen = ["stationary", "growing", "ageing"]
+    fig, axes = plt.subplots(1, 2, figsize=(174 * MM, 60 * MM))
+    for ax, a in zip(axes, [0.01, 0.05]):
+        for k, (m, (lab, col, mk)) in enumerate(sty.items()):
+            d = s[(s.alpha == a) & (s.method == m)].set_index("scenario").loc[scen]
+            ax.errorbar(np.arange(3) + (k - 1) * 0.18, d.unconfirmed, yerr=1.96 * d.unconfirmed_se,
+                        fmt=mk, color=col, label=lab, markeredgecolor="white", markersize=6, capsize=2)
+        ax.axhline(a, color=TEXT2, lw=0.9, ls=(0, (2, 2)))
+        ax.set_yscale("log")
+        ax.set_xticks(range(3))
+        ax.set_xticklabels(["Stationary", "Growing fleet", "Ageing (drift)"])
+        ax.grid(axis="x", visible=False)
+        ax.set_title(rf"$\alpha = {a}$", loc="left", color=TEXT)
+        ax.set_ylabel("Share flagged without failure within 1 year")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.09))
+    fig.tight_layout()
+    save(fig, "Fig8")
+
+
+def fig9():
+    L = pd.read_csv(os.path.join(RES, "backblaze_leads.csv"))
+    fig, ax = plt.subplots(figsize=(84 * MM, 64 * MM))
+    for m in ["ledger", "ctmt", "cctm", "xgb_li_retrain_ltt", "cnn_ltt"]:
+        x = np.sort(L[L.method == m].lead.to_numpy())
+        lab, col, mk, ls = STYLE[m]
+        ax.plot(x, np.arange(1, x.size + 1) / x.size, color=col, linestyle=ls, label=lab)
+    ax.set_xscale("symlog", linthresh=10)
+    ax.set_xlim(0, 730)
+    ax.set_xticks([0, 7, 30, 90, 365, 730])
+    ax.set_xticklabels(["0", "7", "30", "90", "365", "730"])
+    ax.set_xlabel("Lead time of detected failures (days)")
+    ax.set_ylabel("Cumulative share")
+    ax.legend(loc="upper left", fontsize=6)
+    fig.tight_layout()
+    save(fig, "Fig9")
+
+
+def fig10():
+    c = pd.read_parquet(os.path.join(RES, "case_drives.parquet"))
+    split = 19723
+    titles = {"A": "A: failed; flagged by STEP and LEDGER", "B": "B: no failure; flagged by STEP only",
+              "C": "C: failed; flagged by LEDGER only"}
+    fig, axes = plt.subplots(2, 3, figsize=(174 * MM, 92 * MM), sharex=True)
+    for j, k in enumerate(["A", "B", "C"]):
+        d = c[c.kind == k].sort_values("day")
+        t = (d.day - split) / 30.44
+        ax = axes[0, j]
+        e = d[d.lw.notna()]
+        ax.plot((e.day - split) / 30.44, e.lw / np.log(10), "o-", color="#257de0", markersize=3, lw=1)
+        ax.axhline(2, color=TEXT2, lw=0.9, ls=(0, (2, 2)))
+        ax.set_title(titles[k] + f"\n{d.model.iloc[0]}", loc="left", color=TEXT, fontsize=6.8)
+        ax.set_ylim(-4, 6)
+        if j == 0:
+            ax.set_ylabel(r"STEP $\log_{10} W$")
+        ax = axes[1, j]
+        ax.plot(t, d.s, color="#666666", lw=0.8)
+        ax.step(t, d["floor"], where="post", color="#008a17", lw=1, ls="--")
+        ax.set_yscale("logit")
+        ax.set_ylim(0.05, 0.9999)
+        if j == 0:
+            ax.set_ylabel("Classifier score (logit scale)")
+        ax.set_xlabel("Months of monitoring")
+        for a_ in axes[:, j]:
+            for col, name, ls in (("ledger_day", "#008a17", "-"), ("step_day", "#257de0", ":")):
+                v = d[col].iloc[0]
+                if v >= 0:
+                    a_.axvline((v - split) / 30.44, color=name, lw=1.1, ls=ls)
+            fdv = d.fail_day.iloc[0]
+            if fdv >= 0:
+                a_.axvline((fdv - split) / 30.44, color="#ec4647", lw=1.3)
+        axes[0, j].set_xlim(0, 24.5)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], color="#257de0", marker="o", markersize=3, label=r"STEP log-wealth on event days"),
+         Line2D([], [], color=TEXT2, ls=(0, (2, 2)), label=r"STEP threshold $1/\alpha$"),
+         Line2D([], [], color="#666666", label="Classifier score (retrained XGB-Li)"),
+         Line2D([], [], color="#008a17", ls="--", label="LEDGER floor"),
+         Line2D([], [], color="#008a17", label="LEDGER alarm"),
+         Line2D([], [], color="#257de0", ls=":", label="STEP alarm"),
+         Line2D([], [], color="#ec4647", lw=1.3, label="Failure")]
+    fig.legend(handles=h, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.1))
+    fig.tight_layout()
+    save(fig, "Fig10")
+
+
 if __name__ == "__main__":
     fig1()
     fig2()
     fig3()
     fig4()
+    fig5()
+    fig6()
+    fig7()
+    fig8()
+    fig9()
+    fig10()
     print("done")

@@ -13,7 +13,10 @@ alarm rules are then applied to held-out test trucks:
   * classifier threshold: quantile or Learn-then-Test (Clopper-Pearson, delta = 0.1) on the
     per-truck maximum of g over calibration trucks, observed either over the whole study ("matched
     horizon") or only up to time H_SHORT ("short horizon").
-Writes results/scania_summary.csv.
+  * LEDGER (ledger.policy) on the test trucks: one budget for the fleet, refund window WC_S time
+    units, spending function (t + 2 H_SHORT) / (t + 3 H_SHORT), floor at the short-horizon LTT
+    threshold; time is discretised to whole time units (highest score per truck and unit).
+Writes results/scania_summary.csv and results/scania_ledger.csv.
 """
 import os
 import sys
@@ -25,6 +28,7 @@ from scipy.stats import beta as beta_dist
 
 sys.path.insert(0, os.path.dirname(__file__))
 from monitor import ctm_time_log_wealth  # noqa: E402
+from ledger import policy  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 DATA = os.path.join(ROOT, "data", "scania")
@@ -37,6 +41,7 @@ H_SHORT = 100.0   # short calibration horizon, time units
 DELTA = 0.1
 AGE_BIN = 20.0   # age bin for the age-standardised score, time units
 SEED = 0
+WC_S = 100        # LEDGER refund window, time units
 
 
 def cp_ub(k, n, delta):
@@ -136,8 +141,32 @@ def main():
     print("Spearman(g, age) healthy calibration:",
           round(pd.Series(g[h]).corr(pd.Series(ts[h]), method="spearman"), 3), flush=True)
 
-    # ---- monitoring of test trucks ----
+    # ---- LEDGER on test trucks ----
     te = r == "test"
+    lt = pd.DataFrame({"v": vid[te], "u": np.floor(ts[te]).astype(np.int64), "g": g[te]})
+    lt = lt.groupby(["u", "v"], sort=True)["g"].max().reset_index()
+    codes_t, vcode = np.unique(lt["v"].to_numpy(), return_inverse=True)
+    d_arr, c_arr, s_arr = lt["u"].to_numpy(), vcode.astype(np.int64), lt["g"].to_numpy()
+    bnd = np.flatnonzero(np.r_[True, d_arr[1:] != d_arr[:-1], True])
+    Lt = tte.loc[codes_t, "length_of_study_time_step"].to_numpy()
+    rept = tte.loc[codes_t, "in_study_repair"].to_numpy() == 1
+    fdt = np.where(rept, np.floor(Lt).astype(np.int64), -1)
+    lrows = []
+    for a in ALPHAS:
+        fl = policy(d_arr, c_arr, s_arr, bnd, np.zeros(codes_t.size, np.int64), fdt, 1, codes_t.size, a,
+                    WC_S, 2 * H_SHORT, H_SHORT, 0, floor_of_day=lambda tau, v=thr[("xgb_ltt_short", a)]: v)
+        det = rept & (fl >= 0) & (fl <= fdt)
+        lead = (Lt - fl)[det]
+        unc = (fl >= 0) & ~((fdt >= fl) & (fdt - fl <= WC_S))
+        lrows.append({"method": "ledger", "alpha": a, "fa_rate": float((fl[~rept] >= 0).mean()),
+                      "det_rate": float(det.sum() / rept.sum()), "unconfirmed": float(unc.mean()),
+                      "median_lead": float(np.median(lead)) if det.any() else np.nan,
+                      "n_healthy": int((~rept).sum()), "n_repair": int(rept.sum())})
+    lres = pd.DataFrame(lrows)
+    lres.to_csv(os.path.join(OUT, "scania_ledger.csv"), index=False)
+    print(lres.round(4).to_string(index=False), flush=True)
+
+    # ---- monitoring of test trucks ----
     tv, tts, tg, tz = vid[te], ts[te], g[te], z[te]
     bounds = np.flatnonzero(np.r_[True, tv[1:] != tv[:-1], True])
     rows = []
