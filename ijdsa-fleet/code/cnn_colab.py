@@ -123,8 +123,8 @@ def main():
             x = torch.tensor((windows(v, start, r) - mu) / sd)
             c = torch.tensor((cap[r] - cmu) / csd)
             for j in range(0, len(r), 65536):
-                out[i + j:i + j + 65536] = torch.sigmoid(
-                    net(x[j:j + 65536].to(dev), c[j:j + 65536].to(dev))).cpu().numpy()
+                pr = torch.sigmoid(net(x[j:j + 65536].to(dev), c[j:j + 65536].to(dev))).cpu().numpy()
+                out[i + j:i + j + len(pr)] = pr
         return out
 
     calmax = np.full(ncode, -np.inf)

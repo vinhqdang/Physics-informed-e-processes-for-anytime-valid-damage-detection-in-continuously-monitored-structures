@@ -44,16 +44,19 @@ def drive_sets():
     trh = set(perm[:25000])
     cal = set(perm[25000:55000])
     s = pd.DataFrame({"code": dr["code"], "model": dr["model"], "fail_day": dr["fail_day"],
-                      "eval": ev.to_numpy(), "trainh": dr.index.isin(trh), "cal": dr.index.isin(cal),
+                      "mon": mon.to_numpy(), "eval": ev.to_numpy(), "trainh": dr.index.isin(trh), "cal": dr.index.isin(cal),
                       "fail": (~healthy).to_numpy()})
     return s, models
 
 
-def main():
+def main(full=False):
+    global OUT, NB
+    if full:                      # every monitored drive (for the fleet-level alarm policy)
+        OUT, NB = os.path.join(ROOT, "data", "store_all"), 16
     os.makedirs(OUT, exist_ok=True)
     s, models = drive_sets()
     s.to_parquet(os.path.join(OUT, "sets.parquet"), index=False)
-    keep = s[s[["eval", "trainh", "cal", "fail"]].any(axis=1)]
+    keep = s[s[["mon", "eval", "trainh", "cal", "fail"] if full else ["eval", "trainh", "cal", "fail"]].any(axis=1)]
     print("drives: eval", int(s["eval"].sum()), "of which failed", int((s["eval"] & s["fail"]).sum()),
           "trainh", int(s["trainh"].sum()), "cal", int(s["cal"].sum()), "fail", int(s["fail"].sum()),
           "union", len(keep), flush=True)
@@ -71,12 +74,16 @@ def main():
             out["capacity_tb"] = t["capacity_tb"].to_numpy(np.float32)
             for a in ATTR:
                 out[a] = t[a].to_numpy(np.float32)
-            for k in range(NB):
-                parts[k].append(out[out["code"] % NB == k])
+            for k in range(NB):          # spill to disk to bound memory
+                fn = os.path.join(OUT, f"tmp_{k}_{y}{q}.parquet")
+                out[out["code"] % NB == k].to_parquet(fn, index=False)
+                parts[k].append(fn)
             print(f"Q{q}_{y}", len(out), flush=True)
             del t, out
     for k in range(NB):
-        b = pd.concat(parts[k], ignore_index=True).sort_values(["code", "day"])
+        b = pd.concat([pd.read_parquet(fn) for fn in parts[k]], ignore_index=True).sort_values(["code", "day"])
+        for fn in parts[k]:
+            os.remove(fn)
         b = b.drop_duplicates(["code", "day"])
         pq.write_table(pa.Table.from_pandas(b, preserve_index=False), os.path.join(OUT, f"bucket_{k}.parquet"),
                        compression="zstd")
@@ -85,4 +92,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(full="--all" in sys.argv)
