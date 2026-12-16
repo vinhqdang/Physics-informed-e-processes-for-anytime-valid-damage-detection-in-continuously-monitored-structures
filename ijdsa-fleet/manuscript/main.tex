@@ -70,7 +70,7 @@ The contributions are as follows.
 \item A follow-up in 2026 shows that most alarms on drives without a recorded failure are early warnings. On truck readouts with serially correlated scores, the per-unit null fails, which locates the scope of STEP.
 \end{enumerate}
 
-Section~\ref{sec2} reviews related work and positions the proposed methods. Section~\ref{secpf} formulates the problem and explains why calibrated thresholds lose their level. Section~\ref{sec4} presents STEP and LEDGER. Section~\ref{secsetup} describes the data sets, comparators and evaluation protocol, and Section~\ref{sec5} reports the experiments: a simulation study, the comparison with the state of the art, analyses of validity, dynamics and individual drives, and results on the SSD and truck fleets. Section~\ref{sec6} discusses deployment and limitations, and Section~\ref{sec7} concludes. The appendices give implementation details, the budget-allocation analysis and complete result tables.
+Section~\ref{sec2} reviews related work and positions the proposed methods. Section~\ref{secpf} formulates the problem and explains why calibrated thresholds lose their level. Section~\ref{sec4} presents STEP and LEDGER. Section~\ref{sec5} describes the data sets, comparators and evaluation protocol and reports the experiments: a simulation study, the comparison with the state of the art, analyses of validity, dynamics and individual drives, and results on the SSD and truck fleets. Section~\ref{sec6} discusses deployment and limitations, and Section~\ref{sec7} concludes. The appendices give implementation details, the budget-allocation analysis and complete result tables.
 
 \section{Related work}\label{sec2}
 
@@ -341,9 +341,9 @@ Corollary~\ref{cor1} sums the bound of Proposition~\ref{prop2}(i) over models; a
 
 \paragraph{Budget scope (LEDGER-F).} The groups that share a ledger are a design choice. By default each drive model has its own ledger, so that Proposition~\ref{prop2} holds model by model and a model with many failures cannot absorb the budget of the others. An operator who budgets unnecessary replacements for the fleet as a whole can instead keep a single ledger for all drives, with $N(\tau)$ the number of drives in the fleet. We call this variant LEDGER-F. Proposition~\ref{prop2}(i) then bounds the fleet total, and (ii) holds if all drives of the fleet are exchangeable, which is less plausible across drive models than within one. In return, budget left unused by models with few risky drives is spent where the score finds them, which raises detection (Section~\ref{sec5.3}). The realised rate of LEDGER-F can therefore exceed $\alpha$ in individual models (Section~\ref{sec5.model}).
 
-\section{Experimental setup}\label{secsetup}
+\section{Experiments}\label{sec5}
 
-This section describes the three data sets, the five comparators published in 2025--2026 and the evaluation protocol shared by all experiments.
+This section first describes the three data sets, the five comparators published in 2025--2026 and the evaluation protocol shared by all experiments (Sections~\ref{sec3}--\ref{sec4.eval}). It then checks the guarantees on simulated fleets with known ground truth (Section~\ref{secsim}), compares all methods on Backblaze (Sections~\ref{sec5.3} and \ref{sec5.ops}), examines validity, dynamics, ablations and individual drives on Backblaze (Sections~\ref{sec5.1}--\ref{sec5.4}), and finally applies the methods to the SSD fleet and the truck fleet (Sections~\ref{sec5.6} and \ref{sec5.7}).
 
 \subsection{Data sets}\label{sec3}
 
@@ -426,17 +426,6 @@ For each method and level we report the share of non-failed monitored drives eve
 Because a drive without a recorded failure may still be degrading, we followed the drives that were still reporting in the last week of 2025 through 2026 Q1--Q3 and compared the failure rates of flagged and unflagged drives.
 
 \paragraph{Implementation.} All code is in Python (NumPy, pandas, PyArrow, XGBoost, scikit-learn, PyTorch and \texttt{nonconform}~2.3). Unit tests check the event-driven computation against a direct day-by-day computation and check validity by simulation on 3,000 exchangeable streams with drive-specific rates. Generative AI tools were used to support the writing of this manuscript and the development of the analysis code. The research ideas and the algorithms are the author's own. The author reviewed and edited all content and code and takes full responsibility for the content of the publication.
-
-\section{Experimental results}\label{sec5}
-
-We first check the guarantees on simulated fleets with known ground truth (Section~
-ef{secsim}), then compare all methods on Backblaze (Sections~
-ef{sec5.3} and 
-ef{sec5.ops}), examine validity, dynamics, ablations and individual drives on Backblaze (Sections~
-ef{sec5.1}--
-ef{sec5.4}), and finally apply the methods to the SSD fleet and the truck fleet (Sections~
-ef{sec5.6} and 
-ef{sec5.7}).
 
 \subsection{Simulation study}\label{secsim}
 
