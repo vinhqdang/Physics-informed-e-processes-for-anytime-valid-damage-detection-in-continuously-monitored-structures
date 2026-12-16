@@ -1,0 +1,68 @@
+\documentclass[tikz,border=2pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+\definecolor{led}{HTML}{008A17}
+\definecolor{txt2}{HTML}{555555}
+\definecolor{fillg}{HTML}{F2F2F2}
+\definecolor{fillgreen}{HTML}{E6F3E8}
+\begin{document}
+\sffamily\footnotesize
+\begin{tikzpicture}[
+  box/.style={draw=txt2, fill=fillg, rounded corners=2pt, align=center, minimum height=11mm, text width=24mm, inner sep=2pt},
+  key/.style={box, draw=led, fill=fillgreen, line width=0.8pt},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt},
+  dsh/.style={-{Stealth[length=2mm]}, line width=0.6pt, dashed, txt2},
+  lab/.style={font=\scriptsize, text=txt2, align=center}]
+% ---------------- (a) daily step
+\node[anchor=west, font=\small\bfseries] at (-1.5,2.55) {(a) One day $\tau$ of LEDGER, for one ledger (a drive model, or the fleet for LEDGER-F)};
+\node[box] (fleet) at (0,0) {Drives reporting\\on day $\tau$\\[1pt]$N(\tau)$ so far};
+\node[box, right=5mm of fleet] (score) {Score $S_j(\tau)$\\classifier retrained\\each quarter};
+\node[box, right=5mm of score] (floor) {Floor: keep\\unflagged $j$ with\\$S_j(\tau)\ge h(\tau)$};
+\node[box, right=5mm of floor] (rank) {Rank candidates\\by score,\\highest first};
+\node[key, right=5mm of rank] (flag) {Flag next drive\\if afterwards\\$|C(\tau)|\le B(\tau)$};
+\draw[arr] (fleet) -- (score);
+\draw[arr] (score) -- (floor);
+\draw[arr] (floor) -- (rank);
+\draw[arr] (rank) -- (flag);
+% budget
+\node[box, above=6mm of flag, text width=40mm, minimum height=8mm, xshift=-8mm] (budget) {Budget $B(\tau)=\lfloor\alpha\,g(\tau)\,N(\tau)\rfloor$\\$g(\tau)=(\tau+\ell)/(\tau+\ell+\tau_0)<1$};
+\draw[dsh] (budget.south -| flag.north) -- (flag.north);
+% ledger
+\node[key, below=9mm of flag, text width=30mm, minimum height=13mm] (ledger) {\textbf{Ledger} $C(\tau)$\\flagged drives not yet\\confirmed by a failure};
+\draw[arr, led] (flag) -- node[right, lab, text=led] {charge $+1$} (ledger);
+\draw[dsh] (ledger.north west) to[bend left=25] node[left, lab, pos=0.55] {$|C(\tau)|$} (flag.south west);
+% refund
+\node[box, left=12mm of ledger, text width=36mm] (refund) {Flagged drive fails within\\$W_c$ days of its alarm:\\alarm confirmed, \textbf{refund} $-1$};
+\draw[arr, led] (refund.east) -- node[above, lab, text=led] {$-1$} (ledger.west);
+\node[box, below=6mm of ledger, text width=46mm, minimum height=9mm] (stay) {No failure within $W_c$ days:\\stays charged (unnecessary pull)};
+\draw[arr] (ledger) -- (stay);
+% repeat
+\node[lab, below=1mm of fleet] (rep) {repeated every day; refunds\\are booked on the failure day};
+% guarantee
+\node[draw=led, line width=0.8pt, rounded corners=2pt, align=left, text width=72mm, inner sep=3pt, anchor=north west] (gar) at ($(fleet.south west)+(0,-2.6)$)
+ {\textbf{Guarantees} (Proposition 2)\\[1pt]
+  (i) $|C(\tau)|\le\alpha N(\tau)$ on every day, for any score, drift\\\phantom{(i) }or fleet growth; auditable from the alarm log.\\[1pt]
+  (ii) Fixed fleet of exchangeable drives:\\\phantom{(ii) }$\Pr(\text{flagged and no failure within }W_c)\le\alpha$.};
+
+% ---------------- (b) toy timeline
+\begin{scope}[yshift=-9.0cm]
+\node[anchor=west, font=\small\bfseries] at (-1.5,3.3) {(b) Example: one ledger with $\alpha N=5$};
+\def\sx{1.05}\def\sy{0.42}
+\draw[-{Stealth[length=2mm]}, txt2] (0,0) -- (12*\sx+0.4,0) node[right, lab] {day $\tau$};
+\draw[-{Stealth[length=2mm]}, txt2] (0,0) -- (0,5.6*\sy); \node[lab, rotate=90] at (-0.75,2.5*\sy) {alarms};
+\foreach \k in {1,...,5} \draw[txt2] (-0.08,\k*\sy) -- (0,\k*\sy) node[left, lab] {\k};
+\foreach \d in {0,2,...,12} \draw[txt2] (\d*\sx,0) -- (\d*\sx,-0.08) node[below, lab] {\d};
+\draw[txt2, dotted, line width=0.7pt] (0,5*\sy) -- (12*\sx,5*\sy) node[right, lab] {$\alpha N$};
+\draw[txt2, dashed, line width=0.9pt] (0,2*\sy) -- (6*\sx,2*\sy) -- (6*\sx,3*\sy) -- (10*\sx,3*\sy) -- (10*\sx,4*\sy) -- (12*\sx,4*\sy) node[right, lab] {budget $B(\tau)$};
+\draw[led, line width=1.6pt] (0,0) -- (1*\sx,0) -- (1*\sx,2*\sy) -- (4*\sx,2*\sy) -- (4*\sx,1*\sy) -- (6*\sx,1*\sy) -- (6*\sx,3*\sy) -- (12*\sx,3*\sy) node[right, lab, text=led] {charged $|C(\tau)|$};
+\node[lab, align=left, anchor=south west] (n1) at (0.5*\sx,5.3*\sy) {day 1: drives A and B exceed the floor\\and are flagged; the budget is now full};
+\draw[txt2] (n1.south west -| 1*\sx,0) ++(0,0) ; 
+\draw[-{Stealth[length=1.5mm]}, txt2] (1.4*\sx,5.3*\sy) -- (1.05*\sx,2.15*\sy);
+\node[lab, align=left, anchor=north west, text=led] (n2) at (2.2*\sx,-0.45) {day 4: A fails within $W_c$; its alarm is refunded and a slot is freed};
+\draw[-{Stealth[length=1.5mm]}, led] (4*\sx,-0.45) -- (4*\sx,0.9*\sy);
+\node[lab, align=left, anchor=south west] (n3) at (6.6*\sx,5.3*\sy) {day 6: C and D exceed the floor; the freed\\slot and the larger budget admit both};
+\draw[-{Stealth[length=1.5mm]}, txt2] (6.6*\sx,5.5*\sy) -- (6.08*\sx,3.15*\sy);
+\node[lab, align=left, anchor=north west] at (6.4*\sx,2.6*\sy) {B, C, D stay charged until a failure\\within $W_c$ confirms them};
+\end{scope}
+\end{tikzpicture}
+\end{document}

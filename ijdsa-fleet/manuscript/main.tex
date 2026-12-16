@@ -279,6 +279,14 @@ On each day the policy considers the unflagged drives that report and whose scor
 \end{equation}
 The spending function $g<1$ is non-decreasing and keeps part of the budget for the future of an open-ended horizon. We use $W_c=365$ days, $\ell=730$ and $\tau_0=365$, so that the share of the budget available after $t$ years is $(t+2)/(t+3)$: two thirds on the first day, three quarters after one year and four fifths after two. The floor $h(\tau)$ is the threshold that Learn-then-Test (described in Section~\ref{sec4.comp}) would choose at level $\alpha$ for the current predictor over one year. Without it, the policy would spend two thirds of the budget on the first day on whichever drives rank highest, however low their scores. The score is the window-feature classifier of Section~\ref{sec4.comp}, retrained every quarter on the preceding year. Drives whose data trained the classifier's healthy class are excluded from the monitored fleet, so that their in-sample scores do not distort the ranking.
 
+Figure~\ref{figledger}(a) shows the steps of one day and the bookkeeping of the ledger, and Fig.~\ref{figledger}(b) follows a ledger through a small example.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{FigLedger}
+\caption{The LEDGER policy. (a) On each day, the drives that report are scored by the retrained classifier; unflagged drives whose score reaches the floor $h(\tau)$ are ranked, and they are flagged in order of score as long as the number of charged alarms stays within the budget $B(\tau)$. Each alarm is charged to the ledger and refunded if the drive fails within $W_c$ days. (b) Toy example: the charged count (solid) never exceeds the budget (dashed), which grows with $g(\tau)$ and stays below $\alpha N$ (dotted)}\label{figledger}
+\end{figure}
+
 \begin{proposition}\label{prop2}
 (i) For every drive model and every day $\tau$, the number of charged drives, that is, drives flagged whose alarm has not been confirmed by a failure within $W_c$ days, satisfies $|C(\tau)|\le\alpha g(\tau)N(\tau)\le\alpha N(\tau)$, whatever the scores and the data.
 (ii) Suppose the set of drives of a model is fixed ($N(\tau)=N$), the pairs (data trajectory, failure day) of its drives are exchangeable, the score and the floor are computed by the same rule for every drive, and ties are broken at random. Then for every drive $j$,
