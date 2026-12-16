@@ -23,6 +23,7 @@ import pyarrow.parquet as pq
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from exp_main import FLEETS, day, shortfall  # noqa: E402
+from baselines_new import thresholds  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SA = os.path.join(ROOT, "data", "store_all")
@@ -32,7 +33,8 @@ DEFAULT = dict(Wc=365, lag=730, tau0=365)
 GRID = [dict(Wc=w, lag=l, tau0=365) for w in (180, 365, 730) for l in (365, 730, 1095)]
 
 
-def policy(day_arr, code_arr, s_arr, bounds, mcode, fail_day, nmod, ncode, alpha, Wc, lag, tau0, split):
+def policy(day_arr, code_arr, s_arr, bounds, mcode, fail_day, nmod, ncode, alpha, Wc, lag, tau0, split,
+           floor_of_day=None):
     flag = np.full(ncode, -1, np.int64)
     seen = np.zeros(ncode, bool)
     N = np.zeros(nmod)
@@ -49,7 +51,8 @@ def policy(day_arr, code_arr, s_arr, bounds, mcode, fail_day, nmod, ncode, alpha
         t = tau - split
         g = (t + lag) / (t + lag + tau0)
         slots = np.floor(alpha * g * N) - cnt
-        un = np.flatnonzero(flag[cc] < 0)
+        fl_ = -np.inf if floor_of_day is None else floor_of_day(tau)
+        un = np.flatnonzero((flag[cc] < 0) & (ss >= fl_))
         if un.size == 0:
             continue
         o = un[np.argsort(-ss[un], kind="stable")]
@@ -129,17 +132,27 @@ def main():
         risk = (fail_day[codes] < 0) & (dr.loc[codes, "last"].to_numpy() >= end - 7)
         aux[k] = (f26, risk)
 
+    calmax_q = np.load(os.path.join(ROOT, "data", "store", "calmax_q.npy"))
+    qstarts = np.array([day(f"{y}-{m:02d}-01") for y in (2024, 2025) for m in (1, 4, 7, 10)])
+    ltt = [thresholds(calmax_q[q][np.isfinite(calmax_q[q])]) for q in range(len(qstarts))]
+
+    def floor_fn(a):
+        thr = np.array([ltt[q][("ltt", a)] for q in range(len(qstarts))])
+        return lambda tau: thr[np.searchsorted(qstarts, tau, side="right") - 1]
+
     rows, alarms = [], pd.DataFrame({"code": pops["fleet"]})
-    runs = [(a, DEFAULT) for a in ALPHAS] + [(0.01, g) for g in GRID if g != DEFAULT]
-    for a, cfg in runs:
+    runs = ([("ledger", a, DEFAULT) for a in ALPHAS] + [("ledger_nofloor", a, DEFAULT) for a in ALPHAS]
+            + [("ledger", 0.01, g) for g in GRID if g != DEFAULT])
+    for name, a, cfg in runs:
         flag = policy(day_arr, code_arr, s_arr, bounds, mcode, fail_day, len(models), ncode, a,
-                      cfg["Wc"], cfg["lag"], cfg["tau0"], split)
+                      cfg["Wc"], cfg["lag"], cfg["tau0"], split,
+                      floor_of_day=floor_fn(a) if name == "ledger" else None)
         if cfg == DEFAULT:
-            alarms[f"ledger@{a}"] = flag[pops["fleet"]]
+            alarms[f"{name}@{a}"] = flag[pops["fleet"]]
         for k, codes in pops.items():
-            rows.append(metrics("ledger", a, cfg, flag, codes, fail_day, aux[k][0], aux[k][1], k))
+            rows.append(metrics(name, a, cfg, flag, codes, fail_day, aux[k][0], aux[k][1], k))
         r = rows[-2]
-        print(a, cfg, "fleet FA", round(r["fa_rate"], 4), "det", round(r["det_rate"], 4),
+        print(name, a, cfg, "fleet FA", round(r["fa_rate"], 4), "det", round(r["det_rate"], 4),
               "lead", r["median_lead"], "RR", round(r["rr"], 1), flush=True)
     out = pd.DataFrame(rows)
     out.to_csv(os.path.join(R, "backblaze_ledger.csv"), index=False)

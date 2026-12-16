@@ -45,7 +45,7 @@ def main():
         for a in ALPHAS:
             cols[(m, a)] = alarm_day(p, codes, np.full(codes.size, np.log(1 / a)))
     for f in ("backblaze_baseline_alarms.parquet", "backblaze_new_alarms.parquet",
-              "backblaze_cctm_alarms.parquet", "cnn_alarms.parquet"):
+              "backblaze_cctm_alarms.parquet", "cnn_alarms.parquet", "backblaze_ledger_alarms.parquet"):
         path = os.path.join(R, f)
         if not os.path.exists(path):
             print("missing", f)
