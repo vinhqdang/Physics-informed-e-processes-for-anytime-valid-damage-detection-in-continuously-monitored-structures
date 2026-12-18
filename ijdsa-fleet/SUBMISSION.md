@@ -25,3 +25,9 @@
 
 - Request from editorial support: provide the manuscript in double-column format; no other changes.
 - Done: `iicol` option of `sn-jnl`; wide tables and figures moved to `table*`/`figure*`, column figures resized to `\columnwidth`, one display equation split over two lines, tighter column spacing in the SCANIA table. Content unchanged. 31 pages.
+- Resubmitted on 18 December 2026 with the double-column files (commit `8e5a0be`): LaTeX ZIP and main.pdf replaced; cover letter, title, abstract and keywords unchanged.
+- Submission link: https://submission.springernature.com/submission/d69293be-9043-4e1c-9436-020ef7678272
+
+## Status
+
+- 18 December 2026: resubmitted after technical check; awaiting editorial assessment.
