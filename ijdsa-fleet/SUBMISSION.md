@@ -20,3 +20,8 @@
 
 - Volume and pages of the two 2026 references: Shaer et al. (CCTM, ICML 2026) and Hennhöfer et al. (nonconform, PMLR).
 - Ablation and sensitivity analyses are reported for per-model LEDGER only; they could be repeated for LEDGER-F.
+
+## Technical check (18 December 2026)
+
+- Request from editorial support: provide the manuscript in double-column format; no other changes.
+- Done: `iicol` option of `sn-jnl`; wide tables and figures moved to `table*`/`figure*`, column figures resized to `\columnwidth`, one display equation split over two lines, tighter column spacing in the SCANIA table. Content unchanged. 31 pages.
